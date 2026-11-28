@@ -55,6 +55,15 @@ public final class ThresholdTravel {
         player.getPersistentData().putLong(ARRIVAL, player.blockPosition().asLong());
     }
 
+    public static boolean hasOpenLink(ServerPlayer player) {
+        var data = player.getPersistentData();
+        if (player.level().dimension() != LEVEL_ZERO || !data.contains(HOME_GATE, Tag.TAG_LONG)) return false;
+        var home = player.serverLevel().getServer().overworld();
+        var pos = BlockPos.of(data.getLong(HOME_GATE));
+        return home.isLoaded(pos) && home.getBlockEntity(pos) instanceof ThresholdEntity gate
+                && gate.state() == ThresholdController.State.OPEN;
+    }
+
     private static int returnHome(ServerPlayer player, boolean emergency) throws CommandSyntaxException {
         if (player.level().dimension() != LEVEL_ZERO) throw error("dimension");
         var data = player.getPersistentData();

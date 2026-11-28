@@ -98,5 +98,6 @@
   "screen.industrial_threshold.power.suppression_radius": "Радиус поля: %s блоков",
   "item.industrial_threshold.phase_crystal": "Фазовый кристалл",
   "lab.industrial_threshold.calibrated": "Фазовый кристалл откалиброван",
-  "journal.industrial_threshold.calibration": "Фазовые кристаллы\n\nИспользуйте осколки аметиста на свободной лаборатории. Из трёх кристаллов соберите подавитель. Подайте питание и сигнал редстоуна."
+  "journal.industrial_threshold.calibration": "Фазовые кристаллы\n\nИспользуйте осколки аметиста на свободной лаборатории. Из трёх кристаллов соберите подавитель. Подайте питание и сигнал редстоуна.",
+  "entity.industrial_threshold.phase_watcher": "Фазовый наблюдатель"
 }

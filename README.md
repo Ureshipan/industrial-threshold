@@ -1,6 +1,6 @@
 # Industrial Threshold
 
-Стенд M0 для Minecraft Java 1.21.1 и NeoForge 21.1.267. Готовый мод после сборки находится в `build/libs/industrial_threshold-0.1.0-m0.jar`. Для установки поместите его в `mods/` клиента и сервера с указанной версией NeoForge. Для работы core достаточно Java 21 и платформы.
+Мод в разработке для Minecraft Java 1.21.1 и NeoForge 21.1.267. Готовый мод после сборки находится в `build/libs/industrial_threshold-0.1.0-m0.jar`. Для установки поместите его в `mods/` клиента и сервера с указанной версией NeoForge. Для работы core достаточно Java 21 и платформы.
 
 ## Разработка и проверка
 
@@ -14,7 +14,7 @@
 git status --porcelain -- src/generated/resources
 ```
 
-После принятия [Minecraft EULA](https://aka.ms/MinecraftEULA) владельцем тестовой среды создайте `run/gametest/eula.txt` со строкой `eula=true`. Затем запустите `./gradlew runGameTestServer`. В отчёте должны появиться две обязательные проверки. Обычный dedicated smoke на Linux запускается командой `MINECRAFT_EULA=true python3 scripts/dedicated-smoke.py`: он создаёт временный мир на loopback, ждёт готовности, посылает stop и проверяет сохранение. На GitHub Actions для этой среды владелец задаёт repository variable `MINECRAFT_EULA=true`. Имя обязательной проверки для настройки branch protection — `verify`.
+После принятия [Minecraft EULA](https://aka.ms/MinecraftEULA) владельцем тестовой среды создайте `run/gametest/eula.txt` со строкой `eula=true`. Затем запустите `./gradlew runGameTestServer`. Количество выполненных обязательных GameTest выводится в конце отчёта. Обычный dedicated smoke на Linux запускается командой `MINECRAFT_EULA=true python3 scripts/dedicated-smoke.py`: он создаёт временный мир на loopback, ждёт готовности, посылает stop и проверяет сохранение. На GitHub Actions для этой среды владелец задаёт repository variable `MINECRAFT_EULA=true`. Имя обязательной проверки для настройки branch protection — `verify`.
 
 Оператор может получить блоки командами `/give @s industrial_threshold:debug_source` и `/give @s industrial_threshold:debug_sink`. Поставьте их рядом и запросите `/data get block X Y Z Stored` у приёмника. Запуск сервера с `-PtraceFE=true` записывает каждое фактическое поступление. Правила лимитов, сохранений и отключения описаны в [решении по FE](docs/decisions/0001-m0-energy.md).
 
@@ -51,3 +51,11 @@ git status --porcelain -- src/generated/resources
 Цены энергии настраиваются на сервере в `config/industrial_threshold-server.toml`. Для более доступного старта на RTG задайте `profile = "RTG"`, оставьте `energyScale = 1.0` и перезапустите мир. Профиль по умолчанию — STANDARD. [Цены и расчёт нагрузки](docs/decisions/0006-energy-prices.md)
 
 Для проверки нагрузки с закреплённой версией SQ Nuclear используйте `MINECRAFT_EULA=true python scripts/dedicated-smoke.py --sq-load` в локальной тестовой среде с принятой EULA. Сценарий создаёт отдельный мир, устанавливает профиль RTG, заряжает Threshold от свежей плутониевой капсулы и измеряет питание трёх якорей через межпространственный шлюз. Журнал записывается в `build/m0/dedicated-sq-load.log`.
+
+## Экспедиция M3
+
+Возьмите в Level 0 полевой сканер и экспедиционный журнал. Сканер помогает найти сигналы, журнал сохраняет посещённые точки и личные заметки. Доставьте образцы трёх типов в лабораторию и завершите цепочку исследований. После фазового анализа используйте осколки аметиста в свободной лаборатории для получения фазовых кристаллов. Три кристалла нужны для сборки подавителя.
+
+Установите подавитель в Level 0, подайте FE и включите редстоун. Наблюдатель уязвим для обычного оружия в радиусе восьми блоков от питаемого прибора. Панель подавителя показывает требуемую мощность для выбранного профиля. Утрата связи с домашним Threshold влияет на поведение наблюдателя.
+
+[Результаты проверок M3](docs/m3-report.md)

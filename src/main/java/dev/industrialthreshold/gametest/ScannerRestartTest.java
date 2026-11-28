@@ -12,13 +12,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.GameType;
 
 final class ScannerRestartTest {
     static void verify(GameTestHelper test, ServerLevel remote, boolean prepare) {
-        var player = test.makeMockServerPlayerInLevel();
+        var player = SurvivalPlayers.join(test);
         try {
-            player.setGameMode(GameType.SURVIVAL);
             player.setItemInHand(InteractionHand.MAIN_HAND, IndustrialThreshold.SCANNER.toStack());
             var inventory = player.getInventory();
             scan(player);

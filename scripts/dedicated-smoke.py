@@ -13,6 +13,7 @@ profiles = parser.add_mutually_exclusive_group()
 profiles.add_argument("--sq", action="store_true")
 profiles.add_argument("--sq-load", action="store_true")
 profiles.add_argument("--m1", action="store_true")
+profiles.add_argument("--watcher", action="store_true")
 args = parser.parse_args()
 if os.environ.get("MINECRAFT_EULA") != "true":
     raise SystemExit("Owner acceptance required: https://aka.ms/MinecraftEULA")
@@ -54,6 +55,8 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     ready = True
                     if gateway_restart == "resume":
                         send("execute positioned 128 160 0 run test run gatewayrestart")
+                    elif args.watcher:
+                        send("execute positioned 128 160 0 run test run watcherbehaviour")
                     elif args.sq_load:
                         send("execute positioned 32 160 0 run test run rtgexpeditionload")
                     elif survey:
@@ -86,6 +89,13 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                 if "M2_FIELD_VERIFIED" in line and not args.sq:
                     send("execute positioned 96 160 0 run test run gatewayacrossdimensions")
                 if "M2_GATEWAY_VERIFIED" in line and gateway_restart == "prepare":
+                    send("execute positioned 160 160 0 run test run watcherbehaviour")
+                if "watcherbehaviour failed" in line:
+                    raise RuntimeError(line.strip())
+                if "M3_WATCHER_AI_VERIFIED" in line and args.watcher:
+                    send("stop")
+                    stopping = True
+                if "M3_WATCHER_AI_VERIFIED" in line and gateway_restart == "prepare":
                     send("execute positioned 128 160 0 run test run gatewayrestart")
                 if ((gateway_restart == "prepare" and "M2_RESTART_READY" in line)
                         or (gateway_restart == "resume" and "M2_RESTART_RECOVERED" in line)):
@@ -156,6 +166,8 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
         else:
             stored = boot(server, "dedicated-sq.log")
             boot(server, "dedicated-sq-restart.log", expected_saved=stored)
+    elif args.watcher:
+        boot(server, "dedicated-watcher.log")
     elif args.m1:
         second = server / "reverse-run"
         second.mkdir()

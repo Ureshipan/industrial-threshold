@@ -54,13 +54,18 @@ final class SuppressorChecks {
         level.setBlockAndUpdate(POS.above(), Blocks.REDSTONE_BLOCK.defaultBlockState());
     }
 
-    static void field(GameTestHelper test, ServerLevel level) {
+    static void waitForField(GameTestHelper test, ServerLevel level) {
         test.assertTrue(SuppressorEntity.covers(level, POS.getCenter().add(8,0,0)), "waiting for paid field across chunk boundary");
+    }
+
+    static void field(GameTestHelper test, ServerLevel level, WatcherCombat combat) {
         var device = (SuppressorEntity)level.getBlockEntity(POS);
         int stored = device.getEnergyStored();
         test.assertTrue(SuppressorEntity.covers(level, POS.getCenter()) && device.getEnergyStored() == stored, "duplicate payment");
         test.assertTrue(!SuppressorEntity.covers(level, POS.getCenter().add(8.01,0,0)), "field exceeded radius");
+        combat.vulnerable();
         level.removeBlock(POS.above(), false);
+        combat.immune();
         test.assertTrue(!SuppressorEntity.covers(level, POS.getCenter()), "field survived redstone cutoff");
         level.setBlockAndUpdate(POS.above(), Blocks.REDSTONE_BLOCK.defaultBlockState());
     }
@@ -73,8 +78,9 @@ final class SuppressorChecks {
         port.receiveEnergy(12500,false);
     }
 
-    static void remove(GameTestHelper test, ServerLevel level) {
+    static void remove(GameTestHelper test, ServerLevel level, WatcherCombat combat) {
         test.assertTrue(SuppressorEntity.covers(level, POS.getCenter()), "field did not resume");
+        combat.finish();
         level.removeBlock(POS, false);
         test.assertTrue(!SuppressorEntity.covers(level, POS.getCenter()), "removed field still active");
         level.removeBlock(POS.above(), false);

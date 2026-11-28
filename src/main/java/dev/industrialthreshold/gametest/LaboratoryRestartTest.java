@@ -56,9 +56,8 @@ final class LaboratoryRestartTest {
 
     static ItemStack calibrate(GameTestHelper test) {
         var level = test.getLevel();
-        var operator = test.makeMockServerPlayerInLevel();
+        var operator = SurvivalPlayers.join(test);
         try {
-            operator.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             var pos = POS.east();
             operator.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + 2);
             use(operator, pos, new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD));
@@ -87,7 +86,7 @@ final class LaboratoryRestartTest {
         var chest = (net.minecraft.world.Container)level.getBlockEntity(POS.west());
         var sample = chest.removeItemNoUpdate(slot);
         chest.setChanged();
-        var operator = test.makeMockServerPlayerInLevel();
+        var operator = SurvivalPlayers.join(test);
         try {
             operator.setPos(POS.getX() + .5, POS.getY(), POS.getZ() + 2);
             use(operator, POS, sample);

@@ -88,6 +88,7 @@ public final class GatewayRestartTest {
             home.getServer().getPlayerList().remove(inspector);
         }
         test.assertTrue(portal.open() && portal.getEnergyStored() == 7500, "scaled opening debit incorrect");
+        var combat = new WatcherCombat(test, remote);
         // Drain the saved remote charge using the normal rate-limited extraction port.
         test.startSequence().thenWaitUntil(() -> test.assertTrue(portal.getEnergyStored() == 0
                 && portal.state() == dev.industrialthreshold.machine.ThresholdController.State.OPEN, "scaled holding cost incorrect"))
@@ -110,10 +111,13 @@ public final class GatewayRestartTest {
           .thenExecute(() -> LaboratoryRestartTest.nextAnalysis(test, 1))
           .thenWaitUntil(() -> LaboratoryRestartTest.payScaled(test, "phase_suppressor"))
           .thenExecute(() -> LogUtils.getLogger().info("M3_LAB_SUPPRESSOR_UNLOCKED scaled_price=9375"))
+          .thenExecute(combat::prepare)
           .thenExecute(() -> SuppressorChecks.startUnlocked(test, remote))
-          .thenWaitUntil(() -> SuppressorChecks.field(test, remote))
+          .thenWaitUntil(() -> SuppressorChecks.waitForField(test, remote))
+          .thenExecute(() -> SuppressorChecks.field(test, remote, combat))
           .thenWaitUntil(() -> SuppressorChecks.exhausted(test, remote))
-          .thenWaitUntil(() -> SuppressorChecks.remove(test, remote))
+          .thenWaitUntil(() -> SuppressorChecks.waitForField(test, remote))
+          .thenExecute(() -> SuppressorChecks.remove(test, remote, combat))
           .thenExecute(() -> {
               remote.setChunkForced(24, 24, false);
               LogUtils.getLogger().info("M2_RESTART_RECOVERED profile=RTG scale=1.5 open=7500000 hold=7500 anchor=1172");

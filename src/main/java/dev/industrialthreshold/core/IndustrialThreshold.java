@@ -71,6 +71,12 @@ public final class IndustrialThreshold {
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> PHASE_CRYSTAL =
             ITEMS.registerSimpleItem("phase_crystal");
 
+    private static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> MOBS = DeferredRegister.create(Registries.ENTITY_TYPE, ID);
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<dev.industrialthreshold.entity.PhaseWatcher>> WATCHER =
+            MOBS.register("phase_watcher", () -> net.minecraft.world.entity.EntityType.Builder.of(
+                    dev.industrialthreshold.entity.PhaseWatcher::new, net.minecraft.world.entity.MobCategory.MONSTER)
+                    .sized(.7f, 2.3f).clientTrackingRange(8).build(ID + ":phase_watcher"));
+
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, ID);
     public static final DeferredHolder<MenuType<?>, MenuType<AnchorMenu>> ANCHOR_MENU =
@@ -103,12 +109,16 @@ public final class IndustrialThreshold {
         ExpeditionSounds.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        MOBS.register(bus);
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
+                event.put(WATCHER.get(), dev.industrialthreshold.entity.PhaseWatcher.attributes().build()));
         MENUS.register(bus);
         ENTITIES.register(bus);
         bus.addListener(IndustrialThreshold::capabilities);
         bus.addListener(IndustrialThreshold::creativeItems);
         if (!Boolean.getBoolean("neoforge.gameTestServer")) {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.LevelZeroTests.class));
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.WatcherBehaviour.class));
         }
         if (!System.getProperty("industrial_threshold.survey", "").isEmpty()) {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.SurveyTests.class));
