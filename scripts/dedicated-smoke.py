@@ -12,6 +12,7 @@ parser = argparse.ArgumentParser()
 profiles = parser.add_mutually_exclusive_group()
 profiles.add_argument("--sq", action="store_true")
 profiles.add_argument("--sq-load", action="store_true")
+profiles.add_argument("--sq-coal", action="store_true")
 profiles.add_argument("--sq-field", action="store_true")
 profiles.add_argument("--m1", action="store_true")
 profiles.add_argument("--watcher", action="store_true")
@@ -28,7 +29,7 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
     command = ["./gradlew", "--console=plain", "runServer", f"-PserverDir={server}"]
     if gateway_restart:
         command.append(f"-PgatewayRestart={gateway_restart}")
-    if args.sq_load or args.sq_field:
+    if args.sq_load or args.sq_field or args.sq_coal:
         command.append("-PsqLoad=true")
     if args.sq:
         command.append("-PsqTests=true")
@@ -60,6 +61,8 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                         send("execute positioned 128 160 0 run test run gatewayrestart")
                     elif args.watcher:
                         send("execute positioned 128 160 0 run test run watcherbehaviour")
+                    elif args.sq_coal:
+                        send("execute positioned 32 160 0 run test run coalstarter")
                     elif args.sq_field:
                         send("execute positioned 32 160 0 run test run poweredfieldexpedition")
                     elif args.sq_load:
@@ -72,7 +75,12 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                         send("execute positioned 32 160 0 run test runall")
                     else:
                         send("execute positioned 32 160 0 run test run negativesectorseam")
-                if args.sq_field and "Starting batch:" in line:
+                if args.sq_coal and "coalstarter failed" in line:
+                    raise RuntimeError(line.strip())
+                if args.sq_coal and "SQ_COAL_RETURN " in line:
+                    send("stop")
+                    stopping = True
+                if (args.sq_field or args.sq_coal) and "Starting batch:" in line:
                     send("tick sprint 20000")
                 if args.sq_field and "poweredfieldexpedition failed" in line:
                     raise RuntimeError(line.strip())
@@ -174,15 +182,16 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
         "server-ip=127.0.0.1\nserver-port=0\nlevel-seed=175001\n"
         "view-distance=3\nsimulation-distance=3\nenable-query=false\nenable-rcon=false\n"
     )
-    if args.sq or args.sq_load or args.sq_field:
+    if args.sq or args.sq_load or args.sq_field or args.sq_coal:
         subprocess.run(["scripts/prepare-sq.sh"], cwd=root, check=True)
         (server / "mods").mkdir()
         for name in ("nuclearsq-0.99.6.2-all.jar", "geckolib-neoforge-1.21.1-4.9.3.jar"):
             shutil.copy(root / "run/sq/mods" / name, server / "mods" / name)
-        if args.sq_load or args.sq_field:
+        if args.sq_load or args.sq_field or args.sq_coal:
             (server / "config").mkdir(exist_ok=True)
             (server / "config" / "industrial_threshold-server.toml").write_text('profile = "RTG"\nenergyScale = 1.0\n')
-            boot(server, "dedicated-sq-field.log" if args.sq_field else "dedicated-sq-load.log")
+            name = "coal" if args.sq_coal else "field" if args.sq_field else "load"
+            boot(server, f"dedicated-sq-{name}.log")
         else:
             stored = boot(server, "dedicated-sq.log")
             boot(server, "dedicated-sq-restart.log", expected_saved=stored)
