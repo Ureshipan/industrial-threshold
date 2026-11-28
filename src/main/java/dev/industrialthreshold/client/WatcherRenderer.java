@@ -69,6 +69,9 @@ public final class WatcherRenderer extends MobRenderer<PhaseWatcher, WatcherRend
             head.zRot = entity.phase() == PhaseWatcher.Phase.STALK ? .14f : 0;
             leftLeg.xRot = Mth.cos(step * .65f) * amount;
             rightLeg.xRot = -leftLeg.xRot;
+            float sway = Mth.sin(age * .08f) * .065f;
+            leftArm.zRot = sway + .045f;
+            rightArm.zRot = -sway - .045f;
             float reach = entity.phase() == PhaseWatcher.Phase.MANIFEST ? -.9f : -.05f;
             leftArm.xRot = reach + rightLeg.xRot * .25f;
             rightArm.xRot = reach + leftLeg.xRot * .25f;

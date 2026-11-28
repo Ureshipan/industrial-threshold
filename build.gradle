@@ -18,6 +18,10 @@ sourceSets.main.resources {
 }
 
 repositories {
+    exclusiveContent {
+        forRepository { maven { url = uri('https://maven.blamejared.com') } }
+        filter { includeGroup('mezz.jei') }
+    }
     mavenCentral()
 }
 
@@ -91,6 +95,7 @@ neoForge {
 }
 
 dependencies {
+    compileOnly('mezz.jei:jei-1.21.1-common-api:19.76.1.483') { transitive = false }
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

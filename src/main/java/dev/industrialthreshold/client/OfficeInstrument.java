@@ -80,7 +80,6 @@ public final class OfficeInstrument {
         int left=6, top=6;
         g.fill(left,top,left+108,top+84,0xe119231e);
         map(g,left+27,top+33,11,2);
-        g.drawString(mc.font,Component.translatable("field.it.north"),left+5,top+2,0xffddd5ae,false);
         g.drawString(mc.font,Component.translatable("field.it.signal"),left+55,top+14,0xffd6dfbb,false);
         boolean fresh = reading != null && p.level().getGameTime()-measured < 140;
         int power=fresh?reading.strength():0;

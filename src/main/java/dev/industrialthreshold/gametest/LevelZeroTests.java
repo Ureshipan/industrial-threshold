@@ -30,6 +30,33 @@ public final class LevelZeroTests {
         player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
     }
 
+    private static void structureMining(GameTestHelper test) {
+        var server = test.getLevel().getServer();
+        var player = test.makeMockServerPlayerInLevel();
+        try {
+            for (var key : java.util.List.of(ThresholdTravel.LEVEL_ZERO, ThresholdTravel.LEVEL_ONE)) {
+                var level = server.getLevel(key);
+                var wall = new BlockPos(0, 66, 0);
+                while (level.isEmptyBlock(wall) && wall.getZ() < 64) wall = wall.south();
+                var floor = wall.atY(64);
+                player.teleportTo(level, wall.getX()+.5, 66, wall.getZ()+1.5, 0, 0);
+                test.assertFalse(player.gameMode.destroyBlock(wall), "player broke generated wall");
+                test.assertFalse(player.gameMode.destroyBlock(floor), "player broke generated floor");
+                var build = wall.above(14);
+                level.setBlockAndUpdate(build.below(), Blocks.STONE.defaultBlockState());
+                player.teleportTo(level, build.getX()+2.5, build.getY(), build.getZ()+.5, 0, 0);
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Blocks.COBBLESTONE));
+                useBlock(player, build.below());
+                test.assertTrue(level.getBlockState(build).is(Blocks.COBBLESTONE), "player placement failed");
+                test.assertTrue(player.gameMode.destroyBlock(build), "player could not remove their block");
+                level.removeBlock(build.below(), false);
+            }
+        } finally {
+            server.getPlayerList().remove(player);
+        }
+        LogUtils.getLogger().info("STRUCTURE_MINING_VERIFIED");
+    }
+
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 1000)
     public static void gatewayAcrossDimensions(GameTestHelper test) {
         var home = test.getLevel();
@@ -238,6 +265,7 @@ public final class LevelZeroTests {
             if (doorway) open++;
         }
         test.assertTrue(open == 4, "expected one four-block doorway, got " + open);
+        structureMining(test);
         LogUtils.getLogger().info("M1_SEAM_VERIFIED");
         test.succeed();
     }

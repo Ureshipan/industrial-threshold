@@ -1,0 +1,77 @@
+package dev.industrialthreshold.worldgen;
+
+import com.mojang.serialization.Codec;
+import dev.industrialthreshold.core.IndustrialThreshold;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.level.PistonEvent;
+import net.neoforged.neoforge.registries.*;
+
+@EventBusSubscriber(modid = IndustrialThreshold.ID)
+public final class StructureProtection {
+    public static final DeferredRegister<AttachmentType<?>> TYPES =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, IndustrialThreshold.ID);
+    private static final java.util.function.Supplier<AttachmentType<List<Long>>> REBUILT =
+            TYPES.register("rebuilt_positions", () -> AttachmentType.builder(() -> List.<Long>of())
+                    .serialize(Codec.LONG.listOf()).build());
+
+    private static boolean generated(ServerLevel level, BlockPos pos) {
+        if (pos.getY() < 63 || pos.getY() > 75) return false;
+        var source = level.getChunkSource();
+        var generator = source.getGenerator();
+        if (!(generator instanceof LevelZeroGenerator || generator instanceof WarehouseGenerator)) return false;
+        var state = level.getBlockState(pos);
+        if (state.isAir()) return false;
+        var original = generator.getBaseColumn(pos.getX(), pos.getZ(), level, source.randomState()).getBlock(pos.getY());
+        return state.is(original.getBlock());
+    }
+
+    public static boolean protectedAt(ServerLevel level, BlockPos pos) {
+        return generated(level, pos) && !level.getChunkAt(pos).getData(REBUILT).contains(pos.asLong());
+    }
+
+    @SubscribeEvent public static void breakBlock(BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && protectedAt(level, event.getPos())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void placed(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Player)) return;
+        if (event instanceof BlockEvent.EntityMultiPlaceEvent multi)
+            multi.getReplacedBlockSnapshots().forEach(snapshot -> remember(level, snapshot.getPos()));
+        else remember(level, event.getPos());
+    }
+
+    // Only ambiguous repairs need data. Ordinary construction stands in generated air.
+    private static void remember(ServerLevel level, BlockPos pos) {
+        if (!protectedAt(level, pos)) return;
+        var chunk = level.getChunkAt(pos);
+        var positions = new ArrayList<>(chunk.getData(REBUILT));
+        positions.add(pos.asLong());
+        chunk.setData(REBUILT, List.copyOf(positions));
+        chunk.setUnsaved(true);
+    }
+
+    @SubscribeEvent public static void explosion(ExplosionEvent.Detonate event) {
+        if (event.getLevel() instanceof ServerLevel level)
+            event.getAffectedBlocks().removeIf(pos -> protectedAt(level, pos));
+    }
+
+    @SubscribeEvent public static void piston(PistonEvent.Pre event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        var generator = level.getChunkSource().getGenerator();
+        if (!(generator instanceof LevelZeroGenerator || generator instanceof WarehouseGenerator)) return;
+        var move = event.getStructureHelper();
+        if (move != null && move.resolve() && (move.getToPush().stream().anyMatch(pos -> protectedAt(level, pos))
+                || move.getToDestroy().stream().anyMatch(pos -> protectedAt(level, pos)))) event.setCanceled(true);
+    }
+}

@@ -1,11 +1,11 @@
 {
   "parent": "block/block",
   "textures": {
-    "particle": "minecraft:block/iron_block",
-    "steel": "minecraft:block/smooth_stone",
-    "leg": "minecraft:block/polished_deepslate",
-    "tray": "minecraft:block/iron_block",
-    "sample": "minecraft:block/amethyst_block"
+    "particle": "industrial_threshold:block/enclosure",
+    "steel": "industrial_threshold:block/sample_bench_panel",
+    "leg": "industrial_threshold:block/enclosure",
+    "tray": "industrial_threshold:block/sample_bench_panel",
+    "sample": "industrial_threshold:item/phase_crystal"
   },
   "elements": [
     {

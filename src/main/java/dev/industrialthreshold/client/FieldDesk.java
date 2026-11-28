@@ -13,6 +13,8 @@ import net.minecraft.world.item.ItemStack;
 final class FieldDesk extends Screen {
     private final List<Component> notes;
     private int page;
+    private boolean benchPlan;
+    private Button diagrams;
     FieldDesk(List<Component> notes) {
         super(Component.translatable("field.it.title"));
         this.notes=notes;
@@ -20,6 +22,10 @@ final class FieldDesk extends Screen {
 
     @Override protected void init() {
         int left=width/2-136, y=height/2+62;
+        diagrams = addRenderableWidget(Button.builder(Component.translatable("field.it.assembly"), b -> {
+            if (page == 3) benchPlan = !benchPlan;
+            page = 3;
+        }).bounds(left+158,height/2-81,108,18).build());
         for (int i=0;i<3;i++) {
             int index=i;
             addRenderableWidget(Button.builder(Component.translatable("field.it.tab"+i), b -> page=index)
@@ -41,6 +47,8 @@ final class FieldDesk extends Screen {
             g.drawString(font,"X "+pos.getX()+"   Z "+pos.getZ(),l+131,t+117,0xffffdc82,false);
         } else if (page == 0) {
             g.drawWordWrap(font, Component.translatable("field.it.map_base"), l+14, t+45, 244, 0xffe1e5d4);
+        } else if (page == 3) {
+            drawAssembly(g, l, t);
         } else {
             boolean danger=page==2;
             boolean encountered=notes.stream().anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents label
@@ -61,7 +69,29 @@ final class FieldDesk extends Screen {
                 g.drawWordWrap(font,Component.translatable("field.it."+key),l+34,y,228,0xffe6e7d3);
             }
         }
+        diagrams.visible = page == 1 || page == 3;
+        diagrams.setMessage(Component.translatable(page == 3 ? "field.it.next_plan" : "field.it.assembly"));
         for (var widget : renderables) widget.render(g,mouseX,mouseY,partial);
     }
+    private void drawAssembly(GuiGraphics g, int left, int top) {
+        int x = left + 17, y = top + 47;
+        g.drawString(font, Component.translatable(benchPlan ? "field.it.bench" : "field.it.arch"),
+                left+10, top+28, 0xffffdc82, false);
+        if (benchPlan) {
+            g.renderItem(IndustrialThreshold.LAB.toStack(), x, y);
+            g.renderItem(IndustrialThreshold.SAMPLE_BENCH.toStack(), x+18, y);
+        } else {
+            var iron = new ItemStack(net.minecraft.world.item.Items.IRON_BLOCK);
+            for (int row = 0; row < 3; row++) {
+                g.renderItem(iron, x, y+row*18);
+                g.renderItem(iron, x+36, y+row*18);
+            }
+            g.renderItem(new ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK), x+18, y);
+            g.renderItem(IndustrialThreshold.THRESHOLD.toStack(), x+18, y+54);
+        }
+        g.drawWordWrap(font, Component.translatable(benchPlan ? "field.it.bench_help_plan" : "field.it.arch_help"),
+                left+89, y+2, 171, 0xffe6e7d3);
+    }
+
     @Override public boolean isPauseScreen() { return false; }
 }

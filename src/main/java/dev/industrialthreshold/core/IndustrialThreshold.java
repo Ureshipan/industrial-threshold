@@ -99,6 +99,7 @@ public final class IndustrialThreshold {
             MENUS.register("power_monitor", () -> new MenuType<>(dev.industrialthreshold.machine.PowerMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     public IndustrialThreshold(IEventBus bus, net.neoforged.fml.ModContainer container) {
+        dev.industrialthreshold.worldgen.StructureProtection.TYPES.register(bus);
         bus.addListener(dev.industrialthreshold.research.ResearchRegistry::register);
         bus.addListener(dev.industrialthreshold.data.ExpeditionRecipes::gather);
         bus.addListener(dev.industrialthreshold.data.MachineLoot::gather);

@@ -38,6 +38,7 @@ io.netty:netty-transport-native-epoll:4.1.97.Final=runtimeClasspath
 io.netty:netty-transport-native-unix-common:4.1.97.Final=compileClasspath,runtimeClasspath
 io.netty:netty-transport:4.1.97.Final=compileClasspath,runtimeClasspath
 it.unimi.dsi:fastutil:8.5.12=compileClasspath,runtimeClasspath
+mezz.jei:jei-1.21.1-common-api:19.76.1.483=compileClasspath
 net.fabricmc:sponge-mixin:0.16.4+mixin.0.8.7=compileClasspath,runtimeClasspath
 net.java.dev.jna:jna-platform:5.14.0=compileClasspath,runtimeClasspath
 net.java.dev.jna:jna:5.14.0=compileClasspath,runtimeClasspath
