@@ -37,6 +37,7 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
     digest = None
     proc = subprocess.Popen(command, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    field_crafted = False
     measurements = set()
     disconnected = set()
     readings = []
@@ -74,7 +75,11 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     send("tick sprint 20000")
                 if args.sq_field and "poweredfieldexpedition failed" in line:
                     raise RuntimeError(line.strip())
+                if args.sq_field and "M3_FIELD_SUPPRESSOR_CRAFTED crystals=3 output=1" in line:
+                    field_crafted = True
                 if args.sq_field and "SQ_FIELD_RESEARCH_OK " in line:
+                    if not field_crafted:
+                        raise RuntimeError("Expedition ended without crafting the suppressor")
                     send("stop")
                     stopping = True
                 if args.sq_load and "SQ_EXPEDITION_OK " in line:

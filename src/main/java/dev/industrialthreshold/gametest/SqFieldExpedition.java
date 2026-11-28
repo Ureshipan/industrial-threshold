@@ -14,6 +14,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @PrefixGameTestTemplate(false)
@@ -24,6 +29,8 @@ public final class SqFieldExpedition {
         var remote = home.getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
         var start = new BlockPos(1, 1, 1);
         var lab = new BlockPos(3, 1, 1);
+        var table = start.south(2);
+        test.setBlock(table, Blocks.CRAFTING_TABLE);
         test.setBlock(start, IndustrialThreshold.THRESHOLD.get());
         test.setBlock(lab, IndustrialThreshold.LAB.get());
         for (var pos : java.util.List.of(start, lab)) SqTests.installRtg(test, pos.above(), "plutonium_capsule_sqc");
@@ -73,6 +80,27 @@ public final class SqFieldExpedition {
                 test.fail("missing collected " + type);
             }
 
+            void craftSuppressor() {
+                var inventory = player.getInventory();
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.AMETHYST_SHARD, 3));
+                for (int shard = 0; shard < 3; shard++) use(lab);
+                test.assertTrue(inventory.countItem(IndustrialThreshold.PHASE_CRYSTAL.get()) == 3, "calibration lost crystals");
+                inventory.add(new ItemStack(Items.COPPER_BLOCK, 2));
+                inventory.add(new ItemStack(Items.IRON_INGOT, 3));
+                inventory.add(new ItemStack(Items.REPEATER));
+                use(table);
+                test.assertTrue(player.containerMenu instanceof CraftingMenu, "workbench did not open");
+                var menu = (CraftingMenu)player.containerMenu;
+                var recipe = home.getRecipeManager().byKey(IndustrialThreshold.SUPPRESSOR.getId()).orElseThrow();
+                menu.handlePlacement(false, recipe, player);
+                test.assertTrue(menu.getSlot(0).getItem().is(IndustrialThreshold.SUPPRESSOR.asItem()), "missing workbench output");
+                menu.clicked(0, 0, ClickType.QUICK_MOVE, player);
+                player.closeContainer();
+                test.assertTrue(inventory.countItem(IndustrialThreshold.SUPPRESSOR.asItem()) == 1
+                        && inventory.countItem(IndustrialThreshold.PHASE_CRYSTAL.get()) == 0, "incorrect crafting inventory");
+                LogUtils.getLogger().info("M3_FIELD_SUPPRESSOR_CRAFTED crystals=3 output=1");
+            }
+
             void require(String effect) {
                 test.assertTrue(archive.unlocked(IndustrialThreshold.ID + ":" + effect), "waiting for " + effect);
             }
@@ -85,6 +113,7 @@ public final class SqFieldExpedition {
                 .thenExecute(() -> trip.submit("signal")).thenWaitUntil(() -> trip.require("signal_record"))
                 .thenExecute(() -> trip.submit("recurring_room")).thenWaitUntil(() -> trip.require("recurrence_record"))
                 .thenExecute(() -> trip.submit("phase_trace")).thenWaitUntil(() -> trip.require("phase_suppressor"))
+                .thenExecute(trip::craftSuppressor)
                 .thenExecute(() -> {
                     home.getServer().getPlayerList().remove(trip.player);
                     LogUtils.getLogger().info("SQ_FIELD_RESEARCH_OK physicalRoute={} samples=3 research=3", trip.walk.blocks());
