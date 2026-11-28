@@ -1,4 +1,11 @@
 {
+  "survey.industrial_threshold.title": "Складская разведка",
+  "survey.industrial_threshold.accept": "На складах используйте журнал крадучись, чтобы взять задание.",
+  "survey.industrial_threshold.stabilize": "Сектор %s, %s. Закрепите безопасную зону якорем.",
+  "survey.industrial_threshold.find": "Посетите сектор %s, %s.",
+  "survey.industrial_threshold.return": "Вернитесь через складскую дверь с отчётом.",
+  "survey.industrial_threshold.delivered": "Доставлено отчётов: %s",
+  "survey.industrial_threshold.no_route": "В границах мира нет доступной цели.",
   "research.industrial_threshold.communications_node": "Складской узел связи",
   "lab.industrial_threshold.infrastructure": "Для работы этой лаборатории на складах нужны полностью запитанные якоря в зоне покрытия: %s.",
   "screen.industrial_threshold.power.lab_no_anchors": "Требуются якоря складов",

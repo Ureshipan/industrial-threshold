@@ -1,4 +1,11 @@
 {
+  "survey.industrial_threshold.title": "Warehouse survey",
+  "survey.industrial_threshold.accept": "Sneak and use the journal in Level 1 to take a survey.",
+  "survey.industrial_threshold.stabilize": "Sector %s, %s. Secure a safe area with a powered anchor.",
+  "survey.industrial_threshold.find": "Visit sector %s, %s.",
+  "survey.industrial_threshold.return": "Bring the report back through a warehouse door.",
+  "survey.industrial_threshold.delivered": "Reports delivered: %s",
+  "survey.industrial_threshold.no_route": "No survey target lies within the world border.",
   "research.industrial_threshold.communications_node": "Warehouse communications",
   "lab.industrial_threshold.infrastructure": "Requires %s fully powered anchors covering this laboratory in Level 1.",
   "screen.industrial_threshold.power.lab_no_anchors": "Warehouse anchors required",

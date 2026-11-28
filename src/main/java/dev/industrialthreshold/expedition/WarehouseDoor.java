@@ -93,6 +93,7 @@ public final class WarehouseDoor extends Item {
                     player.teleportTo(target, feet.getX()+.5, feet.getY(), feet.getZ()+.5, player.getYRot(), player.getXRot());
                     if (player.level() == target) {
                         player.getPersistentData().putLong(ThresholdTravel.LAST_TRAVEL, target.getGameTime());
+                        if (request.source() == ThresholdTravel.LEVEL_ONE) WarehouseSurvey.returned(player);
                         player.fallDistance = 0;
                         ExpeditionJournal.visit(player);
                     }

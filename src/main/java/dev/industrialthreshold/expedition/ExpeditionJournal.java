@@ -29,7 +29,7 @@ public final class ExpeditionJournal extends Item {
 
     public ExpeditionJournal(Properties properties) { super(properties); }
 
-    private static CompoundTag data(ServerPlayer player) {
+    static CompoundTag data(ServerPlayer player) {
         var root = player.getPersistentData();
         if (!root.contains(Player.PERSISTED_NBT_TAG)) root.put(Player.PERSISTED_NBT_TAG, new CompoundTag());
         var persisted = root.getCompound(Player.PERSISTED_NBT_TAG);
@@ -37,7 +37,7 @@ public final class ExpeditionJournal extends Item {
         return persisted.getCompound(ARCHIVE);
     }
 
-    private static long address(ServerPlayer player) {
+    static long address(ServerPlayer player) {
         return ChunkPos.asLong(Math.floorDiv(player.getBlockX(), 64), Math.floorDiv(player.getBlockZ(), 64));
     }
 
@@ -55,6 +55,7 @@ public final class ExpeditionJournal extends Item {
         var route = archive.getList("Route", Tag.TAG_COMPOUND);
         long sector = address(player);
         boolean warehouse = player.level().dimension() == ThresholdTravel.LEVEL_ONE;
+        if (warehouse) WarehouseSurvey.observe(player, archive, sector);
         SectorMap.record(archive, warehouse, sector);
         if (!route.isEmpty()) {
             var last = route.getCompound(route.size() - 1);
@@ -90,6 +91,7 @@ public final class ExpeditionJournal extends Item {
                 data(player).put("Notes", notes);
                 player.displayClientMessage(Component.translatable("journal.industrial_threshold.saved"), true);
             } else {
+                if (player.isShiftKeyDown() && world.dimension() == ThresholdTravel.LEVEL_ONE) WarehouseSurvey.accept(player);
                 if (inExpedition(world)) visit(player);
                 PacketDistributor.sendToPlayer(player, new JournalPages(pages(player)));
             }
@@ -104,6 +106,7 @@ public final class ExpeditionJournal extends Item {
         front.append(inExpedition(player.level())
                 ? sector(address(player), player.level().dimension() == ThresholdTravel.LEVEL_ONE) : Component.translatable("journal.industrial_threshold.base"));
         pages.add(front);
+        WarehouseSurvey.page(player, archive).ifPresent(pages::add);
         var route = archive.getList("Route", Tag.TAG_COMPOUND);
         for (int end = route.size(); end > 0; end -= 3) {
             var page = Component.translatable("journal.industrial_threshold.route");

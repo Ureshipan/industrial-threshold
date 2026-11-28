@@ -125,9 +125,11 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     send("execute positioned 112 160 0 run test run warehousepower")
                 if args.warehouse and "M4_WAREHOUSE_POWER_VERIFIED" in line:
                     send("execute positioned 128 160 0 run test run warehouseevacuation")
-                if args.warehouse and ("warehouseevacuation failed" in line or "warehousedoor failed" in line or "warehousepower failed" in line):
+                if args.warehouse and ("warehousesurvey failed" in line or "warehouseevacuation failed" in line or "warehousedoor failed" in line or "warehousepower failed" in line):
                     raise RuntimeError(line.strip())
                 if args.warehouse and "M4_EVACUATION_VERIFIED" in line:
+                    send("execute positioned 144 160 0 run test run warehousesurvey")
+                if args.warehouse and "M4_REPEAT_SURVEY_VERIFIED" in line:
                     send("stop")
                     stopping = True
                 if "watcherbehaviour failed" in line:

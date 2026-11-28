@@ -160,6 +160,74 @@ public final class WarehouseTravelTests {
                 }).thenSucceed();
     }
 
+    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 500)
+    public static void warehouseSurvey(GameTestHelper test) {
+        var server = test.getLevel().getServer();
+        var warehouse = server.getLevel(ThresholdTravel.LEVEL_ONE);
+        var offices = server.getLevel(ThresholdTravel.LEVEL_ZERO);
+        var player = SurvivalPlayers.join(test);
+        var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        var door = new net.minecraft.core.BlockPos(-28, 65, 36);
+        var claims = DiscoveryClaims.get(warehouse);
+        claims.complete("industrial_threshold:communications_node", "industrial_threshold:warehouse_communications");
+        class Report {
+            net.minecraft.nbt.CompoundTag data() {
+                return player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG)
+                        .getCompound("industrial_threshold:journal_v1");
+            }
+            void open(boolean sneak) {
+                player.setItemInHand(hand, IndustrialThreshold.JOURNAL.toStack());
+                player.setShiftKeyDown(sneak);
+                player.getMainHandItem().use(warehouse, player, hand);
+                player.setShiftKeyDown(false);
+            }
+        }
+        var report = new Report();
+        player.teleportTo(warehouse, -27.5, 65, 37.5, 0, 0);
+        player.hasChangedDimension();
+        report.open(true);
+        var survey = report.data().getCompound("WarehouseSurvey");
+        test.assertTrue(survey.contains("Target") && !survey.getBoolean("Observed"), "survey was not assigned");
+        long target = survey.getLong("Target");
+        int x = net.minecraft.world.level.ChunkPos.getX(target) * 64 + 8;
+        int z = net.minecraft.world.level.ChunkPos.getZ(target) * 64 + 8;
+        var anchor = new net.minecraft.core.BlockPos(x, 66, z);
+        player.teleportTo(warehouse, x + 1.5, 65, z + .5, 0, 0);
+        player.hasChangedDimension();
+        warehouse.setBlockAndUpdate(anchor, IndustrialThreshold.ANCHOR.get().defaultBlockState());
+        test.startSequence().thenExecuteFor(210, () -> {
+            var device = (dev.industrialthreshold.machine.AnchorEntity)warehouse.getBlockEntity(anchor);
+            device.receiveEnergy(200000, false);
+        }).thenExecute(() -> {
+            report.open(false);
+            test.assertTrue(survey.getBoolean("Observed"), "target was not recorded");
+            test.assertTrue(report.data().getLong("WarehouseReports") == 0, "reward issued before return");
+            warehouse.removeBlock(anchor, false);
+            player.teleportTo(warehouse, -27.5, 65, 37.5, 0, 0);
+            player.hasChangedDimension();
+            var block = net.minecraft.world.level.block.Blocks.IRON_DOOR.defaultBlockState();
+            warehouse.setBlockAndUpdate(door, block);
+            warehouse.setBlockAndUpdate(door.above(), block.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                    net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+            player.setItemInHand(hand, IndustrialThreshold.PHASE_CRYSTAL.toStack());
+            player.gameMode.useItemOn(player, warehouse, player.getMainHandItem(), hand,
+                    new net.minecraft.world.phys.BlockHitResult(door.getCenter(), net.minecraft.core.Direction.SOUTH, door, false));
+        }).thenWaitUntil(() -> test.assertTrue(player.level() == offices, "survey return door failed"))
+                .thenExecute(() -> {
+                    test.assertTrue(report.data().getLong("WarehouseReports") == 1 && !report.data().contains("WarehouseSurvey"), "report not delivered once");
+                    player.teleportTo(warehouse, -27.5, 65, 37.5, 0, 0);
+                    player.hasChangedDimension();
+                    report.open(true);
+                    test.assertTrue(report.data().getCompound("WarehouseSurvey").getLong("Target") != target, "duplicate expedition");
+                    server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "industrial_threshold evacuate");
+                    dev.industrialthreshold.expedition.ExpeditionJournal.pages(player);
+                    test.assertTrue(player.level() == server.overworld() && !report.data().contains("WarehouseSurvey")
+                            && report.data().getLong("WarehouseReports") == 1, "evacuation credited unfinished report");
+                    server.getPlayerList().remove(player);
+                    LogUtils.getLogger().info("M4_REPEAT_SURVEY_VERIFIED");
+                }).thenSucceed();
+    }
+
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench")
     public static void warehouseEvacuation(GameTestHelper test) {
         var home = test.getLevel();
