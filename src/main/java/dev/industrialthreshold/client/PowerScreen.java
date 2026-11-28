@@ -27,6 +27,15 @@ public final class PowerScreen extends AbstractContainerScreen<PowerMenu> {
         graphics.drawString(font, title, 10, 10, 0xffeee7be);
         // Data slots arrive individually, so interpret role-specific state only within its range.
         int state = menu.get(STATE);
+        if (menu.get(KIND) == PowerMenu.Kind.ENERGY_PORT.ordinal()) {
+            var states = dev.industrialthreshold.machine.EnergyPortEntity.State.values();
+            if (state < 0 || state >= states.length) return;
+            line(graphics, 30, "port_" + states[state].name().toLowerCase(Locale.ROOT));
+            line(graphics, 46, "buffer", menu.get(STORED), menu.get(CAPACITY));
+            line(graphics, 62, "input", menu.get(PORT));
+            line(graphics, 78, "output", menu.get(CHANNEL));
+            return;
+        }
         boolean suppression = menu.get(KIND) == PowerMenu.Kind.SUPPRESSOR.ordinal();
         if (suppression || menu.get(KIND) == PowerMenu.Kind.LABORATORY.ordinal()) {
             Enum<?>[] states = suppression ? dev.industrialthreshold.machine.SuppressorEntity.State.values()

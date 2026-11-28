@@ -1,4 +1,9 @@
 {
+  "screen.industrial_threshold.power.port_idle": "Waiting for energy",
+  "screen.industrial_threshold.power.port_transferring": "Transferring energy",
+  "screen.industrial_threshold.power.port_unloaded": "Output chunk unloaded",
+  "screen.industrial_threshold.power.port_no_receiver": "No receiver at output",
+  "screen.industrial_threshold.power.port_blocked": "Receiver declined transfer",
   "block.industrial_threshold.energy_port": "Directional Energy Port",
   "survey.industrial_threshold.scan": "Take a scanner reading in the warehouse near X=%s, Z=%s.",
   "journal.industrial_threshold.door_to_offices": "Door to offices",

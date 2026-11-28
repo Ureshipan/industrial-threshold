@@ -1,4 +1,9 @@
 {
+  "screen.industrial_threshold.power.port_idle": "Ожидает энергию",
+  "screen.industrial_threshold.power.port_transferring": "Передаёт энергию",
+  "screen.industrial_threshold.power.port_unloaded": "Чанк на выходе выгружен",
+  "screen.industrial_threshold.power.port_no_receiver": "На выходе нет приёмника",
+  "screen.industrial_threshold.power.port_blocked": "Приёмник не принимает заряд",
   "block.industrial_threshold.energy_port": "Направленный энергопорт",
   "survey.industrial_threshold.scan": "Снимите показание сканером на складе около X=%s, Z=%s.",
   "journal.industrial_threshold.door_to_offices": "Дверь в офисы",

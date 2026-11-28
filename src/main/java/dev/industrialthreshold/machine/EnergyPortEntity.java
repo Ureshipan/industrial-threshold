@@ -16,7 +16,13 @@ public final class EnergyPortEntity extends BlockEntity implements IEnergyStorag
     public static final int RATE = 100_000;
     private final PortBudget input = new PortBudget();
     private final PortBudget output = new PortBudget();
+    public enum State { IDLE, TRANSFERRING, UNLOADED, NO_RECEIVER, BLOCKED }
+    private State state = State.IDLE;
     private long stored;
+
+    State state() { return state; }
+    int inputLastTick() { return input.lastTick(level.getGameTime()); }
+    int outputLastTick() { return output.lastTick(level.getGameTime()); }
 
     public EnergyPortEntity(BlockPos pos, BlockState state) { super(IndustrialThreshold.PORT_ENTITY.get(), pos, state); }
 
@@ -36,15 +42,26 @@ public final class EnergyPortEntity extends BlockEntity implements IEnergyStorag
     @Override public boolean canReceive() { return true; }
 
     void push() {
-        if (!(level instanceof ServerLevel server) || stored == 0) return;
+        if (!(level instanceof ServerLevel server)) return;
+        if (stored == 0) {
+            state = State.IDLE;
+            return;
+        }
         var facing = getBlockState().getValue(BlockStateProperties.FACING);
         var dest = worldPosition.relative(facing);
-        if (!server.isLoaded(dest)) return;
+        if (!server.isLoaded(dest)) {
+            state = State.UNLOADED;
+            return;
+        }
         int offered = output.transfer(server.getGameTime(), getEnergyStored(), RATE, true);
         if (offered == 0) return;
         var sink = server.getCapability(Capabilities.EnergyStorage.BLOCK, dest, facing.getOpposite());
-        if (sink == null || !sink.canReceive()) return;
+        if (sink == null || !sink.canReceive()) {
+            state = State.NO_RECEIVER;
+            return;
+        }
         int accepted = Math.clamp(sink.receiveEnergy(offered, false), 0, offered);
+        state = accepted > 0 ? State.TRANSFERRING : State.BLOCKED;
         if (accepted > 0) {
             stored -= output.transfer(server.getGameTime(), accepted, RATE, false);
             setChanged();

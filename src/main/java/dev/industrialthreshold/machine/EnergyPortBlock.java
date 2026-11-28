@@ -36,6 +36,13 @@ public final class EnergyPortBlock extends Block implements EntityBlock {
         return rotate(state, mirror.getRotation(state.getValue(BlockStateProperties.FACING)));
     }
 
+    @Override protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer viewer && level.getBlockEntity(pos) instanceof EnergyPortEntity port)
+            PowerMenu.open(viewer, port);
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new EnergyPortEntity(pos, state); }
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
