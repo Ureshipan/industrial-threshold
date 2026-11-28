@@ -47,5 +47,17 @@
   "screen.industrial_threshold.power.channel": "Вход канала: %s / %s FE/т",
   "screen.industrial_threshold.power.credit": "Доставлено по каналу: %s FE/т",
   "industrial_threshold.configuration.profile": "Профиль цен энергии",
-  "industrial_threshold.configuration.energyScale": "Множитель цен энергии"
+  "industrial_threshold.configuration.energyScale": "Множитель цен энергии",
+  "item.industrial_threshold.field_scanner": "Полевой сканер",
+  "item.industrial_threshold.anomaly_sample": "Образец аномалии",
+  "scanner.industrial_threshold.quiet": "Фон ровный",
+  "scanner.industrial_threshold.weak": "Слабый отклик поблизости",
+  "scanner.industrial_threshold.strong": "Сильный отклик в соседней комнате",
+  "scanner.industrial_threshold.recorded": "Эта аномалия уже зарегистрирована",
+  "scanner.industrial_threshold.full": "Освободите ячейку для образца",
+  "scanner.industrial_threshold.collected": "Получен образец: %s",
+  "scanner.industrial_threshold.unavailable": "Архив экспедиции недоступен",
+  "sample.industrial_threshold.signal": "Запись сигнала",
+  "sample.industrial_threshold.recurring_room": "Отпечаток повторяющейся комнаты",
+  "sample.industrial_threshold.phase_trace": "Фазовый след"
 }

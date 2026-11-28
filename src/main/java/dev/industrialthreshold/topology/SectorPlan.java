@@ -24,6 +24,24 @@ public record SectorPlan(long seed, int sectorX, int sectorZ) {
         return weights.select(hash(8L * sectorX + roomX, 8L * sectorZ + roomZ, 4));
     }
 
+    public enum Discovery {
+        SIGNAL("signal"), RECURRING_ROOM("recurring_room"), PHASE_TRACE("phase_trace");
+
+        public final String path;
+        Discovery(String path) { this.path = path; }
+    }
+
+    public record Site(Discovery discovery, int x, int z) {}
+
+    public Site site() {
+        long placement = hash(sectorX, sectorZ, 5);
+        int x = sectorX * 64 + (int)(placement & 7) * 8 + 4;
+        int z = sectorZ * 64 + (int)((placement >>> 3) & 7) * 8 + 4;
+        // Three successive sectors on either axis contain all three kinds.
+        int index = Math.floorMod((long)sectorX - sectorZ + Math.floorMod(seed, 3), 3);
+        return new Site(Discovery.values()[index], x, z);
+    }
+
     // Every non-root room links to a predecessor. Separate bits add loops.
     public boolean west(int x, int z) {
         if (x == 0) return z == (hash(sectorX, sectorZ, 2) & 7);

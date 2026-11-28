@@ -5,12 +5,29 @@ import dev.industrialthreshold.research.ResearchRegistry;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder(IndustrialThreshold.ID)
 @PrefixGameTestTemplate(false)
 public final class ResearchTests {
+    @GameTest(template = "bench")
+    public static void survivalScannerRecipe(GameTestHelper test) {
+        var slots = java.util.List.of(Items.AIR, Items.COPPER_INGOT, Items.AMETHYST_SHARD,
+                Items.IRON_INGOT, Items.GLASS_PANE, Items.IRON_INGOT,
+                Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT);
+        var input = CraftingInput.of(3, 3, slots.stream().map(ItemStack::new).toList());
+        var level = test.getLevel();
+        var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow();
+        var result = recipe.value().assemble(input, level.registryAccess());
+        test.assertTrue(result.is(IndustrialThreshold.SCANNER.get()) && result.getCount() == 1, "wrong scanner recipe output");
+        test.succeed();
+    }
+
     @GameTest(template = "bench")
     public static void suppressorRequiresThreeDiscoveries(GameTestHelper test) {
         var registry = test.getLevel().registryAccess().registryOrThrow(ResearchRegistry.KEY);

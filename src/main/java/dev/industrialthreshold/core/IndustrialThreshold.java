@@ -49,6 +49,11 @@ public final class IndustrialThreshold {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GatewayEntity>> GATEWAY_ENTITY =
             ENTITIES.register("gateway", () -> BlockEntityType.Builder.of(GatewayEntity::new, GATEWAY.get()).build(null));
 
+    public static final net.neoforged.neoforge.registries.DeferredItem<dev.industrialthreshold.research.FieldScanner> SCANNER =
+            ITEMS.registerItem("field_scanner", dev.industrialthreshold.research.FieldScanner::new, new net.minecraft.world.item.Item.Properties().stacksTo(1));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> SAMPLE =
+            ITEMS.registerSimpleItem("anomaly_sample", new net.minecraft.world.item.Item.Properties().stacksTo(1));
+
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, ID);
     public static final DeferredHolder<MenuType<?>, MenuType<AnchorMenu>> ANCHOR_MENU =
@@ -60,6 +65,7 @@ public final class IndustrialThreshold {
 
     public IndustrialThreshold(IEventBus bus, net.neoforged.fml.ModContainer container) {
         bus.addListener(dev.industrialthreshold.research.ResearchRegistry::register);
+        bus.addListener(dev.industrialthreshold.data.ExpeditionRecipes::gather);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.research.ResearchRegistry::validate);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, EnergyConfig.SPEC);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::register);
@@ -112,6 +118,7 @@ public final class IndustrialThreshold {
 
     private static void creativeItems(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(SCANNER.get());
             event.accept(THRESHOLD.get());
             event.accept(ANCHOR.get());
             event.accept(GATEWAY.get());

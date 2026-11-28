@@ -39,6 +39,12 @@ class SectorPlanTest {
                 if (z > 0 && plan.north(x,z)) queue.add(cell-8);
                 if (z < 7 && plan.south(x,z)) queue.add(cell+8);
             }
+            var site = plan.site();
+            int x = Math.floorMod(site.x(), 64), z = Math.floorMod(site.z(), 64);
+            assertEquals(plan.sectorX(), Math.floorDiv(site.x(), 64));
+            assertEquals(plan.sectorZ(), Math.floorDiv(site.z(), 64));
+            assertTrue(seen[(z / 8) * 8 + x / 8]);
+            assertFalse(plan.template(x / 8, z / 8).solid(x % 8, z % 8));
             for (boolean reachable : seen) assertTrue(reachable);
         });
     }

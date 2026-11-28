@@ -37,7 +37,7 @@ public final class LevelZeroGenerator extends FlatLevelSource {
     }
     @Override protected MapCodec<? extends ChunkGenerator> codec() { return TYPE; }
 
-    private static SectorPlan plan(RandomState random, int x, int z) {
+    public static SectorPlan plan(RandomState random, int x, int z) {
         long seed = random.getOrCreateRandomFactory(SALT).at(0,0,0).nextLong();
         return new SectorPlan(seed, Math.floorDiv(x,64), Math.floorDiv(z,64));
     }

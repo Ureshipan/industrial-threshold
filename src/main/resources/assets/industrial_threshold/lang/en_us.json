@@ -47,5 +47,17 @@
   "screen.industrial_threshold.power.channel": "Channel input: %s / %s FE/t",
   "screen.industrial_threshold.power.credit": "Delivered across link: %s FE/t",
   "industrial_threshold.configuration.profile": "Energy price preset",
-  "industrial_threshold.configuration.energyScale": "Energy price multiplier"
+  "industrial_threshold.configuration.energyScale": "Energy price multiplier",
+  "item.industrial_threshold.field_scanner": "Field Scanner",
+  "item.industrial_threshold.anomaly_sample": "Anomaly Sample",
+  "scanner.industrial_threshold.quiet": "Steady background",
+  "scanner.industrial_threshold.weak": "Weak response nearby",
+  "scanner.industrial_threshold.strong": "Strong response in an adjacent room",
+  "scanner.industrial_threshold.recorded": "Anomaly already recorded",
+  "scanner.industrial_threshold.full": "Free an inventory slot for the sample",
+  "scanner.industrial_threshold.collected": "Sample collected: %s",
+  "scanner.industrial_threshold.unavailable": "Expedition archive unavailable",
+  "sample.industrial_threshold.signal": "Signal Recording",
+  "sample.industrial_threshold.recurring_room": "Recurring Room Imprint",
+  "sample.industrial_threshold.phase_trace": "Phase Trace"
 }

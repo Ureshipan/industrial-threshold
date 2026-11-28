@@ -27,6 +27,7 @@ public final class GatewayRestartTest {
         var home = test.getLevel();
         var remote = home.getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
         boolean prepare = "prepare".equals(System.getProperty("industrial_threshold.gatewayRestart"));
+        ScannerRestartTest.verify(test, remote, prepare);
         // GameTestRunner clears Overworld forced tickets after every completed batch.
         // The harness supplies loaded endpoints on both boots, like an external chunk loader.
         home.setChunkForced(16, 16, true);
