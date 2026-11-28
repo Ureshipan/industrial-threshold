@@ -45,5 +45,7 @@
   "screen.industrial_threshold.power.closing": "До закрытия: %s тиков",
   "screen.industrial_threshold.power.opening": "Цена открытия: %s FE",
   "screen.industrial_threshold.power.channel": "Вход канала: %s / %s FE/т",
-  "screen.industrial_threshold.power.credit": "Доставлено по каналу: %s FE/т"
+  "screen.industrial_threshold.power.credit": "Доставлено по каналу: %s FE/т",
+  "industrial_threshold.configuration.profile": "Профиль цен энергии",
+  "industrial_threshold.configuration.energyScale": "Множитель цен энергии"
 }

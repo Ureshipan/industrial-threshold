@@ -34,9 +34,9 @@ public final class PowerScreen extends AbstractContainerScreen<PowerMenu> {
         line(graphics, 46, "buffer", menu.get(STORED), menu.get(CAPACITY));
         line(graphics, 62, menu.get(KIND) == PowerMenu.Kind.REMOTE_GATEWAY.ordinal() ? "output" : "input", menu.get(PORT));
         if (threshold) {
-            line(graphics, 78, "holding", ThresholdController.HOLD_COST);
+            line(graphics, 78, "holding", menu.get(HOLDING_COST));
             if (menu.get(GRACE) > 0) line(graphics, 97, "closing", menu.get(GRACE));
-            else if (state != ThresholdController.State.OPEN.ordinal()) line(graphics, 97, "opening", ThresholdController.OPEN_COST);
+            else if (state != ThresholdController.State.OPEN.ordinal()) line(graphics, 97, "opening", menu.get(OPENING_COST));
         } else {
             line(graphics, 78, "channel", menu.get(CHANNEL), GatewayBuffer.BANDWIDTH);
             line(graphics, 97, "credit", menu.get(CREDIT));

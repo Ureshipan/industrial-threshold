@@ -47,6 +47,7 @@ neoForge {
         server {
             server()
             gameDirectory = file(providers.gradleProperty('serverDir').getOrElse('run/server'))
+            systemProperty 'industrial_threshold.sqLoad', providers.gradleProperty('sqLoad').getOrElse('false')
             systemProperty 'industrial_threshold.gatewayRestart', providers.gradleProperty('gatewayRestart').getOrElse('')
             systemProperty 'industrial_threshold.survey', providers.gradleProperty('survey').getOrElse('')
             systemProperty 'industrial_threshold.sqTest', providers.gradleProperty('sqTests').getOrElse('false')

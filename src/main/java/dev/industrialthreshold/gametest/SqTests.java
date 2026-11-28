@@ -32,13 +32,7 @@ public final class SqTests {
     private static void measure(GameTestHelper h, String capsule, int limit) {
         var level = h.getLevel();
         var base = new BlockPos(0, 1, 0);
-        var rtg = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("nuclearsq", "rtg_sqc")).orElseThrow();
-        h.setBlock(base.above(), rtg.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
-        h.setBlock(base, rtg);
-        var fuel = BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("nuclearsq", capsule)).orElseThrow();
-        var fuelTag = new CompoundTag();
-        fuelTag.put("capsule", new ItemStack(fuel).save(level.registryAccess()));
-        level.getBlockEntity(h.absolutePos(base)).loadCustomOnly(fuelTag, level.registryAccess());
+        installRtg(h, base, capsule);
 
         h.setBlock(base.east(), IndustrialThreshold.SINK.get());
         var sink = (BenchEntity) level.getBlockEntity(h.absolutePos(base.east()));
@@ -82,5 +76,15 @@ public final class SqTests {
         h.startSequence().thenExecuteAfter(40, window::begin).thenIdle(1)
                 .thenExecuteFor(window.samples.length, window::sample)
                 .thenExecuteAfter(5, window::verifyOff).thenSucceed();
+    }
+    static void installRtg(GameTestHelper h, BlockPos base, String capsule) {
+        var level = h.getLevel();
+        var rtg = BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath("nuclearsq", "rtg_sqc")).orElseThrow();
+        h.setBlock(base.above(), rtg.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+        h.setBlock(base, rtg);
+        var fuel = BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("nuclearsq", capsule)).orElseThrow();
+        var fuelTag = new CompoundTag();
+        fuelTag.put("capsule", new ItemStack(fuel).save(level.registryAccess()));
+        level.getBlockEntity(h.absolutePos(base)).loadCustomOnly(fuelTag, level.registryAccess());
     }
 }

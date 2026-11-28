@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
-    private final AnchorController anchor = new AnchorController();
+    private final AnchorController anchor = new AnchorController(dev.industrialthreshold.core.EnergyConfig::factor);
     private final PortBudget input = new PortBudget();
     public static final int INPUT_LIMIT = 200_000;
 

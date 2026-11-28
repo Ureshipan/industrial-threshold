@@ -5,6 +5,16 @@ import dev.industrialthreshold.reality.StabilitySolver;
 /** Anchor I buffer and power paid for its most recent server tick. */
 public final class AnchorController {
     public static final long CAPACITY = 10_000_000L;
+    private final java.util.function.DoubleSupplier priceFactor;
+
+    public AnchorController() { this(() -> 1.0); }
+
+    public AnchorController(java.util.function.DoubleSupplier priceFactor) {
+        this.priceFactor = priceFactor;
+    }
+
+    public int requiredPower() { return StabilitySolver.requiredPower(radius, priceFactor.getAsDouble()); }
+
     private long stored;
     private int radius = 16;
     private int paid;
@@ -17,7 +27,7 @@ public final class AnchorController {
     }
 
     public void tick() {
-        demand = StabilitySolver.requiredPower(radius);
+        demand = requiredPower();
         paid = (int) Math.min(stored, demand);
         stored -= paid;
     }

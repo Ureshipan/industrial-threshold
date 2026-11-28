@@ -58,7 +58,8 @@ public final class IndustrialThreshold {
     public static final DeferredHolder<MenuType<?>, MenuType<dev.industrialthreshold.machine.PowerMenu>> POWER_MENU =
             MENUS.register("power_monitor", () -> new MenuType<>(dev.industrialthreshold.machine.PowerMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
-    public IndustrialThreshold(IEventBus bus) {
+    public IndustrialThreshold(IEventBus bus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, EnergyConfig.SPEC);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::register);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.reality.StabilityService::afterTick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.reality.StabilityService::onChunkUnload);
@@ -85,6 +86,9 @@ public final class IndustrialThreshold {
         }
         if (!System.getProperty("industrial_threshold.gatewayRestart", "").isEmpty()) {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.GatewayRestartTest.class));
+        }
+        if (Boolean.getBoolean("industrial_threshold.sqLoad")) {
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.SqLoadTest.class));
         }
         if (Boolean.getBoolean("industrial_threshold.sqTest")) {
             bus.addListener((RegisterGameTestsEvent event) ->

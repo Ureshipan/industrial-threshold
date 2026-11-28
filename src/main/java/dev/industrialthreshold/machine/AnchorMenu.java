@@ -11,8 +11,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 
 public final class AnchorMenu extends AbstractContainerMenu {
-    private static final int RADIUS = 0, STORED = 1, PAID = 2, INPUT = 3, STABILITY = 4;
-    private final SimpleContainerData readings = new SimpleContainerData(5);
+    private static final int RADIUS = 0, STORED = 1, PAID = 2, INPUT = 3, STABILITY = 4, DEMAND = 5;
+    private final SimpleContainerData readings = new SimpleContainerData(6);
     private final AnchorEntity anchor;
 
     public AnchorMenu(int id, Inventory inventory) {
@@ -30,6 +30,7 @@ public final class AnchorMenu extends AbstractContainerMenu {
         if (anchor == null || !(anchor.getLevel() instanceof ServerLevel level)) return;
         readings.set(RADIUS, anchor.controller().radius());
         readings.set(STORED, anchor.getEnergyStored());
+        readings.set(DEMAND, anchor.controller().requiredPower());
         readings.set(PAID, anchor.controller().paid());
         readings.set(INPUT, anchor.inputLastTick());
         readings.set(STABILITY, level.dimension() == ThresholdTravel.LEVEL_ZERO
@@ -43,6 +44,7 @@ public final class AnchorMenu extends AbstractContainerMenu {
 
     public int radius() { return readings.get(RADIUS); }
     public int stored() { return readings.get(STORED); }
+    public int demand() { return readings.get(DEMAND); }
     public int paid() { return readings.get(PAID); }
     public int input() { return readings.get(INPUT); }
     public int stability() { return readings.get(STABILITY); }

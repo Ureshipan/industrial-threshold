@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public final class ThresholdEntity extends BlockEntity implements IEnergyStorage {
-    private final ThresholdController gate = new ThresholdController();
+    private final ThresholdController gate = new ThresholdController(dev.industrialthreshold.core.EnergyConfig::factor);
     private final PortBudget input = new PortBudget();
     public static final int INPUT_LIMIT = 200_000;
 
@@ -21,6 +21,8 @@ public final class ThresholdEntity extends BlockEntity implements IEnergyStorage
 
     public ThresholdController.State state() { return gate.state(); }
 
+    int openingCost() { return gate.openingCost(); }
+    int holdingCost() { return gate.holdingCost(); }
     int inputLastTick() { return input.lastTick(level.getGameTime()); }
     int graceRemaining() { return gate.state() == ThresholdController.State.BROWNOUT ? ThresholdController.GRACE - gate.missedTicks() : 0; }
 

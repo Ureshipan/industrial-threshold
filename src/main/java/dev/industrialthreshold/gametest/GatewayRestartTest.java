@@ -64,23 +64,45 @@ public final class GatewayRestartTest {
             test.assertTrue(OWNER.equals(data.getUUID("Owner")) && LINK.equals(data.getUUID("Link")),
                     "lost gateway identity");
         }
+        var portalPos = HOME.above(2);
+        home.setBlockAndUpdate(portalPos, IndustrialThreshold.THRESHOLD.get().defaultBlockState());
+        var portal = (dev.industrialthreshold.machine.ThresholdEntity) home.getBlockEntity(portalPos);
+        var prepaid = new CompoundTag();
+        prepaid.putLong("Stored", 7_507_500L);
+        portal.loadCustomOnly(prepaid, home.registryAccess());
+        var inspector = test.makeMockServerPlayerInLevel();
+        try {
+            inspector.setPos(portalPos.getX() + .5, portalPos.getY(), portalPos.getZ() - 1);
+            inspector.setShiftKeyDown(true);
+            var hit = new net.minecraft.world.phys.BlockHitResult(portalPos.getCenter(), net.minecraft.core.Direction.NORTH, portalPos, false);
+            inspector.gameMode.useItemOn(inspector, home, inspector.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            var menu = (dev.industrialthreshold.machine.PowerMenu) inspector.containerMenu;
+            test.assertTrue(menu.get(dev.industrialthreshold.machine.PowerMenu.Meter.OPENING_COST) == 7_500_000
+                    && menu.get(dev.industrialthreshold.machine.PowerMenu.Meter.HOLDING_COST) == 7500,
+                    "server menu reported the wrong energy profile");
+        } finally {
+            home.getServer().getPlayerList().remove(inspector);
+        }
+        test.assertTrue(portal.open() && portal.getEnergyStored() == 7500, "scaled opening debit incorrect");
         // Drain the saved remote charge using the normal rate-limited extraction port.
-        test.startSequence().thenWaitUntil(() -> {
+        test.startSequence().thenWaitUntil(() -> test.assertTrue(portal.getEnergyStored() == 0
+                && portal.state() == dev.industrialthreshold.machine.ThresholdController.State.OPEN, "scaled holding cost incorrect"))
+                .thenWaitUntil(() -> {
             receiver.extractEnergy(Integer.MAX_VALUE, false);
             test.assertTrue(receiver.getEnergyStored() == 0 && sender.getEnergyStored() == 0,
                     "draining buffers: home=" + sender.getEnergyStored() + " remote=" + receiver.getEnergyStored());
         }).thenExecute(() -> {
             remote.setBlockAndUpdate(REMOTE.east(), IndustrialThreshold.ANCHOR.get().defaultBlockState());
             home.setBlockAndUpdate(HOME.west(), IndustrialThreshold.SOURCE.get().defaultBlockState());
-        }).thenWaitUntil(() -> test.assertTrue(anchor(test).controller().paid() == 3125, "power did not resume"))
+        }).thenWaitUntil(() -> test.assertTrue(anchor(test).controller().paid() == 1172, "power did not resume"))
           .thenExecute(() -> home.setBlockAndUpdate(HOME.west(), Blocks.AIR.defaultBlockState()))
           .thenWaitUntil(() -> test.assertTrue(anchor(test).controller().paid() == 0
                   && sender.getEnergyStored() == 0 && receiver.getEnergyStored() == 0, "blackout incomplete"))
           .thenExecute(() -> home.setBlockAndUpdate(HOME.west(), IndustrialThreshold.SOURCE.get().defaultBlockState()))
-          .thenWaitUntil(() -> test.assertTrue(anchor(test).controller().paid() == 3125, "anchor failed to restart"))
+          .thenWaitUntil(() -> test.assertTrue(anchor(test).controller().paid() == 1172, "anchor failed to restart"))
           .thenExecute(() -> {
               remote.setChunkForced(24, 24, false);
-              LogUtils.getLogger().info("M2_RESTART_RECOVERED");
+              LogUtils.getLogger().info("M2_RESTART_RECOVERED profile=RTG scale=1.5 open=7500000 hold=7500 anchor=1172");
           })
           .thenSucceed();
     }

@@ -2,7 +2,6 @@ package dev.industrialthreshold.client;
 
 import dev.industrialthreshold.core.IndustrialThreshold;
 import dev.industrialthreshold.machine.AnchorMenu;
-import dev.industrialthreshold.reality.StabilitySolver;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -48,7 +47,7 @@ public final class AnchorScreen extends AbstractContainerScreen<AnchorMenu> {
         if (radius < 16 || radius > 64) return;
         line(graphics, 29, "buffer", menu.stored());
         line(graphics, 44, "input", menu.input());
-        line(graphics, 59, "load", menu.paid(), StabilitySolver.requiredPower(radius));
+        line(graphics, 59, "load", menu.paid(), menu.demand());
         if (menu.stability() >= 0) line(graphics, 74, "field", menu.stability());
         line(graphics, 102, "radius", radius);
     }

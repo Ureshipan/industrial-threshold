@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Read-only server telemetry for the portal controller and both gateway endpoints. */
 public final class PowerMenu extends AbstractContainerMenu {
-    public enum Meter { KIND, STATE, STORED, CAPACITY, PORT, CHANNEL, CREDIT, GRACE }
+    public enum Meter { KIND, STATE, STORED, CAPACITY, PORT, CHANNEL, CREDIT, GRACE, OPENING_COST, HOLDING_COST }
     public enum Kind { THRESHOLD, HOME_GATEWAY, REMOTE_GATEWAY }
     private final SimpleContainerData data = new SimpleContainerData(Meter.values().length);
     private final BlockEntity device;
@@ -40,6 +40,8 @@ public final class PowerMenu extends AbstractContainerMenu {
             set(Meter.STORED, gate.getEnergyStored());
             set(Meter.CAPACITY, gate.getMaxEnergyStored());
             set(Meter.PORT, gate.inputLastTick());
+            set(Meter.OPENING_COST, gate.openingCost());
+            set(Meter.HOLDING_COST, gate.holdingCost());
             set(Meter.GRACE, gate.graceRemaining());
         } else if (device instanceof GatewayEntity gateway && gateway.getLevel() instanceof ServerLevel level) {
             set(Meter.KIND, (gateway.canReceive() ? Kind.HOME_GATEWAY : Kind.REMOTE_GATEWAY).ordinal());
