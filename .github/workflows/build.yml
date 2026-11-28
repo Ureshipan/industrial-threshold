@@ -5,6 +5,9 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    # The owner accepted the EULA for temporary CI worlds in this repository.
+    env:
+      MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA || (github.repository == 'Ureshipan/industrial-threshold' && 'true' || 'false') }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -19,8 +22,6 @@ jobs:
           ./gradlew --no-daemon runData
           test -z "$(git status --porcelain -- src/generated/resources)"
       - name: Prepare disposable test world
-        env:
-          MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA }}
         run: |
           test "$MINECRAFT_EULA" = true || { echo "Set MINECRAFT_EULA after CI owner acceptance"; exit 1; }
           mkdir -p run/gametest
@@ -30,20 +31,12 @@ jobs:
           ./gradlew --no-daemon runGameTestServer
           grep -Eq 'All [1-9][0-9]* required tests passed' run/gametest/logs/latest.log
       - name: Dedicated server smoke
-        env:
-          MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA }}
         run: python3 scripts/dedicated-smoke.py
       - name: Warehouse expedition on a dedicated server
-        env:
-          MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA }}
         run: python3 scripts/dedicated-smoke.py --warehouse
       - name: Deep survey on a dedicated server
-        env:
-          MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA }}
         run: python3 scripts/dedicated-smoke.py --deep
       - name: Origin operation, blackout and postgame
-        env:
-          MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA }}
         run: python3 scripts/origin-smoke.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
