@@ -80,6 +80,9 @@ public final class IndustrialThreshold {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.SurveyTests.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.ExplorationTest.class));
         }
+        if (!System.getProperty("industrial_threshold.gatewayRestart", "").isEmpty()) {
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.GatewayRestartTest.class));
+        }
         if (Boolean.getBoolean("industrial_threshold.sqTest")) {
             bus.addListener((RegisterGameTestsEvent event) ->
                     event.register(SqTests.class));

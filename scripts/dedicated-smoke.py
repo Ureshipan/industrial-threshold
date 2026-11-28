@@ -21,8 +21,10 @@ output = root / "build" / "m0"
 output.mkdir(parents=True, exist_ok=True)
 
 
-def boot(server, log_name, expected_saved=None, survey=None):
+def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=None):
     command = ["./gradlew", "--console=plain", "runServer", f"-PserverDir={server}"]
+    if gateway_restart:
+        command.append(f"-PgatewayRestart={gateway_restart}")
     if args.sq:
         command.append("-PsqTests=true")
     if survey:
@@ -47,7 +49,9 @@ def boot(server, log_name, expected_saved=None, survey=None):
                 log.write(line)
                 if "Done (" in line and "For help" in line and not ready:
                     ready = True
-                    if survey:
+                    if gateway_restart == "resume":
+                        send("execute positioned 128 160 0 run test run gatewayrestart")
+                    elif survey:
                         send("execute positioned 32 160 0 run test run surveylevelzero")
                     elif args.sq:
                         if expected_saved is None:
@@ -71,9 +75,14 @@ def boot(server, log_name, expected_saved=None, survey=None):
                     send("execute positioned 64 160 0 run test run poweredfielddecay")
                 if "M2_FIELD_VERIFIED" in line and not args.sq:
                     send("execute positioned 96 160 0 run test run gatewayacrossdimensions")
-                if "M2_GATEWAY_VERIFIED" in line and not args.sq:
+                if "M2_GATEWAY_VERIFIED" in line and gateway_restart == "prepare":
+                    send("execute positioned 128 160 0 run test run gatewayrestart")
+                if ((gateway_restart == "prepare" and "M2_RESTART_READY" in line)
+                        or (gateway_restart == "resume" and "M2_RESTART_RECOVERED" in line)):
                     send("stop")
                     stopping = True
+                if "gatewayrestart failed" in line:
+                    raise RuntimeError(line.strip())
                 if "negativesectorseam failed" in line or "poweredfielddecay failed" in line or "gatewayacrossdimensions failed" in line:
                     raise RuntimeError(line.strip())
                 if "SQ_MEASURE " in line:
@@ -142,4 +151,5 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
             if boot(location, f"survey-{mode}.log", survey=mode) != first:
                 raise RuntimeError(f"Level 0 changed during {mode}")
     else:
-        boot(server, "dedicated.log")
+        boot(server, "dedicated.log", gateway_restart="prepare")
+        boot(server, "dedicated-restart.log", gateway_restart="resume")
