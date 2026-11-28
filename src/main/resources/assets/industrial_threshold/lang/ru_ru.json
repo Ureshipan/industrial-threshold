@@ -1,4 +1,5 @@
 {
+  "anchor.industrial_threshold.field": " · Стабильность %s%%",
   "block.industrial_threshold.anchor_i": "Стабилизационный якорь I",
   "anchor.industrial_threshold.status": "Радиус %s · расход %s FE/т · запас %s FE",
   "block.industrial_threshold.debug_source": "Отладочный источник FE",

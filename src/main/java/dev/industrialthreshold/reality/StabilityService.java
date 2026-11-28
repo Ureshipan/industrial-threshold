@@ -1,0 +1,90 @@
+package dev.industrialthreshold.reality;
+
+import dev.industrialthreshold.expedition.ThresholdTravel;
+import dev.industrialthreshold.machine.AnchorController;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/** Server-thread field sampled at chunk centres. No block entities or chunk tickets are retained. */
+public final class StabilityService {
+    public record Field(double value, boolean safe) {}
+    private static final Map<ServerLevel, StabilityService> LEVELS = new WeakHashMap<>();
+    private final Map<Long, double[]> contributions = new HashMap<>();
+    private final Set<Long> occupied = new HashSet<>();
+    private final Map<Long, Field> fields = new HashMap<>();
+
+    private static StabilityService forLevel(ServerLevel level) {
+        return LEVELS.computeIfAbsent(level, ignored -> new StabilityService());
+    }
+
+    public static void sampleAnchor(ServerLevel level, BlockPos pos, AnchorController anchor) {
+        if (level.dimension() != ThresholdTravel.LEVEL_ZERO || level.getGameTime() % 20 != 0) return;
+        forLevel(level).recordAnchor(pos, anchor.radius(), anchor.paidFraction());
+    }
+
+    void recordAnchor(BlockPos pos, int radius, double paidFraction) {
+        occupied.add(ChunkPos.asLong(pos));
+        if (paidFraction <= 0) return;
+        for (int x = (pos.getX() - radius) >> 4; x <= (pos.getX() + radius) >> 4; x++) {
+            for (int z = (pos.getZ() - radius) >> 4; z <= (pos.getZ() + radius) >> 4; z++) {
+                double distance = Math.hypot(x * 16 + 8 - pos.getX(), z * 16 + 8 - pos.getZ());
+                double contribution = StabilitySolver.contribution(distance, radius, paidFraction);
+                if (contribution <= 0) continue;
+                var strongest = contributions.computeIfAbsent(ChunkPos.asLong(x,z), ignored -> new double[8]);
+                if (contribution > strongest[0]) {
+                    strongest[0] = contribution;
+                    Arrays.sort(strongest);
+                }
+            }
+        }
+    }
+
+    public static void afterTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ThresholdTravel.LEVEL_ZERO
+                || level.getGameTime() % 20 != 0) return;
+        var service = forLevel(level);
+        for (var player : level.players()) service.occupied.add(player.chunkPosition().toLong());
+        service.advance(level.getSeed());
+    }
+
+    void advance(long seed) {
+        fields.keySet().retainAll(occupied);
+        for (long chunk : occupied) {
+            double baseline = baseline(seed, chunk);
+            double[] nearby = contributions.get(chunk);
+            double target = nearby == null ? baseline : StabilitySolver.target(baseline, nearby);
+            var old = fields.get(chunk);
+            double value = old == null ? target : StabilitySolver.step(old.value(), target);
+            fields.put(chunk, new Field(value, StabilitySolver.safe(old != null && old.safe(), value)));
+        }
+        occupied.clear();
+        contributions.clear();
+    }
+
+    public static void onChunkUnload(net.neoforged.neoforge.event.level.ChunkEvent.Unload event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        var service = LEVELS.get(level);
+        if (service == null) return;
+        long chunk = event.getChunk().getPos().toLong();
+        service.fields.remove(chunk);
+        service.occupied.remove(chunk);
+    }
+
+    static double baseline(long seed, long chunk) {
+        return .2 + .15 * new java.util.SplittableRandom(seed ^ chunk).nextDouble();
+    }
+
+    public static Field at(ServerLevel level, BlockPos pos) {
+        long chunk = ChunkPos.asLong(pos);
+        return forLevel(level).fields.getOrDefault(chunk, new Field(baseline(level.getSeed(), chunk), false));
+    }
+}

@@ -1,4 +1,5 @@
 {
+  "anchor.industrial_threshold.field": " · Stability %s%%",
   "block.industrial_threshold.anchor_i": "Stabilization Anchor I",
   "anchor.industrial_threshold.status": "Radius %s · %s FE/t paid · %s FE stored",
   "block.industrial_threshold.debug_source": "Debug FE Source",

@@ -42,6 +42,8 @@ public final class IndustrialThreshold {
 
     public IndustrialThreshold(IEventBus bus) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::register);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.reality.StabilityService::afterTick);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.reality.StabilityService::onChunkUnload);
         var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);

@@ -18,8 +18,15 @@ public final class AnchorBlock extends Block implements EntityBlock {
             net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof AnchorEntity entity) {
             var anchor = entity.controller();
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "anchor.industrial_threshold.status", anchor.radius(), anchor.paid(), anchor.stored()), true);
+            var status = net.minecraft.network.chat.Component.translatable(
+                    "anchor.industrial_threshold.status", anchor.radius(), anchor.paid(), anchor.stored());
+            if (level instanceof net.minecraft.server.level.ServerLevel server
+                    && server.dimension() == dev.industrialthreshold.expedition.ThresholdTravel.LEVEL_ZERO) {
+                var field = dev.industrialthreshold.reality.StabilityService.at(server, pos);
+                status.append(net.minecraft.network.chat.Component.translatable(
+                        "anchor.industrial_threshold.field", Math.round(field.value() * 100)));
+            }
+            player.displayClientMessage(status, true);
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }

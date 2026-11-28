@@ -23,6 +23,8 @@ public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
 
     void serverTick() {
         anchor.tick();
+        if (level instanceof ServerLevel server)
+            dev.industrialthreshold.reality.StabilityService.sampleAnchor(server, getBlockPos(), anchor);
         if (anchor.paid() > 0) setChanged();
     }
 
