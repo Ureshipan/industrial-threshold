@@ -145,8 +145,21 @@ public final class LevelZeroTests {
         boolean addedTicket = level.setChunkForced(6, 6, true);
         level.setBlockAndUpdate(pos, IndustrialThreshold.ANCHOR.get().defaultBlockState());
         level.setBlockAndUpdate(pos.east(), IndustrialThreshold.ANCHOR.get().defaultBlockState());
-        level.setBlockAndUpdate(pos.west(), IndustrialThreshold.SOURCE.get().defaultBlockState());
-        test.runAfterDelay(65, () -> {
+        double baseline = StabilityService.at(level, pos).value();
+        var anchor = (dev.industrialthreshold.machine.AnchorEntity) level.getBlockEntity(pos);
+        test.startSequence().thenExecuteFor(60, () -> {
+            if (level.getGameTime() % 20 == 0) {
+                int demand = anchor.controller().requiredPower();
+                test.assertTrue(anchor.receiveEnergy(demand, false) == demand, "anchor rejected pulse");
+            }
+        }).thenExecute(() -> {
+            double expected = baseline + (1 - baseline) / 20;
+            double actual = StabilityService.at(level, pos).value();
+            test.assertTrue(Math.abs(actual - expected) < 1e-9, "pulsed field: expected " + expected + " got " + actual);
+            LogUtils.getLogger().info("M2_FIELD_PULSE base={} measured={}", baseline, actual);
+            level.setBlockAndUpdate(pos.west(), IndustrialThreshold.SOURCE.get().defaultBlockState());
+        });
+        test.runAfterDelay(125, () -> {
             var before = StabilityService.at(level, pos);
             test.assertTrue(before.value() > .35, "anchor did not raise stability above the base range");
             level.removeBlock(pos, false);

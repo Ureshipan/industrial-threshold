@@ -1,7 +1,6 @@
 package dev.industrialthreshold.reality;
 
 import dev.industrialthreshold.expedition.ThresholdTravel;
-import dev.industrialthreshold.machine.AnchorController;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -26,9 +25,8 @@ public final class StabilityService {
         return LEVELS.computeIfAbsent(level, ignored -> new StabilityService());
     }
 
-    public static void sampleAnchor(ServerLevel level, BlockPos pos, AnchorController anchor) {
-        if (level.dimension() != ThresholdTravel.LEVEL_ZERO || level.getGameTime() % 20 != 0) return;
-        forLevel(level).recordAnchor(pos, anchor.radius(), anchor.paidFraction());
+    public static void sampleAnchor(ServerLevel level, BlockPos pos, int radius, double paidFraction) {
+        forLevel(level).recordAnchor(pos, radius, paidFraction);
     }
 
     void recordAnchor(BlockPos pos, int radius, double paidFraction) {
@@ -50,7 +48,7 @@ public final class StabilityService {
 
     public static void afterTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ThresholdTravel.LEVEL_ZERO
-                || level.getGameTime() % 20 != 0) return;
+                || level.getGameTime() % AnchorFieldSample.PERIOD != 0) return;
         var service = forLevel(level);
         for (var player : level.players()) service.occupied.add(player.chunkPosition().toLong());
         service.advance(level.getSeed());

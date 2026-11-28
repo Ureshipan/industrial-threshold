@@ -31,6 +31,12 @@ public final class ThresholdTravel {
     private static final String NEXT_ENTRY = "industrial_threshold:next_entry_tick";
     private static final String LAST_TRAVEL = "industrial_threshold:last_travel_tick";
 
+    public static void onPlayerClone(net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        long until = event.getOriginal().getPersistentData().getLong(NEXT_ENTRY);
+        if (until > player.serverLevel().getGameTime()) player.getPersistentData().putLong(NEXT_ENTRY, until);
+    }
+
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("industrial_threshold")
                 .then(Commands.literal("return").executes(ctx -> returnHome(ctx.getSource().getPlayerOrException(), false)))

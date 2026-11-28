@@ -2,6 +2,9 @@ package dev.industrialthreshold.machine;
 
 import dev.industrialthreshold.core.IndustrialThreshold;
 import dev.industrialthreshold.energy.PortBudget;
+import dev.industrialthreshold.expedition.ThresholdTravel;
+import dev.industrialthreshold.reality.AnchorFieldSample;
+import dev.industrialthreshold.reality.StabilityService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -12,6 +15,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
     private final AnchorController anchor = new AnchorController(dev.industrialthreshold.core.EnergyConfig::factor);
+    private final AnchorFieldSample fieldSample = new AnchorFieldSample();
     private final PortBudget input = new PortBudget();
     public static final int INPUT_LIMIT = 200_000;
 
@@ -27,8 +31,12 @@ public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
 
     void serverTick() {
         anchor.tick();
-        if (level instanceof ServerLevel server)
-            dev.industrialthreshold.reality.StabilityService.sampleAnchor(server, getBlockPos(), anchor);
+        if (level instanceof ServerLevel server && server.dimension() == ThresholdTravel.LEVEL_ZERO) {
+            long tick = server.getGameTime();
+            fieldSample.record(tick, anchor.radius(), anchor.requiredPower(), anchor.paid());
+            if (tick % AnchorFieldSample.PERIOD == 0)
+                StabilityService.sampleAnchor(server, getBlockPos(), anchor.radius(), fieldSample.paidFraction());
+        }
         if (anchor.paid() > 0) setChanged();
     }
 
@@ -59,6 +67,7 @@ public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
 
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.loadAdditional(tag,lookup);
+        fieldSample.clear();
         anchor.restore(tag.getLong("Stored"), tag.contains("Radius") ? tag.getInt("Radius") : 16);
         input.restore(tag.getLong("InputTick"),tag.getInt("Received"));
     }

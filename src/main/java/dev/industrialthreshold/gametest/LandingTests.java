@@ -13,6 +13,23 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class LandingTests {
     @GameTest(template = "bench")
+    public static void evacuationCooldownSurvivesRespawn(GameTestHelper test) {
+        var player = test.makeMockServerPlayerInLevel();
+        var players = test.getLevel().getServer().getPlayerList();
+        long expiry = test.getLevel().getGameTime() + 5500;
+        String key = "industrial_threshold:next_entry_tick";
+        player.getPersistentData().putLong(key, expiry);
+        var respawned = players.respawn(player, false, net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+        try {
+            test.assertTrue(respawned != player && respawned.getUUID().equals(player.getUUID()), "player did not respawn");
+            test.assertTrue(respawned.getPersistentData().getLong(key) == expiry, "respawn changed evacuation cooldown");
+        } finally {
+            players.remove(respawned);
+        }
+        test.succeed();
+    }
+
+    @GameTest(template = "bench")
     public static void obstructedReturnUsesNearbyFloor(GameTestHelper test) {
         var pos = new BlockPos(1,1,1);
         test.setBlock(pos.below(), Blocks.STONE);
