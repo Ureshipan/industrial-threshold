@@ -73,5 +73,17 @@
   "screen.industrial_threshold.power.lab_unstable": "Stable field required",
   "screen.industrial_threshold.power.lab_invalid": "Archive unavailable",
   "screen.industrial_threshold.power.work_price": "Demand: %s FE/t",
-  "screen.industrial_threshold.power.paid_ticks": "Progress: %s / %s ticks"
+  "screen.industrial_threshold.power.paid_ticks": "Progress: %s / %s ticks",
+  "item.industrial_threshold.expedition_journal": "Expedition Journal",
+  "journal.industrial_threshold.base": "Outside Level 0",
+  "journal.industrial_threshold.sector": "Sector %s, %s",
+  "journal.industrial_threshold.route": "Recent route",
+  "journal.industrial_threshold.tick": "Tick %s",
+  "journal.industrial_threshold.saved": "Journal notes updated",
+  "journal.industrial_threshold.notes": "Field notes\n\nTo replace your notes, hold a book and quill in your off hand and use the journal while sneaking.",
+  "journal.industrial_threshold.finished": "Research complete",
+  "journal.industrial_threshold.available": "Ready for analysis",
+  "research.industrial_threshold.signal_analysis": "Signal analysis",
+  "research.industrial_threshold.recurrence_analysis": "Recurrence analysis",
+  "research.industrial_threshold.phase_analysis": "Phase analysis"
 }

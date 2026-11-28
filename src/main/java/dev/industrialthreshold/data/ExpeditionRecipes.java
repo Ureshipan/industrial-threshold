@@ -19,6 +19,9 @@ public final class ExpeditionRecipes extends RecipeProvider {
     }
 
     @Override protected void buildRecipes(RecipeOutput output) {
+        net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, IndustrialThreshold.JOURNAL.get())
+                .requires(Items.BOOK).requires(Items.COPPER_INGOT)
+                .unlockedBy("has_book", has(Items.BOOK)).save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.LAB.get())
                 .pattern("GAG").pattern("CRC").pattern("III")
                 .define('G', Items.GLASS).define('A', Items.AMETHYST_SHARD).define('C', Items.COPPER_INGOT)

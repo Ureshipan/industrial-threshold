@@ -1,0 +1,133 @@
+package dev.industrialthreshold.expedition;
+
+import dev.industrialthreshold.core.IndustrialThreshold;
+import dev.industrialthreshold.research.DiscoveryClaims;
+import dev.industrialthreshold.research.ResearchRegistry;
+import dev.industrialthreshold.topology.SectorPlan;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+public final class ExpeditionJournal extends Item {
+    private static final String ARCHIVE = "industrial_threshold:journal_v1";
+    private static final int ROUTE_LIMIT = 32;
+
+    public ExpeditionJournal(Properties properties) { super(properties); }
+
+    private static CompoundTag data(ServerPlayer player) {
+        var root = player.getPersistentData();
+        if (!root.contains(Player.PERSISTED_NBT_TAG)) root.put(Player.PERSISTED_NBT_TAG, new CompoundTag());
+        var persisted = root.getCompound(Player.PERSISTED_NBT_TAG);
+        if (!persisted.contains(ARCHIVE)) persisted.put(ARCHIVE, new CompoundTag());
+        return persisted.getCompound(ARCHIVE);
+    }
+
+    private static long address(ServerPlayer player) {
+        return ChunkPos.asLong(Math.floorDiv(player.getBlockX(), 64), Math.floorDiv(player.getBlockZ(), 64));
+    }
+
+    public static void afterTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.level().dimension() == ThresholdTravel.LEVEL_ZERO
+                && player.tickCount % 20 == 0) visit(player);
+    }
+
+    private static void visit(ServerPlayer player) {
+        var archive = data(player);
+        var route = archive.getList("Route", Tag.TAG_COMPOUND);
+        long sector = address(player);
+        if (!route.isEmpty() && route.getCompound(route.size() - 1).getLong("Sector") == sector) return;
+        if (route.size() >= ROUTE_LIMIT) route.remove(0);
+        var entry = new CompoundTag();
+        entry.putLong("Sector", sector);
+        entry.putLong("Tick", player.level().getGameTime());
+        route.add(entry);
+        archive.put("Route", route);
+    }
+
+    public static void discover(ServerPlayer player, SectorPlan.Discovery kind) {
+        visit(player);
+        var archive = data(player);
+        var discoveries = archive.getCompound("Discoveries");
+        if (!discoveries.contains(kind.path)) {
+            discoveries.putLong(kind.path, address(player));
+            archive.put("Discoveries", discoveries);
+        }
+    }
+
+    @Override public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        var journal = user.getItemInHand(hand);
+        if (user instanceof ServerPlayer player) {
+            player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
+            var notebook = player.getOffhandItem().get(DataComponents.WRITABLE_BOOK_CONTENT);
+            if (player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND && notebook != null) {
+                var notes = new ListTag();
+                notebook.pages().forEach(page -> notes.add(StringTag.valueOf(page.get(player.isTextFilteringEnabled()))));
+                data(player).put("Notes", notes);
+                player.displayClientMessage(Component.translatable("journal.industrial_threshold.saved"), true);
+            } else {
+                if (world.dimension() == ThresholdTravel.LEVEL_ZERO) visit(player);
+                PacketDistributor.sendToPlayer(player, new JournalPages(pages(player)));
+            }
+        }
+        return InteractionResultHolder.sidedSuccess(journal, world.isClientSide);
+    }
+
+    public static List<Component> pages(ServerPlayer player) {
+        var pages = new ArrayList<Component>();
+        var archive = data(player);
+        var front = Component.translatable("item.industrial_threshold.expedition_journal").append("\n\n");
+        front.append(player.level().dimension() == ThresholdTravel.LEVEL_ZERO
+                ? sector(address(player)) : Component.translatable("journal.industrial_threshold.base"));
+        pages.add(front);
+        var route = archive.getList("Route", Tag.TAG_COMPOUND);
+        for (int end = route.size(); end > 0; end -= 3) {
+            var page = Component.translatable("journal.industrial_threshold.route");
+            for (int i = end - 1; i >= Math.max(0, end - 3); i--) {
+                var entry = route.getCompound(i);
+                page.append("\n\n").append(sector(entry.getLong("Sector"))).append("\n")
+                        .append(Component.translatable("journal.industrial_threshold.tick", entry.getLong("Tick")));
+            }
+            pages.add(page);
+        }
+        var found = archive.getCompound("Discoveries");
+        var ledger = DiscoveryClaims.get(player.serverLevel());
+        for (var kind : SectorPlan.Discovery.values()) {
+            if (found.contains(kind.path)) pages.add(Component.translatable("sample.industrial_threshold." + kind.path)
+                    .append("\n\n").append(sector(found.getLong(kind.path))));
+        }
+        var definitions = player.registryAccess().registryOrThrow(ResearchRegistry.KEY);
+        definitions.stream().sorted(java.util.Comparator.comparing(dev.industrialthreshold.research.ResearchDefinition::id)).forEach(definition -> {
+            boolean finished = ledger.finished(definition.id());
+            boolean known = definition.samples().keySet().stream().allMatch(type ->
+                    type.startsWith(IndustrialThreshold.ID + ":") && found.contains(type.substring(IndustrialThreshold.ID.length() + 1)));
+            if (finished || known && ledger.eligible(definition)) {
+                var id = net.minecraft.resources.ResourceLocation.parse(definition.id());
+                pages.add(Component.translatable(finished ? "journal.industrial_threshold.finished" : "journal.industrial_threshold.available")
+                        .append("\n\n").append(Component.translatableWithFallback(id.toLanguageKey("research"), id.getPath())));
+            }
+        });
+        pages.add(Component.translatable("journal.industrial_threshold.notes"));
+        var notes = archive.getList("Notes", Tag.TAG_STRING);
+        for (int i = 0; i < notes.size(); i++) pages.add(Component.literal(notes.getString(i)));
+        return List.copyOf(pages);
+    }
+
+    private static Component sector(long address) {
+        return Component.translatable("journal.industrial_threshold.sector", ChunkPos.getX(address), ChunkPos.getZ(address));
+    }
+}

@@ -55,6 +55,8 @@ public final class IndustrialThreshold {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GatewayEntity>> GATEWAY_ENTITY =
             ENTITIES.register("gateway", () -> BlockEntityType.Builder.of(GatewayEntity::new, GATEWAY.get()).build(null));
 
+    public static final net.neoforged.neoforge.registries.DeferredItem<dev.industrialthreshold.expedition.ExpeditionJournal> JOURNAL =
+            ITEMS.registerItem("expedition_journal", dev.industrialthreshold.expedition.ExpeditionJournal::new, new net.minecraft.world.item.Item.Properties().stacksTo(1));
     public static final net.neoforged.neoforge.registries.DeferredItem<dev.industrialthreshold.research.FieldScanner> SCANNER =
             ITEMS.registerItem("field_scanner", dev.industrialthreshold.research.FieldScanner::new, new net.minecraft.world.item.Item.Properties().stacksTo(1));
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> SAMPLE =
@@ -78,6 +80,7 @@ public final class IndustrialThreshold {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.reality.StabilityService::afterTick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.reality.StabilityService::onChunkUnload);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::onPlayerClone);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ExpeditionJournal::afterTick);
         var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);
@@ -127,6 +130,7 @@ public final class IndustrialThreshold {
 
     private static void creativeItems(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(JOURNAL.get());
             event.accept(SCANNER.get());
             event.accept(THRESHOLD.get());
             event.accept(ANCHOR.get());

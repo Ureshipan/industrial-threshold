@@ -73,5 +73,17 @@
   "screen.industrial_threshold.power.lab_unstable": "Требуется стабильное поле",
   "screen.industrial_threshold.power.lab_invalid": "Архив недоступен",
   "screen.industrial_threshold.power.work_price": "Запрос: %s FE/т",
-  "screen.industrial_threshold.power.paid_ticks": "Прогресс: %s / %s тиков"
+  "screen.industrial_threshold.power.paid_ticks": "Прогресс: %s / %s тиков",
+  "item.industrial_threshold.expedition_journal": "Журнал экспедиции",
+  "journal.industrial_threshold.base": "За пределами Level 0",
+  "journal.industrial_threshold.sector": "Сектор %s, %s",
+  "journal.industrial_threshold.route": "Последний маршрут",
+  "journal.industrial_threshold.tick": "Тик %s",
+  "journal.industrial_threshold.saved": "Заметки обновлены",
+  "journal.industrial_threshold.notes": "Полевые заметки\n\nЧтобы заменить заметки, возьмите книгу с пером во вторую руку и используйте журнал крадучись.",
+  "journal.industrial_threshold.finished": "Исследование завершено",
+  "journal.industrial_threshold.available": "Доступен анализ",
+  "research.industrial_threshold.signal_analysis": "Анализ сигнала",
+  "research.industrial_threshold.recurrence_analysis": "Анализ повторения",
+  "research.industrial_threshold.phase_analysis": "Фазовый анализ"
 }

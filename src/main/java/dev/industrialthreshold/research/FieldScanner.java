@@ -43,6 +43,7 @@ public final class FieldScanner extends Item {
         long address = net.minecraft.world.level.ChunkPos.asLong(plan.sectorX(), plan.sectorZ());
         var claims = DiscoveryClaims.get(level);
         if (!claims.available()) return Component.translatable("scanner.industrial_threshold.unavailable");
+        dev.industrialthreshold.expedition.ExpeditionJournal.discover(player, site.discovery());
         if (claims.contains(address)) return Component.translatable("scanner.industrial_threshold.recorded");
         if (player.getInventory().getFreeSlot() < 0) return Component.translatable("scanner.industrial_threshold.full");
         var sample = AnomalySample.collect(address, site.discovery());

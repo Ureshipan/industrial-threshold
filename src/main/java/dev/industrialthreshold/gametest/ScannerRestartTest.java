@@ -55,6 +55,18 @@ final class ScannerRestartTest {
                     test.assertTrue(inventory.countItem(IndustrialThreshold.SAMPLE.get()) == 0, "collected twice");
                 }
             }
+            var pages = dev.industrialthreshold.expedition.ExpeditionJournal.pages(player);
+            for (var kind : dev.industrialthreshold.topology.SectorPlan.Discovery.values()) {
+                var title = net.minecraft.network.chat.Component.translatable("sample.industrial_threshold." + kind.path).getString();
+                test.assertTrue(pages.stream().anyMatch(page -> page.getString().startsWith(title)), "missing journal discovery " + kind);
+            }
+            var sectors = pages.get(1).getSiblings().stream().map(component -> component.getContents())
+                    .filter(net.minecraft.network.chat.contents.TranslatableContents.class::isInstance)
+                    .map(net.minecraft.network.chat.contents.TranslatableContents.class::cast)
+                    .filter(label -> label.getKey().equals("journal.industrial_threshold.sector"))
+                    .map(label -> java.util.List.of(label.getArgs())).toList();
+            test.assertTrue(sectors.equals(java.util.List.of(java.util.List.of(-1, 0), java.util.List.of(-2, 0),
+                    java.util.List.of(-3, 0))), "incorrect journal route " + sectors);
             if (prepare) LaboratoryRestartTest.start(test, player, samples);
             else LaboratoryRestartTest.restored(test);
             LogUtils.getLogger().info("M3_SCANNER_VERIFIED prepare={}", prepare);

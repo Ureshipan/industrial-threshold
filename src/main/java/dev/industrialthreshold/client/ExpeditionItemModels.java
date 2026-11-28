@@ -14,6 +14,7 @@ public final class ExpeditionItemModels {
         var generator = event.getGenerator();
         generator.addProvider(event.includeClient(), new ItemModelProvider(generator.getPackOutput(), IndustrialThreshold.ID, event.getExistingFileHelper()) {
             @Override protected void registerModels() {
+                basicItem(IndustrialThreshold.JOURNAL.get());
                 basicItem(IndustrialThreshold.SCANNER.get());
                 basicItem(IndustrialThreshold.SAMPLE.get());
             }
