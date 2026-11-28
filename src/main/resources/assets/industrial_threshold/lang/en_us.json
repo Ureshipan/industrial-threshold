@@ -15,5 +15,15 @@
   "threshold.industrial_threshold.brownout": "Brownout · %s FE",
   "command.industrial_threshold.gate_closed": "The Threshold is closed or out of reach.",
   "command.industrial_threshold.cooldown": "Travel cooldown is active.",
-  "command.industrial_threshold.evacuation_needed": "Normal return unavailable. Use /industrial_threshold evacuate."
+  "command.industrial_threshold.evacuation_needed": "Normal return unavailable. Use /industrial_threshold evacuate.",
+  "block.industrial_threshold.gateway": "Interdimensional Gateway",
+  "gateway.industrial_threshold.unpaired_status": "Unpaired · %s FE stored · Sneak and use to pair",
+  "gateway.industrial_threshold.offline_status": "Peer unavailable · %s FE stored",
+  "gateway.industrial_threshold.status": "%s FE stored · Sneak and use to pair",
+  "gateway.industrial_threshold.selected": "Home selected. Sneak and use the remote gateway in Level 0.",
+  "gateway.industrial_threshold.paired": "Gateway paired.",
+  "gateway.industrial_threshold.select_home": "Select the home gateway first.",
+  "gateway.industrial_threshold.unloaded": "Home gateway chunk is unavailable.",
+  "gateway.industrial_threshold.denied": "Only the owner can configure this gateway within reach.",
+  "gateway.industrial_threshold.dimension": "Use a gateway in the Overworld or Level 0."
 }

@@ -15,5 +15,15 @@
   "threshold.industrial_threshold.brownout": "Перебой питания · %s FE",
   "command.industrial_threshold.gate_closed": "Порог закрыт или слишком далеко.",
   "command.industrial_threshold.cooldown": "Повторный переход пока недоступен.",
-  "command.industrial_threshold.evacuation_needed": "Штатный возврат недоступен. Для эвакуации используйте /industrial_threshold evacuate."
+  "command.industrial_threshold.evacuation_needed": "Штатный возврат недоступен. Для эвакуации используйте /industrial_threshold evacuate.",
+  "block.industrial_threshold.gateway": "Межпространственный шлюз",
+  "gateway.industrial_threshold.unpaired_status": "Нет привязки · запас %s FE · Для привязки используйте шлюз крадучись",
+  "gateway.industrial_threshold.offline_status": "Связанный шлюз недоступен · запас %s FE",
+  "gateway.industrial_threshold.status": "Запас %s FE · Для привязки используйте шлюз крадучись",
+  "gateway.industrial_threshold.selected": "Домашний шлюз выбран. Используйте удалённый шлюз в Level 0 крадучись.",
+  "gateway.industrial_threshold.paired": "Шлюзы связаны.",
+  "gateway.industrial_threshold.select_home": "Сначала выберите домашний шлюз.",
+  "gateway.industrial_threshold.unloaded": "Чанк домашнего шлюза недоступен.",
+  "gateway.industrial_threshold.denied": "Для привязки владелец должен находиться рядом.",
+  "gateway.industrial_threshold.dimension": "Используйте шлюз в Overworld или Level 0."
 }

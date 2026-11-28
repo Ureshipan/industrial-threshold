@@ -70,9 +70,11 @@ def boot(server, log_name, expected_saved=None, survey=None):
                 if "M1_SEAM_VERIFIED" in line and not args.sq:
                     send("execute positioned 64 160 0 run test run poweredfielddecay")
                 if "M2_FIELD_VERIFIED" in line and not args.sq:
+                    send("execute positioned 96 160 0 run test run gatewayacrossdimensions")
+                if "M2_GATEWAY_VERIFIED" in line and not args.sq:
                     send("stop")
                     stopping = True
-                if "negativesectorseam failed" in line or "poweredfielddecay failed" in line:
+                if "negativesectorseam failed" in line or "poweredfielddecay failed" in line or "gatewayacrossdimensions failed" in line:
                     raise RuntimeError(line.strip())
                 if "SQ_MEASURE " in line:
                     if not measurements:
@@ -95,8 +97,13 @@ def boot(server, log_name, expected_saved=None, survey=None):
                 shutil.copytree(server / "crash-reports", output / "crash-reports", dirs_exist_ok=True)
             signal.alarm(0)
             if proc.poll() is None:
-                os.killpg(proc.pid, signal.SIGTERM)
-                proc.wait(timeout=30)
+                try:
+                    # The game JVM is a Gradle daemon child, outside the wrapper's process group.
+                    proc.communicate(input="stop\n", timeout=45)
+                except (BrokenPipeError, subprocess.TimeoutExpired):
+                    if proc.poll() is None:
+                        os.killpg(proc.pid, signal.SIGTERM)
+                        proc.wait(timeout=30)
     if args.sq and len(measurements) != 4:
         raise RuntimeError("Missing SQ load measurements")
     if args.sq and (not readings or readings[-1] <= 0):

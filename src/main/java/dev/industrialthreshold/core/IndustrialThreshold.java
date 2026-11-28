@@ -2,6 +2,8 @@ package dev.industrialthreshold.core;
 
 import dev.industrialthreshold.gametest.SqTests;
 import dev.industrialthreshold.machine.AnchorBlock;
+import dev.industrialthreshold.machine.GatewayBlock;
+import dev.industrialthreshold.machine.GatewayEntity;
 import dev.industrialthreshold.machine.AnchorEntity;
 import dev.industrialthreshold.machine.BenchBlock;
 import dev.industrialthreshold.machine.ThresholdBlock;
@@ -40,6 +42,10 @@ public final class IndustrialThreshold {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AnchorEntity>> ANCHOR_ENTITY =
             ENTITIES.register("anchor_i", () -> BlockEntityType.Builder.of(AnchorEntity::new, ANCHOR.get()).build(null));
 
+    public static final DeferredBlock<GatewayBlock> GATEWAY = BLOCKS.register("gateway", GatewayBlock::new);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GatewayEntity>> GATEWAY_ENTITY =
+            ENTITIES.register("gateway", () -> BlockEntityType.Builder.of(GatewayEntity::new, GATEWAY.get()).build(null));
+
     public IndustrialThreshold(IEventBus bus) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::register);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.reality.StabilityService::afterTick);
@@ -47,6 +53,7 @@ public final class IndustrialThreshold {
         var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);
+        ITEMS.registerSimpleBlockItem(GATEWAY);
         ITEMS.registerSimpleBlockItem(ANCHOR);
         ITEMS.registerSimpleBlockItem(THRESHOLD);
         ITEMS.registerSimpleBlockItem(SOURCE);
@@ -74,6 +81,8 @@ public final class IndustrialThreshold {
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ANCHOR_ENTITY.get(),
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, GATEWAY_ENTITY.get(),
+                (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, BENCH.get(),
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
     }
@@ -82,6 +91,7 @@ public final class IndustrialThreshold {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(THRESHOLD.get());
             event.accept(ANCHOR.get());
+            event.accept(GATEWAY.get());
         }
         if (event.getTabKey() == CreativeModeTabs.OP_BLOCKS && event.hasPermissions()) {
             event.accept(SOURCE.get());
