@@ -1,0 +1,67 @@
+package dev.industrialthreshold.gametest;
+
+import dev.industrialthreshold.core.IndustrialThreshold;
+import dev.industrialthreshold.machine.BenchEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.capabilities.*;
+import net.neoforged.neoforge.gametest.*;
+
+@GameTestHolder(IndustrialThreshold.ID)
+@PrefixGameTestTemplate(false)
+public final class BenchTests {
+    @GameTest(template = "bench")
+    public static void sharedFacesAndLongCapacity(GameTestHelper h) {
+        var pos = new BlockPos(1, 1, 1);
+        h.setBlock(pos, IndustrialThreshold.SINK.get());
+        var level = h.getLevel();
+        var absolute = h.absolutePos(pos);
+        var sink = (BenchEntity) level.getBlockEntity(absolute);
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putLong("Stored", Long.MAX_VALUE - 9);
+        tag.putInt("Limit", 7);
+        sink.loadCustomOnly(tag, level.registryAccess());
+        var north = level.getCapability(Capabilities.EnergyStorage.BLOCK, absolute, Direction.NORTH);
+        var south = level.getCapability(Capabilities.EnergyStorage.BLOCK, absolute, Direction.SOUTH);
+        h.assertTrue(north.receiveEnergy(6, false) == 6 && south.receiveEnergy(6, true) == 1, "shared faces");
+        sink.loadCustomOnly(sink.saveWithoutMetadata(level.registryAccess()), level.registryAccess());
+        h.assertTrue(south.receiveEnergy(6, false) == 1 && north.receiveEnergy(1, false) == 0, "reloaded budget");
+        h.runAfterDelay(1, () -> {
+            h.assertTrue(north.receiveEnergy(7, false) == 2 && sink.stored() == Long.MAX_VALUE, "long capacity");
+            h.assertTrue(north.receiveEnergy(1, true) == 0 && north.getEnergyStored() == Integer.MAX_VALUE, "saturation");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "bench")
+    public static void adjacentTransferAndRemoval(GameTestHelper h) {
+        var source = new BlockPos(0, 1, 0);
+        var sink = source.east();
+        h.setBlock(sink, IndustrialThreshold.SINK.get());
+        var cache = BlockCapabilityCache.create(Capabilities.EnergyStorage.BLOCK, h.getLevel(),
+                h.absolutePos(sink), Direction.WEST);
+        var port = cache.getCapability();
+        h.assertTrue(port instanceof BenchEntity && port.canReceive(), "missing FE receiver");
+        h.assertTrue(port.receiveEnergy(Integer.MAX_VALUE, true) == BenchEntity.DEFAULT_LIMIT, "simulation");
+        h.assertTrue(port.getEnergyStored() == 0 && !port.canExtract(), "sink generated energy");
+        h.setBlock(source, IndustrialThreshold.SOURCE.get());
+        h.runAfterDelay(5, () -> {
+            var receiver = (BenchEntity) port;
+            long before = receiver.stored();
+            h.assertTrue(before > 0, "no committed FE");
+            h.runAfterDelay(5, () -> {
+                h.assertTrue(receiver.stored() - before == 5L * BenchEntity.DEFAULT_LIMIT, "incorrect tick budget");
+                h.setBlock(source, Blocks.AIR);
+                long disconnected = receiver.stored();
+                h.runAfterDelay(4, () -> {
+                    h.assertTrue(receiver.stored() == disconnected, "flow after disconnect");
+                    h.setBlock(sink, Blocks.AIR);
+                    h.assertTrue(cache.getCapability() == null, "cached receiver survived removal");
+                    h.succeed();
+                });
+            });
+        });
+    }
+}

@@ -1,0 +1,52 @@
+build-final.log
+BUILD SUCCESSFUL in 16s
+
+gametest-final.log
+[14:32:00] [Server thread/INFO] [minecraft/GameTestServer]: ========= 2 GAME TESTS COMPLETE IN 511.2 ms ======================
+[14:32:00] [Server thread/INFO] [minecraft/GameTestServer]: All 2 required tests passed :)
+
+sq-gametest-final.log
+[14:31:35] [Server thread/INFO] [minecraft/GameTestServer]: ========= 6 GAME TESTS COMPLETE IN 2.239 s ======================
+[14:31:35] [Server thread/INFO] [minecraft/GameTestServer]: All 6 required tests passed :)
+
+data-final.log
+[14:29:54] [main/INFO] [minecraft/HashCache]: Caching: total files: 0, old count: 0, new count: 1, removed stale: 0, written: 0
+BUILD SUCCESSFUL in 22s
+
+dedicated.log
+[14:31:05] [Server thread/INFO] [minecraft/DedicatedServer]: Done (10.156s)! For help, type "help"
+[14:31:16] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+BUILD SUCCESSFUL in 39s
+
+dedicated-sq.log
+[14:35:09] [Server thread/INFO] [minecraft/DedicatedServer]: Done (6.242s)! For help, type "help"
+[14:36:15] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_MEASURE seed=175001 capsule=plutonium_capsule_sqc limit=100000 samples=1200 start=360000 end=11146765 total=10786765 avg=8988.970833333333 p95=9000 min=8974 max=9000 zeros=0 ticksPerSecond=20.000085743700932
+[14:36:15] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_MEASURE seed=175001 capsule=isotope_capsule_sqc limit=100000 samples=1200 start=144000 end=4439158 total=4295158 avg=3579.298333333333 p95=3598 min=3559 max=3600 zeros=0 ticksPerSecond=19.99947426515355
+[14:36:15] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_MEASURE seed=175001 capsule=plutonium_capsule_sqc limit=1000 samples=1200 start=40000 end=1240000 total=1200000 avg=1000.0 p95=1000 min=1000 max=1000 zeros=0 ticksPerSecond=19.99983756865254
+[14:36:15] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_MEASURE seed=175001 capsule=isotope_capsule_sqc limit=1000 samples=1200 start=40000 end=1240000 total=1200000 avg=1000.0 p95=1000 min=1000 max=1000 zeros=0 ticksPerSecond=19.999617296323244
+[14:36:15] [Server thread/INFO] [minecraft/MinecraftServer]: 0, 200, 0 has the following block data: 128100000L
+[14:36:15] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_DISCONNECTED capsule=plutonium_capsule_sqc limit=100000 stored=11146765
+[14:36:15] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_DISCONNECTED capsule=isotope_capsule_sqc limit=100000 stored=4439158
+[14:36:15] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_DISCONNECTED capsule=plutonium_capsule_sqc limit=1000 stored=1240000
+[14:36:15] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_DISCONNECTED capsule=isotope_capsule_sqc limit=1000 stored=1240000
+[14:36:24] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+BUILD SUCCESSFUL in 1m 35s
+
+dedicated-sq-restart.log
+[14:36:39] [Server thread/INFO] [minecraft/DedicatedServer]: Done (1.435s)! For help, type "help"
+[14:37:42] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_MEASURE seed=175001 capsule=plutonium_capsule_sqc limit=100000 samples=1200 start=360000 end=11146765 total=10786765 avg=8988.970833333333 p95=9000 min=8974 max=9000 zeros=0 ticksPerSecond=20.00000595300177
+[14:37:42] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_MEASURE seed=175001 capsule=isotope_capsule_sqc limit=100000 samples=1200 start=144000 end=4439158 total=4295158 avg=3579.298333333333 p95=3598 min=3559 max=3600 zeros=0 ticksPerSecond=19.99608555662666
+[14:37:42] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_MEASURE seed=175001 capsule=plutonium_capsule_sqc limit=1000 samples=1200 start=40000 end=1240000 total=1200000 avg=1000.0 p95=1000 min=1000 max=1000 zeros=0 ticksPerSecond=19.995789248708007
+[14:37:42] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_MEASURE seed=175001 capsule=isotope_capsule_sqc limit=1000 samples=1200 start=40000 end=1240000 total=1200000 avg=1000.0 p95=1000 min=1000 max=1000 zeros=0 ticksPerSecond=19.99560970627888
+[14:37:42] [Server thread/INFO] [minecraft/MinecraftServer]: 0, 200, 0 has the following block data: 128100000L
+[14:37:42] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_DISCONNECTED capsule=plutonium_capsule_sqc limit=100000 stored=11146765
+[14:37:42] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_DISCONNECTED capsule=isotope_capsule_sqc limit=100000 stored=4439158
+[14:37:42] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_DISCONNECTED capsule=plutonium_capsule_sqc limit=1000 stored=1240000
+[14:37:42] [Server thread/INFO] [de.in.ga.SqTests$1Window/]: SQ_DISCONNECTED capsule=isotope_capsule_sqc limit=1000 stored=1240000
+[14:37:43] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+BUILD SUCCESSFUL in 1m 18s
+
+multi-server.log
+[14:30:50] [Server thread/INFO] [minecraft/MinecraftServer]: There are 2 of a max of 20 players online: [Upcoming Engineer] BenchOne, [Upcoming Engineer] BenchTwo
+[14:31:02] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+BUILD SUCCESSFUL in 2m 44s

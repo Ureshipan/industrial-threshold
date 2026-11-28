@@ -1,0 +1,34 @@
+# Зависимости M0
+
+| Компонент | Закрепление | Назначение и лицензия |
+|---|---|---|
+| Официальный MDK-1.21.1-ModDevGradle | d69737d705926b200c23769f0a674ff6379badb4 | MIT, уведомление в TEMPLATE_LICENSE.txt |
+| Minecraft Java | 1.21.1 | клиент, сервер, официальные имена Mojang, Minecraft EULA и уведомление в mappings |
+| NeoForge | net.neoforged:neoforge:21.1.267 | FE и GameTest входят в платформу, LGPL-2.1-only |
+| NeoForm | net.neoforged:neoform:1.21.1-20240808.144430 | транзитивная база преобразования Minecraft |
+| Parchment | org.parchmentmc.data:parchment-1.21.1:2024.11.17 | параметры и документация, CC0 |
+| ModDevGradle / Foojay resolver | net.neoforged.moddev 2.0.148 / org.gradle.toolchains.foojay-resolver-convention 1.0.0 | плагины сборки из MDK |
+| Gradle | 9.2.1-bin | Apache-2.0, контрольная сумма дистрибутива в gradle-wrapper.properties |
+| Java | toolchain 21, локально Temurin 21.0.13.1+2 | OpenJDK, GPLv2 с Classpath Exception |
+| JUnit | org.junit:junit-bom:5.11.4 | Jupiter 5.11.4, Platform 1.11.4, EPL-2.0, только тесты |
+
+SHA-256 wrapper JAR из MDK — `7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172`. Проверенный NeoForge sources JAR — `e7b409c01ad4c80177e03d52c6d7dc2ad4d1c0342d44f60205a1528a64152785`. Методы сверены по IEnergyStorage, Capabilities, DeferredRegister, RegisterCapabilitiesEvent, BlockCapabilityCache и патчам GameTest данной версии. Для собственных файлов сохранён статус All Rights Reserved до решения владельца о проектной лицензии. Модели ссылаются на установленные ванильные текстуры.
+
+[Шаблон MDK](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle/tree/d69737d705926b200c23769f0a674ff6379badb4) · [Исходники NeoForge](https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.267/neoforge-21.1.267-sources.jar) · [GameTest для 1.21.1](https://docs.neoforged.net/docs/1.21.1/misc/gametest/)
+
+## Отдельный профиль SQ
+
+| Компонент | Файл | SHA-256 |
+|---|---|---|
+| SQ Nuclear 0.99.6.2, MIT | CurseForge 1803929 / 9845443 | `90822c3f47a1e052c81685dd324c2d3274c895c7d51cca12760ae43a5ac14779` |
+| GeckoLib NeoForge 1.21.1 4.9.3, MIT | Modrinth 8BmcQJ2H / Grwn5rUB | `20a1995e4074f387ff549e2c57ea79dd7d41ee83c6afb9dd6a6e840e592d1c47` |
+
+Манифест выпущенного SQ требует NeoForge ≥21.1.234, Minecraft 1.21.1 и GeckoLib ≥4.9.3. Внутри опубликованного JAR уже есть Sable Companion Common 1.6.0 (MIT). Create, Power Grid, ComputerCraft, Mekanism и Sable опциональны. GeckoLib требует NeoForge ≥21.1.150. Core загружает только собственные блоки. Обе внешние поставки устанавливает в отдельный каталог `scripts/prepare-sq.sh`; SHA-256 сверяется до запуска.
+
+[Релиз SQ](https://www.curseforge.com/minecraft/mc-mods/sq-nuclear/files/9845443) · [Исходный экспорт 0.99.6.2](https://github.com/SideQuestServer/SQ-Nuclear/tree/b2f7138693fe1db3acea0ebd29ee8a911e587759) · [GeckoLib](https://modrinth.com/mod/geckolib/version/Grwn5rUB)
+
+У RTG `nuclearsq:rtg_sqc` обе половины опрашивают соседей и передают FE методом receiveEnergy с simulate=false. Запрос extractEnergy к самому RTG возвращает ноль. Топливная капсула определяет начальный уровень и спад мощности. У турбины есть другой путь: буфер Gen с ёмкостью 128 000 000 FE, extract до 160 000 FE за запрос, обход потребителей у контроллера и энергетического порта собранной конструкции. Константа OUT ограничивает предложение одному соседу. Совокупную устойчивую мощность турбины следует измерять при реальной подаче пара. Для RTG преобразователь не требуется по коду.
+
+[RTG](https://github.com/SideQuestServer/SQ-Nuclear/blob/b2f7138693fe1db3acea0ebd29ee8a911e587759/src/main/java/com/sqc/nuclearsq/power/RtgBlockEntity.java) · [Турбина](https://github.com/SideQuestServer/SQ-Nuclear/blob/b2f7138693fe1db3acea0ebd29ee8a911e587759/src/main/java/com/sqc/nuclearsq/turbine/TurbineControllerBlockEntity.java) · [Лицензия SQ](https://github.com/SideQuestServer/SQ-Nuclear/blob/b2f7138693fe1db3acea0ebd29ee8a911e587759/LICENSE)
+
+Разрешённые версии compileClasspath, runtimeClasspath, testCompileClasspath и testRuntimeClasspath записаны в корневой gradle.lockfile. Он включает JUnit и транзитивные библиотеки. Подготовка игры использует NeoForm Runtime 2.0.31 из ModDevGradle, сборщик FML 4.0.45 указан выбранным NeoForge. Запуски и результаты приведены в [отчёте M0](m0-report.md).

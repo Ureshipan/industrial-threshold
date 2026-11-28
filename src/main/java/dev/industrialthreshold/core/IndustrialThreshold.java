@@ -1,0 +1,56 @@
+package dev.industrialthreshold.core;
+
+import dev.industrialthreshold.gametest.SqTests;
+import dev.industrialthreshold.machine.BenchBlock;
+import dev.industrialthreshold.machine.BenchEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+@Mod(IndustrialThreshold.ID)
+public final class IndustrialThreshold {
+    public static final String ID = "industrial_threshold";
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    public static final DeferredBlock<BenchBlock> SOURCE = BLOCKS.register("debug_source", BenchBlock::new);
+    public static final DeferredBlock<BenchBlock> SINK = BLOCKS.register("debug_sink", BenchBlock::new);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BenchEntity>> BENCH =
+            ENTITIES.register("debug_port", () -> BlockEntityType.Builder.of(BenchEntity::new, SOURCE.get(), SINK.get()).build(null));
+
+    public IndustrialThreshold(IEventBus bus) {
+        ITEMS.registerSimpleBlockItem(SOURCE);
+        ITEMS.registerSimpleBlockItem(SINK);
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        bus.addListener(IndustrialThreshold::capabilities);
+        bus.addListener(IndustrialThreshold::creativeItems);
+        if (Boolean.getBoolean("industrial_threshold.sqTest")) {
+            bus.addListener((RegisterGameTestsEvent event) ->
+                    event.register(SqTests.class));
+        }
+    }
+
+    private static void capabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, BENCH.get(),
+                (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
+    }
+
+    private static void creativeItems(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.OP_BLOCKS && event.hasPermissions()) {
+            event.accept(SOURCE.get());
+            event.accept(SINK.get());
+        }
+    }
+}

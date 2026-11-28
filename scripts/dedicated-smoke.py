@@ -1,0 +1,104 @@
+"""Boot an isolated local dedicated server. --sq measures a two-fuel, two-limit matrix before and after restart."""
+import argparse
+import os
+import re
+import shutil
+import signal
+import subprocess
+import tempfile
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--sq", action="store_true")
+args = parser.parse_args()
+if os.environ.get("MINECRAFT_EULA") != "true":
+    raise SystemExit("Owner acceptance required: https://aka.ms/MinecraftEULA")
+
+root = Path(__file__).resolve().parents[1]
+output = root / "build" / "m0"
+output.mkdir(parents=True, exist_ok=True)
+
+
+def boot(server, log_name, expected_saved=None):
+    command = ["./gradlew", "--console=plain", "runServer", f"-PserverDir={server}"]
+    if args.sq:
+        command.append("-PsqTests=true")
+    proc = subprocess.Popen(command, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    measurements = set()
+    disconnected = set()
+    readings = []
+    ready = False
+    stopping = False
+
+    def send(commands):
+        proc.stdin.write(commands + "\n")
+        proc.stdin.flush()
+
+    with (output / log_name).open("w", buffering=1) as log:
+        signal.alarm(480)
+        try:
+            for line in proc.stdout:
+                log.write(line)
+                if "Done (" in line and "For help" in line and not ready:
+                    ready = True
+                    if args.sq:
+                        if expected_saved is None:
+                            send("setworldspawn 0 200 0\nforceload add 0 0\nsetblock 0 200 0 industrial_threshold:debug_sink\nsetblock 1 200 0 industrial_threshold:debug_source")
+                        send("execute positioned 32 160 0 run test runall")
+                    else:
+                        send("stop")
+                        stopping = True
+                if "SQ_MEASURE " in line:
+                    if not measurements:
+                        if expected_saved is None:
+                            send("setblock 1 200 0 minecraft:air")
+                        send("data get block 0 200 0 Stored")
+                    measurements.add(re.search(r"capsule=(\w+) limit=(\d+)", line).groups())
+                if "SQ_DISCONNECTED " in line:
+                    disconnected.add(re.search(r"capsule=(\w+) limit=(\d+)", line).groups())
+                reading = re.search(r"block data: (\d+)L", line)
+                if reading:
+                    readings.append(int(reading.group(1)))
+                if args.sq and not stopping and readings and len(disconnected) == 4:
+                    send("stop")
+                    stopping = True
+            if proc.wait() or not ready or not stopping or not (server / "world" / "level.dat").is_file():
+                raise RuntimeError(f"Dedicated smoke failed, see {log.name}")
+        finally:
+            if (server / "crash-reports").is_dir():
+                shutil.copytree(server / "crash-reports", output / "crash-reports", dirs_exist_ok=True)
+            signal.alarm(0)
+            if proc.poll() is None:
+                os.killpg(proc.pid, signal.SIGTERM)
+                proc.wait(timeout=30)
+    if args.sq and len(measurements) != 4:
+        raise RuntimeError("Missing SQ load measurements")
+    if args.sq and (not readings or readings[-1] <= 0):
+        raise RuntimeError("Missing persistent FE reading")
+    if expected_saved is not None and readings != [expected_saved]:
+        raise RuntimeError(f"Saved sink counter changed: {expected_saved} -> {readings}")
+    return readings[-1] if readings else None
+
+
+def timeout(*_):
+    raise TimeoutError("Dedicated startup/test/shutdown timed out")
+
+
+signal.signal(signal.SIGALRM, timeout)
+with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
+    server = Path(directory)
+    (server / "eula.txt").write_text("eula=true\n")
+    (server / "server.properties").write_text(
+        "server-ip=127.0.0.1\nserver-port=0\nlevel-seed=175001\n"
+        "view-distance=3\nsimulation-distance=3\nenable-query=false\nenable-rcon=false\n"
+    )
+    if args.sq:
+        subprocess.run(["scripts/prepare-sq.sh"], cwd=root, check=True)
+        (server / "mods").mkdir()
+        for name in ("nuclearsq-0.99.6.2-all.jar", "geckolib-neoforge-1.21.1-4.9.3.jar"):
+            shutil.copy(root / "run/sq/mods" / name, server / "mods" / name)
+        stored = boot(server, "dedicated-sq.log")
+        boot(server, "dedicated-sq-restart.log", expected_saved=stored)
+    else:
+        boot(server, "dedicated.log")
