@@ -12,6 +12,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @PrefixGameTestTemplate(false)
 public final class WarehouseTravelTests {
+    private static final java.util.UUID SURVEY_PLAYER = java.util.UUID.fromString("de13fc7c-03ec-43d2-a4ca-5f9f1627f74e");
+
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 1800)
     public static void warehousePower(GameTestHelper test) {
         var home = test.getLevel();
@@ -191,7 +193,7 @@ public final class WarehouseTravelTests {
         var server = test.getLevel().getServer();
         var warehouse = server.getLevel(ThresholdTravel.LEVEL_ONE);
         var offices = server.getLevel(ThresholdTravel.LEVEL_ZERO);
-        var player = SurvivalPlayers.join(test, java.util.UUID.fromString("de13fc7c-03ec-43d2-a4ca-5f9f1627f74e"));
+        var player = SurvivalPlayers.join(test, SURVEY_PLAYER);
         var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
         var door = new net.minecraft.core.BlockPos(-28, 65, 36);
         var claims = DiscoveryClaims.get(warehouse);
@@ -251,6 +253,33 @@ public final class WarehouseTravelTests {
                     server.getPlayerList().remove(player);
                     LogUtils.getLogger().info("M4_REPEAT_SURVEY_VERIFIED walkedEachWay={} targetX={} targetZ={}", walk.length(), x >> 6, z >> 6);
                 }).thenSucceed();
+    }
+
+    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench")
+    public static void warehouseReportRestart(GameTestHelper test) {
+        var server = test.getLevel().getServer();
+        var player = SurvivalPlayers.join(test, SURVEY_PLAYER);
+        try {
+            var archive = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG)
+                    .getCompound("industrial_threshold:journal_v1");
+            long target = net.minecraft.world.level.ChunkPos.asLong(2, 2);
+            test.assertTrue(player.level() == server.overworld(), "lost evacuation destination");
+            test.assertTrue(archive.getLong("WarehouseReports") == 1 && archive.getLong("LastWarehouseReport") == target
+                    && !archive.contains("WarehouseSurvey"), "lost completed report or restored cancelled expedition");
+            test.assertTrue(java.util.Arrays.stream(archive.getLongArray("WarehouseMap")).anyMatch(address -> address == target),
+                    "survey destination missing from map");
+            var observations = archive.getList("DoorObservations", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            test.assertTrue(observations.size() == 1 && observations.getCompound(0).getBoolean("FromWarehouse")
+                    && observations.getCompound(0).getLong("Door") == new net.minecraft.core.BlockPos(-28, 65, 36).asLong(),
+                    "lost return door observation");
+            var claims = DiscoveryClaims.get(player.serverLevel());
+            test.assertTrue(claims.unlocked("industrial_threshold:warehouse_communications")
+                    && claims.evacuationCount(SURVEY_PLAYER) == 1, "lost expedition program on restart");
+        } finally {
+            server.getPlayerList().remove(player);
+        }
+        LogUtils.getLogger().info("M4_REPORT_RESTART_VERIFIED");
+        test.succeed();
     }
 
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench")

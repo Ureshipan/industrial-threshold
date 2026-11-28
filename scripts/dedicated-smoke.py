@@ -26,7 +26,7 @@ output = root / "build" / "m0"
 output.mkdir(parents=True, exist_ok=True)
 
 
-def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=None):
+def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=None, warehouse_restart=False):
     command = ["./gradlew", "--console=plain", "runServer", f"-PserverDir={server}"]
     if gateway_restart:
         command.append(f"-PgatewayRestart={gateway_restart}")
@@ -60,6 +60,8 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     ready = True
                     if gateway_restart == "resume":
                         send("execute positioned 128 160 0 run test run gatewayrestart")
+                    elif warehouse_restart:
+                        send("execute positioned 160 160 0 run test run warehousereportrestart")
                     elif args.warehouse:
                         send("execute positioned 96 160 0 run test run warehousedoor")
                     elif args.watcher:
@@ -125,11 +127,12 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     send("execute positioned 112 160 0 run test run warehousepower")
                 if args.warehouse and "M4_WAREHOUSE_POWER_VERIFIED" in line:
                     send("execute positioned 128 160 0 run test run warehouseevacuation")
-                if args.warehouse and ("warehousesurvey failed" in line or "warehouseevacuation failed" in line or "warehousedoor failed" in line or "warehousepower failed" in line):
+                if args.warehouse and ("warehousereportrestart failed" in line or "warehousesurvey failed" in line or "warehouseevacuation failed" in line or "warehousedoor failed" in line or "warehousepower failed" in line):
                     raise RuntimeError(line.strip())
                 if args.warehouse and "M4_EVACUATION_VERIFIED" in line:
                     send("execute positioned 144 160 0 run test run warehousesurvey")
-                if args.warehouse and "M4_REPEAT_SURVEY_VERIFIED" in line:
+                if args.warehouse and (("M4_REPEAT_SURVEY_VERIFIED" in line and not warehouse_restart)
+                                       or ("M4_REPORT_RESTART_VERIFIED" in line and warehouse_restart)):
                     send("stop")
                     stopping = True
                 if "watcherbehaviour failed" in line:
@@ -211,6 +214,7 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
             boot(server, "dedicated-sq-restart.log", expected_saved=stored)
     elif args.warehouse:
         boot(server, "dedicated-warehouse.log")
+        boot(server, "dedicated-warehouse-restart.log", warehouse_restart=True)
     elif args.watcher:
         boot(server, "dedicated-watcher.log")
     elif args.m1:
