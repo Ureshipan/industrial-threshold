@@ -219,18 +219,22 @@ public final class WarehouseTravelTests {
         long target = survey.getLong("Target");
         int x = net.minecraft.world.level.ChunkPos.getX(target) * 64 + 8;
         int z = net.minecraft.world.level.ChunkPos.getZ(target) * 64 + 8;
-        var anchor = new net.minecraft.core.BlockPos(x + 1, 65, z + 1);
+        test.assertTrue(survey.getBoolean("Scan"), "expected the seeded scanner assignment");
+        player.setItemInHand(hand, IndustrialThreshold.SCANNER.toStack());
+        player.getMainHandItem().use(warehouse, player, hand);
+        test.assertTrue(!survey.getBoolean("Observed"), "scanned the target from the departure sector");
         var walk = new WarehouseWalk(test, player, new net.minecraft.core.BlockPos(x + 1, 65, z));
-        test.startSequence().thenWaitUntil(() -> walk.step(false))
-                .thenExecute(() -> warehouse.setBlockAndUpdate(anchor, IndustrialThreshold.ANCHOR.get().defaultBlockState()))
-                .thenExecuteFor(210, () -> {
-            var device = (dev.industrialthreshold.machine.AnchorEntity)warehouse.getBlockEntity(anchor);
-            device.receiveEnergy(200000, false);
+        test.startSequence().thenWaitUntil(() -> {
+            player.connection.tick();
+            walk.step(false);
         }).thenExecute(() -> {
             report.open(false);
-            test.assertTrue(survey.getBoolean("Observed"), "target was not recorded");
+            test.assertTrue(!survey.getBoolean("Observed"), "arriving completed an unmeasured survey");
+            player.setItemInHand(hand, IndustrialThreshold.SCANNER.toStack());
+
+            player.getMainHandItem().use(warehouse, player, hand);
+            test.assertTrue(survey.getBoolean("Observed"), "scanner did not record warehouse reading");
             test.assertTrue(report.data().getLong("WarehouseReports") == 0, "reward issued before return");
-            warehouse.removeBlock(anchor, false);
         }).thenWaitUntil(() -> walk.step(true)).thenExecute(() -> {
             var block = net.minecraft.world.level.block.Blocks.IRON_DOOR.defaultBlockState();
             warehouse.setBlockAndUpdate(door, block);

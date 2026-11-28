@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 
-final class WarehouseSurvey {
+public final class WarehouseSurvey {
     private static final String EFFECT = "industrial_threshold:warehouse_communications";
     private static final String ACTIVE = "WarehouseSurvey";
     private static final String COUNT = "WarehouseReports";
@@ -37,7 +37,9 @@ final class WarehouseSurvey {
             if (!player.serverLevel().getWorldBorder().isWithinBounds(x * 64.0 + 32, z * 64.0 + 32)) continue;
             var survey = new CompoundTag();
             survey.putLong("Target", target);
-            survey.putBoolean("Anchor", random.nextBoolean());
+            int task = random.nextInt(3);
+            survey.putBoolean("Scan", task == 0);
+            survey.putBoolean("Anchor", task == 1);
             survey.putLong("Evacuations", ledger.evacuationCount(id));
             archive.put(ACTIVE, survey);
             return;
@@ -56,7 +58,7 @@ final class WarehouseSurvey {
 
     static void observe(ServerPlayer player, CompoundTag archive, long sector) {
         current(player, archive).ifPresent(survey -> {
-            if (survey.getBoolean("Observed") || survey.getLong("Target") != sector) return;
+            if (survey.getBoolean("Observed") || survey.getBoolean("Scan") || survey.getLong("Target") != sector) return;
             if (survey.getBoolean("Anchor")) {
                 var field = StabilityService.at(player.serverLevel(), player.blockPosition());
                 if (!field.safe() || field.poweredAnchors() < 1) return;
@@ -64,6 +66,29 @@ final class WarehouseSurvey {
             survey.putBoolean("Observed", true);
             player.displayClientMessage(Component.translatable("survey.industrial_threshold.return"), false);
         });
+    }
+
+    // Use a walkable bay beside a column. Both axes remain inside the assigned sector.
+    private static int scanX(long target) {
+        int x = ChunkPos.getX(target);
+        return x * 64 + 9 + 16 * Math.floorMod(x - ChunkPos.getZ(target), 4);
+    }
+
+    private static int scanZ(long target) {
+        return ChunkPos.getZ(target) * 64 + 8;
+    }
+
+    public static Component scan(ServerPlayer player) {
+        var active = current(player, ExpeditionJournal.data(player));
+        if (active.isEmpty() || !active.get().getBoolean("Scan") || active.get().getBoolean("Observed"))
+            return Component.translatable("scanner.industrial_threshold.quiet");
+        var survey = active.get();
+        long target = survey.getLong("Target");
+        if (ExpeditionJournal.address(player) != target || player.getBlockY() < 65 || player.getBlockY() >= 74
+                || Math.abs(player.getBlockX() - scanX(target)) > 1 || Math.abs(player.getBlockZ() - scanZ(target)) > 1)
+            return Component.translatable("scanner.industrial_threshold.quiet");
+        survey.putBoolean("Observed", true);
+        return Component.translatable("survey.industrial_threshold.return");
     }
 
     static void returned(ServerPlayer player) {
@@ -86,7 +111,9 @@ final class WarehouseSurvey {
         else {
             var survey = active.get();
             long target = survey.getLong("Target");
-            page.append(Component.translatable(survey.getBoolean("Observed") ? "survey.industrial_threshold.return"
+            if (survey.getBoolean("Scan") && !survey.getBoolean("Observed")) {
+                page.append(Component.translatable("survey.industrial_threshold.scan", scanX(target), scanZ(target)));
+            } else page.append(Component.translatable(survey.getBoolean("Observed") ? "survey.industrial_threshold.return"
                     : survey.getBoolean("Anchor") ? "survey.industrial_threshold.stabilize" : "survey.industrial_threshold.find",
                     ChunkPos.getX(target), ChunkPos.getZ(target)));
         }

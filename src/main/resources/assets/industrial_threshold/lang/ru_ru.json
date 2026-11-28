@@ -1,4 +1,5 @@
 {
+  "survey.industrial_threshold.scan": "Снимите показание сканером на складе около X=%s, Z=%s.",
   "journal.industrial_threshold.door_to_offices": "Дверь в офисы",
   "journal.industrial_threshold.door_to_warehouses": "Дверь на склады",
   "journal.industrial_threshold.door_at": "Дверь: %s, %s, %s",

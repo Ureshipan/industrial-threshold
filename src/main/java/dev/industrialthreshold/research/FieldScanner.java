@@ -28,6 +28,7 @@ public final class FieldScanner extends Item {
 
     private static Component scan(ServerPlayer player) {
         var level = player.serverLevel();
+        if (level.dimension() == ThresholdTravel.LEVEL_ONE) return dev.industrialthreshold.expedition.WarehouseSurvey.scan(player);
         if (level.dimension() != ThresholdTravel.LEVEL_ZERO || player.getBlockY() < 65 || player.getBlockY() > 68) {
             return Component.translatable("scanner.industrial_threshold.quiet");
         }

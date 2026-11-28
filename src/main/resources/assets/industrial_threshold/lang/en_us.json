@@ -1,4 +1,5 @@
 {
+  "survey.industrial_threshold.scan": "Take a scanner reading in the warehouse near X=%s, Z=%s.",
   "journal.industrial_threshold.door_to_offices": "Door to offices",
   "journal.industrial_threshold.door_to_warehouses": "Door to warehouses",
   "journal.industrial_threshold.door_at": "Door: %s, %s, %s",
