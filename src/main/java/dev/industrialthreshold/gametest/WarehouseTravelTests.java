@@ -117,31 +117,33 @@ public final class WarehouseTravelTests {
         var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
         player.setItemInHand(hand, IndustrialThreshold.PHASE_CRYSTAL.toStack());
         class Passage {
-            void install(net.minecraft.server.level.ServerLevel level) {
+            void install(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos at) {
                 var block = net.minecraft.world.level.block.Blocks.IRON_DOOR.defaultBlockState();
-                level.setBlockAndUpdate(door, block);
-                level.setBlockAndUpdate(door.above(), block.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                level.setBlockAndUpdate(at, block);
+                level.setBlockAndUpdate(at.above(), block.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
                         net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
             }
-            void activate() {
-                var hit = new net.minecraft.world.phys.BlockHitResult(door.getCenter(), net.minecraft.core.Direction.SOUTH, door, false);
+            void activate(net.minecraft.core.BlockPos at) {
+                var hit = new net.minecraft.world.phys.BlockHitResult(at.getCenter(), net.minecraft.core.Direction.SOUTH, at, false);
                 player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), hand, hit);
             }
         }
         var passage = new Passage();
-        passage.install(offices);
+        var distant = door.east(7);
+        var endpoint = distant.west(128);
+        passage.install(offices, door);
         player.teleportTo(offices, door.getX()+.5, 65, door.getZ()+1.5, 0, 0);
         player.hasChangedDimension();
-        passage.activate();
+        passage.activate(door);
         test.startSequence().thenWaitUntil(() -> test.assertTrue(player.level() == warehouse, "door failed to load warehouse"))
                 .thenExecute(() -> {
                     player.hasChangedDimension();
                     player.setPos(door.getX()+.5, 65, door.getZ()+1.5);
-                    passage.install(warehouse);
-                    passage.activate();
+                    passage.install(warehouse, door);
+                    passage.activate(door);
                 }).thenIdle(5)
                 .thenExecute(() -> test.assertTrue(player.level() == warehouse, "door cooldown bypassed"))
-                .thenIdle(20).thenExecute(passage::activate)
+                .thenIdle(20).thenExecute(() -> passage.activate(door))
                 .thenWaitUntil(() -> test.assertTrue(player.level() == offices, "return door failed"))
                 .thenExecute(() -> {
                     test.assertTrue(player.getMainHandItem().is(IndustrialThreshold.PHASE_CRYSTAL.get()), "crystal consumed");
@@ -165,6 +167,20 @@ public final class WarehouseTravelTests {
                     test.assertTrue(updated.stream().flatMap(page -> page.getSiblings().stream()).anyMatch(part ->
                             part.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents label
                             && label.getKey().equals("journal.industrial_threshold.door_stale")), "missing door still shown as fresh");
+                }).thenIdle(20).thenExecute(() -> {
+                    passage.install(offices, distant);
+                    player.setPos(distant.getX()+.5, 65, distant.getZ()+1.5);
+                    passage.activate(distant);
+                }).thenWaitUntil(() -> test.assertTrue(player.level() == warehouse, "distant route did not open"))
+                .thenExecute(() -> {
+                    test.assertTrue(player.blockPosition().closerThan(endpoint, 6), "distant route landed in the wrong chunk");
+                    player.hasChangedDimension();
+                    passage.install(warehouse, endpoint);
+                    player.setPos(endpoint.getX()+.5, 65, endpoint.getZ()+1.5);
+                }).thenIdle(20).thenExecute(() -> passage.activate(endpoint))
+                .thenWaitUntil(() -> test.assertTrue(player.level() == offices, "distant return failed"))
+                .thenExecute(() -> {
+                    test.assertTrue(player.blockPosition().closerThan(distant, 6), "return missed original door");
                     server.getPlayerList().remove(player);
                     LogUtils.getLogger().info("M4_DOOR_ROUNDTRIP_VERIFIED");
                 }).thenSucceed();

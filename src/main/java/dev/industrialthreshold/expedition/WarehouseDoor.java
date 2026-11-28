@@ -29,7 +29,7 @@ public final class WarehouseDoor extends Item {
     private static final int TIMEOUT = 100;
     private static final TicketType<UUID> TICKET = TicketType.create("industrial_threshold:warehouse_door", UUID::compareTo, TIMEOUT);
     private static final Map<MinecraftServer, Map<UUID, Request>> PENDING = new WeakHashMap<>();
-    private record Request(ResourceKey<Level> source, ResourceKey<Level> target, BlockPos door, InteractionHand hand, long expiry) {}
+    private record Request(ResourceKey<Level> source, ResourceKey<Level> target, BlockPos door, BlockPos destination, InteractionHand hand, long expiry) {}
 
     public WarehouseDoor(Properties properties) { super(properties); }
 
@@ -41,19 +41,21 @@ public final class WarehouseDoor extends Item {
             return InteractionResult.PASS;
         if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER) pos = pos.below();
         if (!(context.getPlayer() instanceof ServerPlayer player)) return InteractionResult.SUCCESS;
-        if (pos.getY() != 65 || Math.floorMod(pos.getX(),16) != 4 || Math.floorMod(pos.getZ(),16) != 4) {
+        int localX = Math.floorMod(pos.getX(), 16);
+        if (pos.getY() != 65 || (localX != 4 && localX != 11) || Math.floorMod(pos.getZ(), 16) != 4) {
             message(player, "position");
             return InteractionResult.FAIL;
         }
         var server = player.serverLevel().getServer();
         var target = level.dimension() == ThresholdTravel.LEVEL_ZERO ? ThresholdTravel.LEVEL_ONE : ThresholdTravel.LEVEL_ZERO;
         var destination = server.getLevel(target);
-        if (destination == null || !destination.getWorldBorder().isWithinBounds(pos)
+        var endpoint = localX == 4 ? pos : new BlockPos(pos.getX() ^ 128, pos.getY(), pos.getZ());
+        if (destination == null || !destination.getWorldBorder().isWithinBounds(endpoint)
                 || !eligible(player, pos, context.getHand())) return InteractionResult.FAIL;
         var pending = PENDING.computeIfAbsent(server, ignored -> new HashMap<>());
         if (!pending.containsKey(player.getUUID()) && pending.size() < 16) {
-            pending.put(player.getUUID(), new Request(level.dimension(), target, pos, context.getHand(), level.getGameTime() + TIMEOUT));
-            destination.getChunkSource().addRegionTicket(TICKET, new ChunkPos(pos), 1, player.getUUID());
+            pending.put(player.getUUID(), new Request(level.dimension(), target, pos, endpoint, context.getHand(), level.getGameTime() + TIMEOUT));
+            destination.getChunkSource().addRegionTicket(TICKET, new ChunkPos(endpoint), 1, player.getUUID());
             message(player, "loading");
         } else message(player, "busy");
         return InteractionResult.CONSUME;
@@ -81,12 +83,12 @@ public final class WarehouseDoor extends Item {
             var player = server.getPlayerList().getPlayer(entry.getKey());
             var target = server.getLevel(request.target());
             var pos = request.door();
-            var chunk = new ChunkPos(pos);
+            var chunk = new ChunkPos(request.destination());
             if (target != null && player != null && player.level().dimension() == request.source()
                     && eligible(player, pos, request.hand()) && player.serverLevel().getBlockState(pos).is(Blocks.IRON_DOOR)
                     && target.getGameTime() < request.expiry()) {
                 if (target.getChunkSource().getChunkNow(chunk.x, chunk.z) == null) continue;
-                var landing = ThresholdTravel.landingNear(target, pos);
+                var landing = ThresholdTravel.landingNear(target, request.destination());
                 if (landing.isPresent()) {
                     var feet = landing.get();
                     ExpeditionJournal.visit(player);
