@@ -14,8 +14,11 @@ final class SurvivalPlayers {
     private SurvivalPlayers() {}
 
     static ServerPlayer join(GameTestHelper test) {
+        return join(test, UUID.randomUUID());
+    }
+
+    static ServerPlayer join(GameTestHelper test, UUID uuid) {
         var players = test.getLevel().getServer().getPlayerList();
-        UUID uuid = UUID.randomUUID();
         var profile = new GameProfile(uuid, "Explorer" + uuid.toString().substring(0, 8));
         var cookie = new CommonListenerCookie(profile, 0, net.minecraft.server.level.ClientInformation.createDefault(), false,
                 net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);

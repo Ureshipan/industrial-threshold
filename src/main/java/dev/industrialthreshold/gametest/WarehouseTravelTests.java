@@ -160,12 +160,12 @@ public final class WarehouseTravelTests {
                 }).thenSucceed();
     }
 
-    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 500)
+    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 1800)
     public static void warehouseSurvey(GameTestHelper test) {
         var server = test.getLevel().getServer();
         var warehouse = server.getLevel(ThresholdTravel.LEVEL_ONE);
         var offices = server.getLevel(ThresholdTravel.LEVEL_ZERO);
-        var player = SurvivalPlayers.join(test);
+        var player = SurvivalPlayers.join(test, java.util.UUID.fromString("de13fc7c-03ec-43d2-a4ca-5f9f1627f74e"));
         var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
         var door = new net.minecraft.core.BlockPos(-28, 65, 36);
         var claims = DiscoveryClaims.get(warehouse);
@@ -191,11 +191,11 @@ public final class WarehouseTravelTests {
         long target = survey.getLong("Target");
         int x = net.minecraft.world.level.ChunkPos.getX(target) * 64 + 8;
         int z = net.minecraft.world.level.ChunkPos.getZ(target) * 64 + 8;
-        var anchor = new net.minecraft.core.BlockPos(x, 66, z);
-        player.teleportTo(warehouse, x + 1.5, 65, z + .5, 0, 0);
-        player.hasChangedDimension();
-        warehouse.setBlockAndUpdate(anchor, IndustrialThreshold.ANCHOR.get().defaultBlockState());
-        test.startSequence().thenExecuteFor(210, () -> {
+        var anchor = new net.minecraft.core.BlockPos(x + 1, 65, z + 1);
+        var walk = new WarehouseWalk(test, player, new net.minecraft.core.BlockPos(x + 1, 65, z));
+        test.startSequence().thenWaitUntil(() -> walk.step(false))
+                .thenExecute(() -> warehouse.setBlockAndUpdate(anchor, IndustrialThreshold.ANCHOR.get().defaultBlockState()))
+                .thenExecuteFor(210, () -> {
             var device = (dev.industrialthreshold.machine.AnchorEntity)warehouse.getBlockEntity(anchor);
             device.receiveEnergy(200000, false);
         }).thenExecute(() -> {
@@ -203,8 +203,7 @@ public final class WarehouseTravelTests {
             test.assertTrue(survey.getBoolean("Observed"), "target was not recorded");
             test.assertTrue(report.data().getLong("WarehouseReports") == 0, "reward issued before return");
             warehouse.removeBlock(anchor, false);
-            player.teleportTo(warehouse, -27.5, 65, 37.5, 0, 0);
-            player.hasChangedDimension();
+        }).thenWaitUntil(() -> walk.step(true)).thenExecute(() -> {
             var block = net.minecraft.world.level.block.Blocks.IRON_DOOR.defaultBlockState();
             warehouse.setBlockAndUpdate(door, block);
             warehouse.setBlockAndUpdate(door.above(), block.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
@@ -224,7 +223,7 @@ public final class WarehouseTravelTests {
                     test.assertTrue(player.level() == server.overworld() && !report.data().contains("WarehouseSurvey")
                             && report.data().getLong("WarehouseReports") == 1, "evacuation credited unfinished report");
                     server.getPlayerList().remove(player);
-                    LogUtils.getLogger().info("M4_REPEAT_SURVEY_VERIFIED");
+                    LogUtils.getLogger().info("M4_REPEAT_SURVEY_VERIFIED walkedEachWay={} targetX={} targetZ={}", walk.length(), x >> 6, z >> 6);
                 }).thenSucceed();
     }
 
