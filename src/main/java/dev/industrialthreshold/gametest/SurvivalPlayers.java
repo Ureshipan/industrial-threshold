@@ -17,9 +17,11 @@ final class SurvivalPlayers {
         var players = test.getLevel().getServer().getPlayerList();
         UUID uuid = UUID.randomUUID();
         var profile = new GameProfile(uuid, "Explorer" + uuid.toString().substring(0, 8));
-        var cookie = CommonListenerCookie.createInitial(profile, false);
+        var cookie = new CommonListenerCookie(profile, 0, net.minecraft.server.level.ClientInformation.createDefault(), false,
+                net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
         var connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
+        net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(connection);
         var player = players.getPlayerForLogin(profile, cookie.clientInformation());
         players.placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);

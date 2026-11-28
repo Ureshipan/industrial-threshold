@@ -50,6 +50,7 @@ public final class SqLoadTest {
         }
 
         class Measurement {
+            net.minecraft.server.level.ServerPlayer explorer;
             int chargeTicks;
             long incoming;
             int samples;
@@ -57,7 +58,31 @@ public final class SqLoadTest {
             void open() {
                 chargeTicks = (int) test.getTick();
                 int before = portal.getEnergyStored();
-                test.assertTrue(portal.open() && before - portal.getEnergyStored() == 5_000_000, "RTG opening cost");
+                explorer = SurvivalPlayers.join(test);
+                var pos = portal.getBlockPos();
+                explorer.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + 1.5);
+                var hit = new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.SOUTH, pos, false);
+                Runnable use = () -> explorer.gameMode.useItemOn(explorer, home, explorer.getMainHandItem(),
+                        net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                use.run();
+                test.assertTrue(portal.state() == ThresholdController.State.OPEN
+                        && before - portal.getEnergyStored() == 5_000_000, "RTG opening cost");
+                use.run();
+                test.assertTrue(explorer.level() == remote && ThresholdTravel.hasOpenLink(explorer), "powered entry failed");
+                explorer.hasChangedDimension();
+            }
+
+            void returnHome() {
+                try {
+                    home.getServer().getCommands().performPrefixedCommand(explorer.createCommandSourceStack(), "industrial_threshold return");
+                    test.assertTrue(explorer.level() == home && explorer.blockPosition().closerThan(portal.getBlockPos(), 6), "powered return failed");
+                    LogUtils.getLogger().info("SQ_SURVIVAL_ROUNDTRIP chargeTicks={} cost=5000000", chargeTicks);
+                } finally {
+                    home.getServer().getPlayerList().remove(explorer);
+                }
+            }
+
+            void prepareLoad() {
                 // Start steady-state sampling with charged buffers, isolating steady load from the sequential filling of buffers.
                 // The earlier cold start above was powered solely by the installed RTG.
                 var portalTag = portal.saveWithoutMetadata(home.registryAccess());
@@ -89,7 +114,8 @@ public final class SqLoadTest {
         }
         var measurement = new Measurement();
         test.startSequence().thenWaitUntil(() -> test.assertTrue(portal.state() == ThresholdController.State.READY, "charging from RTG"))
-                .thenExecute(measurement::open).thenIdle(40).thenExecuteFor(1200, measurement::sample)
+                .thenExecute(measurement::open).thenIdle(40).thenExecute(measurement::returnHome)
+                .thenExecute(measurement::prepareLoad).thenIdle(40).thenExecuteFor(1200, measurement::sample)
                 .thenExecute(measurement::verify).thenSucceed();
     }
 }
