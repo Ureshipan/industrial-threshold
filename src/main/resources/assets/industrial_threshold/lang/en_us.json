@@ -88,5 +88,15 @@
   "research.industrial_threshold.phase_analysis": "Phase analysis",
   "subtitles.industrial_threshold.scanner_response": "Scanner pulses",
   "subtitles.industrial_threshold.sample_recorded": "Sample recorded",
-  "subtitles.industrial_threshold.analysis_complete": "Laboratory chimes"
+  "subtitles.industrial_threshold.analysis_complete": "Laboratory chimes",
+  "block.industrial_threshold.phase_suppressor": "Phase Suppressor",
+  "screen.industrial_threshold.power.suppressor_locked": "Phase research required",
+  "screen.industrial_threshold.power.suppressor_wait_signal": "Awaiting redstone signal",
+  "screen.industrial_threshold.power.suppressor_no_power": "Insufficient power",
+  "screen.industrial_threshold.power.suppressor_ready": "Ready",
+  "screen.industrial_threshold.power.suppressor_active": "Field active",
+  "screen.industrial_threshold.power.suppression_radius": "Field radius: %s blocks",
+  "item.industrial_threshold.phase_crystal": "Calibrated Phase Crystal",
+  "lab.industrial_threshold.calibrated": "Phase crystal calibrated",
+  "journal.industrial_threshold.calibration": "Phase crystals\n\nUse amethyst shards on an idle laboratory. Craft three calibrated crystals into a suppressor. Apply redstone and supply power to activate its field."
 }

@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 /** Read-only server telemetry for the portal controller and both gateway endpoints. */
 public final class PowerMenu extends AbstractContainerMenu {
     public enum Meter { KIND, STATE, STORED, CAPACITY, PORT, CHANNEL, CREDIT, GRACE, OPENING_COST, HOLDING_COST, WORK_PRICE, PAID_TICKS, DURATION }
-    public enum Kind { THRESHOLD, HOME_GATEWAY, REMOTE_GATEWAY, LABORATORY }
+    public enum Kind { THRESHOLD, HOME_GATEWAY, REMOTE_GATEWAY, LABORATORY, SUPPRESSOR }
     private final SimpleContainerData data = new SimpleContainerData(Meter.values().length);
     private final BlockEntity device;
 
@@ -43,6 +43,13 @@ public final class PowerMenu extends AbstractContainerMenu {
             set(Meter.OPENING_COST, gate.openingCost());
             set(Meter.HOLDING_COST, gate.holdingCost());
             set(Meter.GRACE, gate.graceRemaining());
+        } else if (device instanceof SuppressorEntity suppressor && device.getLevel() instanceof ServerLevel level) {
+            set(Meter.KIND, Kind.SUPPRESSOR.ordinal());
+            set(Meter.STATE, suppressor.state(level).ordinal());
+            set(Meter.STORED, suppressor.getEnergyStored());
+            set(Meter.CAPACITY, suppressor.getMaxEnergyStored());
+            set(Meter.PORT, suppressor.inputLastTick());
+            set(Meter.WORK_PRICE, SuppressorEntity.demand());
         } else if (device instanceof LaboratoryEntity lab) {
             set(Meter.KIND, Kind.LABORATORY.ordinal());
             set(Meter.STATE, lab.state().ordinal());

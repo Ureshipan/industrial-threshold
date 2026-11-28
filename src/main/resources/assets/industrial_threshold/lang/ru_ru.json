@@ -88,5 +88,15 @@
   "research.industrial_threshold.phase_analysis": "Фазовый анализ",
   "subtitles.industrial_threshold.scanner_response": "Импульс сканера",
   "subtitles.industrial_threshold.sample_recorded": "Образец записан",
-  "subtitles.industrial_threshold.analysis_complete": "Сигнал лаборатории"
+  "subtitles.industrial_threshold.analysis_complete": "Сигнал лаборатории",
+  "block.industrial_threshold.phase_suppressor": "Фазовый подавитель",
+  "screen.industrial_threshold.power.suppressor_locked": "Требуется фазовый анализ",
+  "screen.industrial_threshold.power.suppressor_wait_signal": "Ожидание сигнала редстоуна",
+  "screen.industrial_threshold.power.suppressor_no_power": "Недостаточно питания",
+  "screen.industrial_threshold.power.suppressor_ready": "Готов",
+  "screen.industrial_threshold.power.suppressor_active": "Поле активно",
+  "screen.industrial_threshold.power.suppression_radius": "Радиус поля: %s блоков",
+  "item.industrial_threshold.phase_crystal": "Фазовый кристалл",
+  "lab.industrial_threshold.calibrated": "Фазовый кристалл откалиброван",
+  "journal.industrial_threshold.calibration": "Фазовые кристаллы\n\nИспользуйте осколки аметиста на свободной лаборатории. Из трёх кристаллов соберите подавитель. Подайте питание и сигнал редстоуна."
 }

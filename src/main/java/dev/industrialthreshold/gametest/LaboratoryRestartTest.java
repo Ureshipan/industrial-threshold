@@ -54,6 +54,20 @@ final class LaboratoryRestartTest {
         player.gameMode.useItemOn(player, player.serverLevel(), stack, InteractionHand.MAIN_HAND, hit);
     }
 
+    static ItemStack calibrate(GameTestHelper test) {
+        var level = test.getLevel();
+        var operator = test.makeMockServerPlayerInLevel();
+        try {
+            operator.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            var pos = POS.east();
+            operator.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + 2);
+            use(operator, pos, new ItemStack(net.minecraft.world.item.Items.AMETHYST_SHARD));
+            return operator.getMainHandItem().copy();
+        } finally {
+            level.getServer().getPlayerList().remove(operator);
+        }
+    }
+
     static void paused(GameTestHelper test) {
         var level = test.getLevel();
         var lab = (LaboratoryEntity)level.getBlockEntity(POS);

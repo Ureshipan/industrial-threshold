@@ -32,9 +32,16 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
         super(IndustrialThreshold.LAB_ENTITY.get(), pos, state);
     }
 
-    Component interact(ServerPlayer player, ItemStack held) {
+    Component interact(ServerPlayer player, net.minecraft.world.InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
         if (unreadable != null) return Component.translatable("lab.industrial_threshold.invalid");
         var server = player.serverLevel();
+        if (remaining == 0 && held.is(net.minecraft.world.item.Items.AMETHYST_SHARD)) {
+            if (!DiscoveryClaims.get(server).unlocked(SuppressorEntity.EFFECT)) return Component.translatable("screen.industrial_threshold.power.suppressor_locked");
+            var result = net.minecraft.world.item.ItemUtils.createFilledResult(held, player, IndustrialThreshold.PHASE_CRYSTAL.toStack());
+            player.setItemInHand(hand, result);
+            return Component.translatable("lab.industrial_threshold.calibrated");
+        }
         if (remaining > 0 || (!held.isEmpty() && !held.is(IndustrialThreshold.SAMPLE.get()))) return status();
         var archive = DiscoveryClaims.get(server);
         var registry = server.registryAccess().registryOrThrow(ResearchRegistry.KEY);

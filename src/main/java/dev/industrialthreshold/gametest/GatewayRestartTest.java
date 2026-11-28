@@ -42,6 +42,7 @@ public final class GatewayRestartTest {
         var receiver = (GatewayEntity) remote.getBlockEntity(REMOTE);
         test.assertTrue(sender != null && receiver != null, "gateway missing after boot");
         if (prepare) {
+            SuppressorChecks.prepareLocked(test, remote);
             var data = new CompoundTag();
             data.putUUID("Owner", OWNER);
             data.putUUID("Link", LINK);
@@ -54,6 +55,7 @@ public final class GatewayRestartTest {
             test.startSequence().thenWaitUntil(() -> test.assertTrue(
                     sender.getEnergyStored() == 998 && receiver.getEnergyStored() == 20_000_000, "fixture not settled"))
                     .thenWaitUntil(() -> LaboratoryRestartTest.paused(test))
+                    .thenExecute(() -> SuppressorChecks.locked(test, remote))
                     .thenExecute(() -> LogUtils.getLogger().info("M2_RESTART_READY"))
                     .thenSucceed();
             return;
@@ -108,6 +110,10 @@ public final class GatewayRestartTest {
           .thenExecute(() -> LaboratoryRestartTest.nextAnalysis(test, 1))
           .thenWaitUntil(() -> LaboratoryRestartTest.payScaled(test, "phase_suppressor"))
           .thenExecute(() -> LogUtils.getLogger().info("M3_LAB_SUPPRESSOR_UNLOCKED scaled_price=9375"))
+          .thenExecute(() -> SuppressorChecks.startUnlocked(test, remote))
+          .thenWaitUntil(() -> SuppressorChecks.field(test, remote))
+          .thenWaitUntil(() -> SuppressorChecks.exhausted(test, remote))
+          .thenWaitUntil(() -> SuppressorChecks.remove(test, remote))
           .thenExecute(() -> {
               remote.setChunkForced(24, 24, false);
               LogUtils.getLogger().info("M2_RESTART_RECOVERED profile=RTG scale=1.5 open=7500000 hold=7500 anchor=1172");

@@ -20,7 +20,7 @@ public final class LaboratoryBlock extends Block implements EntityBlock {
         if (player instanceof ServerPlayer operator && player.canInteractWithBlock(pos, 0)
                 && level.getBlockEntity(pos) instanceof LaboratoryEntity lab) {
             if (player.isShiftKeyDown()) PowerMenu.open(operator, lab);
-            else operator.displayClientMessage(lab.interact(operator, stack), false);
+            else operator.displayClientMessage(lab.interact(operator, hand), false);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "industrial_threshold:phase_crystal"
+    },
+    "C": {
+      "item": "minecraft:copper_block"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:repeater"
+    }
+  },
+  "pattern": [
+    "CAC",
+    "ARA",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "industrial_threshold:phase_suppressor"
+  }
+}

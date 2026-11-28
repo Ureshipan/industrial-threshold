@@ -3,6 +3,8 @@ package dev.industrialthreshold.core;
 import dev.industrialthreshold.gametest.SqTests;
 import dev.industrialthreshold.machine.LaboratoryBlock;
 import dev.industrialthreshold.machine.LaboratoryEntity;
+import dev.industrialthreshold.machine.SuppressorBlock;
+import dev.industrialthreshold.machine.SuppressorEntity;
 import dev.industrialthreshold.machine.AnchorBlock;
 import dev.industrialthreshold.machine.GatewayBlock;
 import dev.industrialthreshold.machine.GatewayEntity;
@@ -47,6 +49,10 @@ public final class IndustrialThreshold {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LaboratoryEntity>> LAB_ENTITY =
             ENTITIES.register("laboratory", () -> BlockEntityType.Builder.of(LaboratoryEntity::new, LAB.get()).build(null));
 
+    public static final DeferredBlock<SuppressorBlock> SUPPRESSOR = BLOCKS.register("phase_suppressor", SuppressorBlock::new);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SuppressorEntity>> SUPPRESSOR_ENTITY =
+            ENTITIES.register("phase_suppressor", () -> BlockEntityType.Builder.of(SuppressorEntity::new, SUPPRESSOR.get()).build(null));
+
     public static final DeferredBlock<AnchorBlock> ANCHOR = BLOCKS.register("anchor_i", AnchorBlock::new);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AnchorEntity>> ANCHOR_ENTITY =
             ENTITIES.register("anchor_i", () -> BlockEntityType.Builder.of(AnchorEntity::new, ANCHOR.get()).build(null));
@@ -61,6 +67,9 @@ public final class IndustrialThreshold {
             ITEMS.registerItem("field_scanner", dev.industrialthreshold.research.FieldScanner::new, new net.minecraft.world.item.Item.Properties().stacksTo(1));
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> SAMPLE =
             ITEMS.registerSimpleItem("anomaly_sample", new net.minecraft.world.item.Item.Properties().stacksTo(1));
+
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> PHASE_CRYSTAL =
+            ITEMS.registerSimpleItem("phase_crystal");
 
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, ID);
@@ -84,6 +93,7 @@ public final class IndustrialThreshold {
         var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);
+        ITEMS.registerSimpleBlockItem(SUPPRESSOR);
         ITEMS.registerSimpleBlockItem(LAB);
         ITEMS.registerSimpleBlockItem(GATEWAY);
         ITEMS.registerSimpleBlockItem(ANCHOR);
@@ -119,6 +129,8 @@ public final class IndustrialThreshold {
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, THRESHOLD_ENTITY.get(),
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SUPPRESSOR_ENTITY.get(),
+                (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, LAB_ENTITY.get(),
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ANCHOR_ENTITY.get(),
@@ -136,6 +148,8 @@ public final class IndustrialThreshold {
             event.accept(THRESHOLD.get());
             event.accept(ANCHOR.get());
             event.accept(LAB.get());
+            event.accept(SUPPRESSOR.get());
+            event.accept(PHASE_CRYSTAL.get());
             event.accept(GATEWAY.get());
         }
         if (event.getTabKey() == CreativeModeTabs.OP_BLOCKS && event.hasPermissions()) {

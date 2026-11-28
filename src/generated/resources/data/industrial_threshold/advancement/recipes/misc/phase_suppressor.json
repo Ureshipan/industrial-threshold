@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_phase_crystal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "industrial_threshold:phase_crystal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "industrial_threshold:phase_suppressor"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_phase_crystal"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "industrial_threshold:phase_suppressor"
+    ]
+  }
+}

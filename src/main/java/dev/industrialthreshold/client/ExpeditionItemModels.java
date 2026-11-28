@@ -16,6 +16,7 @@ public final class ExpeditionItemModels {
             @Override protected void registerModels() {
                 basicItem(IndustrialThreshold.JOURNAL.get());
                 basicItem(IndustrialThreshold.SCANNER.get());
+                basicItem(IndustrialThreshold.PHASE_CRYSTAL.get());
                 basicItem(IndustrialThreshold.SAMPLE.get());
             }
         });

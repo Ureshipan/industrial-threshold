@@ -19,6 +19,11 @@ public final class ExpeditionRecipes extends RecipeProvider {
     }
 
     @Override protected void buildRecipes(RecipeOutput output) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.SUPPRESSOR.get())
+                .pattern("CAC").pattern("ARA").pattern("III")
+                .define('C', Items.COPPER_BLOCK).define('A', IndustrialThreshold.PHASE_CRYSTAL.get())
+                .define('R', Items.REPEATER).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_phase_crystal", has(IndustrialThreshold.PHASE_CRYSTAL.get())).save(output);
         net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, IndustrialThreshold.JOURNAL.get())
                 .requires(Items.BOOK).requires(Items.COPPER_INGOT)
                 .unlockedBy("has_book", has(Items.BOOK)).save(output);

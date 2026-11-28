@@ -121,6 +121,8 @@ public final class ExpeditionJournal extends Item {
                         .append("\n\n").append(Component.translatableWithFallback(id.toLanguageKey("research"), id.getPath())));
             }
         });
+        if (ledger.unlocked(dev.industrialthreshold.machine.SuppressorEntity.EFFECT))
+            pages.add(Component.translatable("journal.industrial_threshold.calibration"));
         pages.add(Component.translatable("journal.industrial_threshold.notes"));
         var notes = archive.getList("Notes", Tag.TAG_STRING);
         for (int i = 0; i < notes.size(); i++) pages.add(Component.literal(notes.getString(i)));
