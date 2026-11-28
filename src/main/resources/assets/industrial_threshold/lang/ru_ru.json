@@ -1,4 +1,6 @@
 {
+  "block.industrial_threshold.anchor_i": "Стабилизационный якорь I",
+  "anchor.industrial_threshold.status": "Радиус %s · расход %s FE/т · запас %s FE",
   "block.industrial_threshold.debug_source": "Отладочный источник FE",
   "block.industrial_threshold.debug_sink": "Отладочный приёмник FE",
   "command.industrial_threshold.dismount": "Перед переходом спешьтесь и высадите пассажиров.",

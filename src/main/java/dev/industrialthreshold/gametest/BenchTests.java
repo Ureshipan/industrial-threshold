@@ -13,6 +13,25 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class BenchTests {
     @GameTest(template = "bench")
+    public static void adjacentSourcePaysAnchorLoad(GameTestHelper h) {
+        var source = new BlockPos(0, 1, 0);
+        var anchorPos = source.east();
+        h.setBlock(anchorPos, IndustrialThreshold.ANCHOR.get());
+        h.setBlock(source, IndustrialThreshold.SOURCE.get());
+        var anchor = (dev.industrialthreshold.machine.AnchorEntity)
+                h.getLevel().getBlockEntity(h.absolutePos(anchorPos));
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(anchor.controller().paid() == 3125, "adjacent source did not power anchor");
+            h.setBlock(source, Blocks.AIR);
+            int before = anchor.getEnergyStored();
+            h.runAfterDelay(2, () -> {
+                h.assertTrue(before - anchor.getEnergyStored() == 6250, "incorrect disconnected load");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "bench")
     public static void sharedFacesAndLongCapacity(GameTestHelper h) {
         var pos = new BlockPos(1, 1, 1);
         h.setBlock(pos, IndustrialThreshold.SINK.get());
