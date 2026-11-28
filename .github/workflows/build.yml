@@ -1,4 +1,4 @@
-name: M0
+name: Industrial Threshold
 on: [push, pull_request]
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: m0-reports
+          name: verification-reports
           path: |
             build/reports/
             build/test-results/
@@ -43,3 +43,9 @@ jobs:
             build/m0/crash-reports/
             run/**/logs/
             run/**/crash-reports/
+      - name: Archive verified mod
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: industrial-threshold
+          path: build/libs/industrial_threshold-*.jar
+          if-no-files-found: error

@@ -1,6 +1,6 @@
 # Industrial Threshold
 
-Мод в разработке для Minecraft Java 1.21.1 и NeoForge 21.1.267. Готовый мод после сборки находится в `build/libs/industrial_threshold-0.1.0-m0.jar`. Для установки поместите его в `mods/` клиента и сервера с указанной версией NeoForge. Для работы core достаточно Java 21 и платформы.
+Мод в разработке для Minecraft Java 1.21.1 и NeoForge 21.1.267. Готовый мод после сборки находится в `build/libs/industrial_threshold-0.1.0.jar`. Для установки поместите его в `mods/` клиента и сервера с указанной версией NeoForge. Для работы core достаточно Java 21 и платформы.
 
 ## Разработка и проверка
 
