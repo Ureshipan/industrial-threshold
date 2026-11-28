@@ -67,7 +67,7 @@ public final class SqFieldExpedition {
                 test.assertTrue(player.level() == home && player.getInventory().countItem(IndustrialThreshold.SAMPLE.get()) == 3,
                         "lost player or samples during return");
                 player.hasChangedDimension();
-                LogUtils.getLogger().info("M3_FIELD_WALK blocks={} samples=3", walk.blocks());
+                LogUtils.getLogger().info("M3_FIELD_WALK blocks={} scans={} samples=3", walk.blocks(), walk.scans());
             }
 
             void submit(String type) {
