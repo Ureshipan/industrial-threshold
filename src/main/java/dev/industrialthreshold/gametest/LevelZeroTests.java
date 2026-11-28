@@ -1,5 +1,17 @@
 package dev.industrialthreshold.gametest;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import dev.industrialthreshold.machine.GatewayEntity;
+import net.minecraft.nbt.CompoundTag;
+import dev.industrialthreshold.machine.ThresholdEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.BlockItem;
+import dev.industrialthreshold.expedition.ThresholdTravel;
+import dev.industrialthreshold.reality.StabilityService;
+import com.mojang.logging.LogUtils;
 import dev.industrialthreshold.core.IndustrialThreshold;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -13,24 +25,69 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @PrefixGameTestTemplate(false)
 public final class LevelZeroTests {
+    private static void useBlock(ServerPlayer player, BlockPos pos) {
+        var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+        player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+    }
+
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 1000)
     public static void gatewayAcrossDimensions(GameTestHelper test) {
         var home = test.getLevel();
-        var remote = home.getServer().getLevel(dev.industrialthreshold.expedition.ThresholdTravel.LEVEL_ZERO);
+        var remote = home.getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
         var localPos = test.absolutePos(new BlockPos(1, 1, 1));
         var remotePos = new BlockPos(1032, 92, 1032);
         test.assertTrue(remote.isEmptyBlock(remotePos), "remote test site occupied");
         test.assertTrue(remote.setChunkForced(64, 64, true), "test chunk was already forced");
         home.setBlockAndUpdate(localPos, IndustrialThreshold.GATEWAY.get().defaultBlockState());
         remote.setBlockAndUpdate(remotePos, IndustrialThreshold.GATEWAY.get().defaultBlockState());
-        var sender = (dev.industrialthreshold.machine.GatewayEntity) home.getBlockEntity(localPos);
-        var receiver = (dev.industrialthreshold.machine.GatewayEntity) remote.getBlockEntity(remotePos);
-        var tag = new net.minecraft.nbt.CompoundTag();
-        tag.putUUID("Owner", java.util.UUID.randomUUID());
-        tag.putUUID("Link", java.util.UUID.randomUUID());
-        tag.putLong("Peer", remotePos.asLong());
-        sender.loadCustomOnly(tag, home.registryAccess());
-        tag.putLong("Peer", localPos.asLong());
+        var sender = (GatewayEntity) home.getBlockEntity(localPos);
+        var receiver = (GatewayEntity) remote.getBlockEntity(remotePos);
+        var owner = test.makeMockServerPlayerInLevel();
+        var visitor = test.makeMockServerPlayerInLevel();
+        try {
+            owner.setPos(localPos.getX() + .5, localPos.getY(), localPos.getZ() - 1);
+            visitor.setPos(owner.position());
+            owner.setShiftKeyDown(true);
+            visitor.setShiftKeyDown(true);
+            useBlock(owner, localPos);
+            useBlock(visitor, localPos);
+            var binding = sender.saveWithoutMetadata(home.registryAccess());
+            test.assertTrue(binding.getUUID("Owner").equals(owner.getUUID()), "another player claimed the gateway");
+            var portalPos = localPos.above();
+            home.setBlockAndUpdate(portalPos, IndustrialThreshold.THRESHOLD.get().defaultBlockState());
+            var portal = (ThresholdEntity) home.getBlockEntity(portalPos);
+            var charge = new CompoundTag();
+            charge.putLong("Stored", 40_000_000L);
+            portal.loadCustomOnly(charge, home.registryAccess());
+            useBlock(owner, portalPos);
+            useBlock(visitor, portalPos);
+            useBlock(owner, portalPos);
+            test.assertTrue(visitor.level() == remote && owner.level() == remote, "two-player powered entry failed");
+            test.assertTrue(portal.getEnergyStored() == 20_000_000, "opening cost charged more than once");
+            owner.setPos(remotePos.getX() + .5, remotePos.getY(), remotePos.getZ() - 1);
+            owner.setShiftKeyDown(true);
+            useBlock(owner, remotePos);
+            var paired = receiver.saveWithoutMetadata(remote.registryAccess());
+            test.assertTrue(paired.hasUUID("Link") && paired.getUUID("Link").equals(binding.getUUID("Link")),
+                    "receiver did not retain the owner's selected channel");
+            test.assertTrue(remote.isEmptyBlock(remotePos.above()), "copy test site occupied");
+            var copiedStack = new ItemStack(IndustrialThreshold.GATEWAY.get());
+            paired.putLong("Stored", 42_000);
+            BlockItem.setBlockEntityData(copiedStack, receiver.getType(), paired);
+            owner.setItemInHand(InteractionHand.MAIN_HAND, copiedStack);
+            useBlock(owner, remotePos);
+            var copy = remote.getBlockEntity(remotePos.above());
+            test.assertTrue(copy instanceof GatewayEntity, "copied item was not placed");
+            var copiedData = copy.saveWithoutMetadata(remote.registryAccess());
+            test.assertTrue(!copiedData.contains("Link") && !copiedData.contains("Peer") && copiedData.getLong("Stored") == 0,
+                    "item placement duplicated an active channel or energy");
+            remote.removeBlock(remotePos.above(), false);
+            LogUtils.getLogger().info("M2_PAIRED_PLAYERS_VERIFIED");
+        } finally {
+            home.getServer().getPlayerList().remove(visitor);
+            home.getServer().getPlayerList().remove(owner);
+        }
+        var tag = receiver.saveWithoutMetadata(remote.registryAccess());
         tag.putLong("Stored", 19_999_999);
         receiver.loadCustomOnly(tag, remote.registryAccess());
         test.assertTrue(sender.receiveEnergy(1000, false) == 1000, "home rejected deposit");
@@ -52,12 +109,12 @@ public final class LevelZeroTests {
                         })
                         .thenWaitUntil(() -> test.assertTrue(sender.getEnergyStored() == 997, "channel did not resume"))
                         .thenExecute(() -> {
-                            var restored = (dev.industrialthreshold.machine.GatewayEntity) remote.getBlockEntity(remotePos);
+                            var restored = (GatewayEntity) remote.getBlockEntity(remotePos);
                             test.assertTrue(restored != receiver && restored.getEnergyStored() == 20_000_000,
                                     "remote buffer was not restored");
                             remote.removeBlock(remotePos, false);
                             remote.setChunkForced(64, 64, false);
-                            com.mojang.logging.LogUtils.getLogger().info("M2_GATEWAY_VERIFIED");
+                            LogUtils.getLogger().info("M2_GATEWAY_VERIFIED");
                         })
                         .thenSucceed();
             });
@@ -66,7 +123,7 @@ public final class LevelZeroTests {
 
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 180)
     public static void poweredFieldDecay(GameTestHelper test) {
-        var level = test.getLevel().getServer().getLevel(dev.industrialthreshold.expedition.ThresholdTravel.LEVEL_ZERO);
+        var level = test.getLevel().getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
         var pos = new BlockPos(104, 90, 104);
         test.assertTrue(level.isEmptyBlock(pos) && level.isEmptyBlock(pos.west()) && level.isEmptyBlock(pos.east()),
                 "field test site is occupied");
@@ -75,18 +132,18 @@ public final class LevelZeroTests {
         level.setBlockAndUpdate(pos.east(), IndustrialThreshold.ANCHOR.get().defaultBlockState());
         level.setBlockAndUpdate(pos.west(), IndustrialThreshold.SOURCE.get().defaultBlockState());
         test.runAfterDelay(65, () -> {
-            var before = dev.industrialthreshold.reality.StabilityService.at(level, pos);
+            var before = StabilityService.at(level, pos);
             test.assertTrue(before.value() > .35, "anchor did not raise stability above the base range");
             level.removeBlock(pos, false);
             level.removeBlock(pos.west(), false);
             test.runAfterDelay(20, () -> {
-                var after = dev.industrialthreshold.reality.StabilityService.at(level, pos);
+                var after = StabilityService.at(level, pos);
                 test.assertTrue(Math.abs(after.value() - (before.value() - .04)) < 1e-9,
                         "removed anchor field failed to decay: " + before + " -> " + after);
                 test.assertTrue(level.getBlockState(pos.east()).is(IndustrialThreshold.ANCHOR.get()), "observer removed");
                 level.removeBlock(pos.east(), false);
                 if (addedTicket) level.setChunkForced(6, 6, false);
-                com.mojang.logging.LogUtils.getLogger().info("M2_FIELD_VERIFIED");
+                LogUtils.getLogger().info("M2_FIELD_VERIFIED");
                 test.succeed();
             });
         });
@@ -109,7 +166,7 @@ public final class LevelZeroTests {
             if (doorway) open++;
         }
         test.assertTrue(open == 2, "expected one two-block doorway, got " + open);
-        com.mojang.logging.LogUtils.getLogger().info("M1_SEAM_VERIFIED");
+        LogUtils.getLogger().info("M1_SEAM_VERIFIED");
         test.succeed();
     }
 }
