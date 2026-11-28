@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Read-only server telemetry for the portal controller and both gateway endpoints. */
 public final class PowerMenu extends AbstractContainerMenu {
-    public enum Meter { KIND, STATE, STORED, CAPACITY, PORT, CHANNEL, CREDIT, GRACE, OPENING_COST, HOLDING_COST }
-    public enum Kind { THRESHOLD, HOME_GATEWAY, REMOTE_GATEWAY }
+    public enum Meter { KIND, STATE, STORED, CAPACITY, PORT, CHANNEL, CREDIT, GRACE, OPENING_COST, HOLDING_COST, WORK_PRICE, PAID_TICKS, DURATION }
+    public enum Kind { THRESHOLD, HOME_GATEWAY, REMOTE_GATEWAY, LABORATORY }
     private final SimpleContainerData data = new SimpleContainerData(Meter.values().length);
     private final BlockEntity device;
 
@@ -43,6 +43,15 @@ public final class PowerMenu extends AbstractContainerMenu {
             set(Meter.OPENING_COST, gate.openingCost());
             set(Meter.HOLDING_COST, gate.holdingCost());
             set(Meter.GRACE, gate.graceRemaining());
+        } else if (device instanceof LaboratoryEntity lab) {
+            set(Meter.KIND, Kind.LABORATORY.ordinal());
+            set(Meter.STATE, lab.state().ordinal());
+            set(Meter.STORED, lab.getEnergyStored());
+            set(Meter.CAPACITY, lab.getMaxEnergyStored());
+            set(Meter.PORT, lab.inputLastTick());
+            set(Meter.WORK_PRICE, lab.demand());
+            set(Meter.PAID_TICKS, lab.paidTicks());
+            set(Meter.DURATION, lab.duration());
         } else if (device instanceof GatewayEntity gateway && gateway.getLevel() instanceof ServerLevel level) {
             set(Meter.KIND, (gateway.canReceive() ? Kind.HOME_GATEWAY : Kind.REMOTE_GATEWAY).ordinal());
             var other = gateway.linkedPeer(level);

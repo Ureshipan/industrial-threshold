@@ -81,6 +81,13 @@ public final class StabilityService {
         return .2 + .15 * new java.util.SplittableRandom(seed ^ chunk).nextDouble();
     }
 
+    public static boolean researchAllowed(ServerLevel level, BlockPos pos) {
+        if (level.dimension() != ThresholdTravel.LEVEL_ZERO) return true;
+        if (level.getGameTime() % AnchorFieldSample.PERIOD == 0) forLevel(level).occupied.add(ChunkPos.asLong(pos));
+        var field = forLevel(level).fields.get(ChunkPos.asLong(pos));
+        return field != null && field.safe();
+    }
+
     public static Field at(ServerLevel level, BlockPos pos) {
         long chunk = ChunkPos.asLong(pos);
         return forLevel(level).fields.getOrDefault(chunk, new Field(baseline(level.getSeed(), chunk), false));

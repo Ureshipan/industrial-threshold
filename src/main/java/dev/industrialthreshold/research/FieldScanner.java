@@ -1,10 +1,7 @@
 package dev.industrialthreshold.research;
 
-import dev.industrialthreshold.core.IndustrialThreshold;
 import dev.industrialthreshold.expedition.ThresholdTravel;
 import dev.industrialthreshold.worldgen.LevelZeroGenerator;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -12,7 +9,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 
 public final class FieldScanner extends Item {
@@ -49,13 +45,8 @@ public final class FieldScanner extends Item {
         if (!claims.available()) return Component.translatable("scanner.industrial_threshold.unavailable");
         if (claims.contains(address)) return Component.translatable("scanner.industrial_threshold.recorded");
         if (player.getInventory().getFreeSlot() < 0) return Component.translatable("scanner.industrial_threshold.full");
-        var sample = IndustrialThreshold.SAMPLE.toStack();
-        var tag = new CompoundTag();
-        tag.putLong("LevelZeroSectorV1", address);
-        tag.putString("SampleType", IndustrialThreshold.ID + ":" + site.discovery().path);
-        CustomData.set(DataComponents.CUSTOM_DATA, sample, tag);
-        var name = Component.translatable("sample.industrial_threshold." + site.discovery().path);
-        sample.set(DataComponents.ITEM_NAME, name);
+        var sample = AnomalySample.collect(address, site.discovery());
+        var name = sample.getHoverName();
         if (!player.getInventory().add(sample)) return Component.translatable("scanner.industrial_threshold.full");
         claims.record(address);
         return Component.translatable("scanner.industrial_threshold.collected", name);

@@ -23,6 +23,7 @@ final class ScannerRestartTest {
             var inventory = player.getInventory();
             scan(player);
             test.assertTrue(inventory.countItem(IndustrialThreshold.SAMPLE.get()) == 0, "sample outside Level 0");
+            var samples = new java.util.HashMap<String, ItemStack>();
             for (int sector = -3; sector < 0; sector++) {
                 var plan = LevelZeroGenerator.plan(remote.getChunkSource().randomState(), sector * 64, 0);
                 var site = plan.site();
@@ -48,11 +49,14 @@ final class ScannerRestartTest {
                     var tag = stack.get(DataComponents.CUSTOM_DATA).copyTag();
                     test.assertTrue(tag.getLong("LevelZeroSectorV1") == ChunkPos.asLong(sector, 0)
                             && tag.getString("SampleType").equals(IndustrialThreshold.ID + ":" + site.discovery().path), "wrong sample identity");
+                    samples.put(tag.getString("SampleType"), stack.copy());
                     inventory.setItem(1, ItemStack.EMPTY);
                     scan(player);
                     test.assertTrue(inventory.countItem(IndustrialThreshold.SAMPLE.get()) == 0, "collected twice");
                 }
             }
+            if (prepare) LaboratoryRestartTest.start(test, player, samples);
+            else LaboratoryRestartTest.restored(test);
             LogUtils.getLogger().info("M3_SCANNER_VERIFIED prepare={}", prepare);
         } finally {
             test.getLevel().getServer().getPlayerList().remove(player);

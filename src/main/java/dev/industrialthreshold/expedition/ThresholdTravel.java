@@ -67,7 +67,10 @@ public final class ThresholdTravel {
                     || gate.state() != ThresholdController.State.OPEN) throw error("evacuation_needed");
         }
         travel(player, false);
-        if (emergency) data.putLong(NEXT_ENTRY, player.serverLevel().getGameTime() + 6000);
+        if (emergency) {
+            data.putLong(NEXT_ENTRY, player.serverLevel().getGameTime() + 6000);
+            dev.industrialthreshold.research.DiscoveryClaims.get(player.serverLevel()).onEvacuation(player.getUUID());
+        }
         return 1;
     }
 

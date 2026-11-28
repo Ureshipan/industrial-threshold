@@ -59,5 +59,19 @@
   "scanner.industrial_threshold.unavailable": "Expedition archive unavailable",
   "sample.industrial_threshold.signal": "Signal Recording",
   "sample.industrial_threshold.recurring_room": "Recurring Room Imprint",
-  "sample.industrial_threshold.phase_trace": "Phase Trace"
+  "sample.industrial_threshold.phase_trace": "Phase Trace",
+  "block.industrial_threshold.laboratory": "Expedition Laboratory",
+  "lab.industrial_threshold.idle": "Idle · %s / %s FE. Use a sample to begin analysis.",
+  "lab.industrial_threshold.paused": "Waiting for power · %s · %s/%s ticks · %s FE/t · %s FE stored",
+  "lab.industrial_threshold.running": "Analyzing %s · %s/%s ticks · %s FE/t · %s FE stored",
+  "lab.industrial_threshold.rejected": "No available analysis accepts these samples.",
+  "lab.industrial_threshold.unstable": "Unstable field · %s/%s ticks. A powered anchor is required.",
+  "lab.industrial_threshold.invalid": "Machine data is damaged or requires another version.",
+  "screen.industrial_threshold.power.lab_idle": "Awaiting sample",
+  "screen.industrial_threshold.power.lab_working": "Analysis in progress",
+  "screen.industrial_threshold.power.lab_no_power": "Insufficient power",
+  "screen.industrial_threshold.power.lab_unstable": "Stable field required",
+  "screen.industrial_threshold.power.lab_invalid": "Archive unavailable",
+  "screen.industrial_threshold.power.work_price": "Demand: %s FE/t",
+  "screen.industrial_threshold.power.paid_ticks": "Progress: %s / %s ticks"
 }

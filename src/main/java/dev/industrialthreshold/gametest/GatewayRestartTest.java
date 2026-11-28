@@ -22,7 +22,7 @@ public final class GatewayRestartTest {
     private static final UUID OWNER = UUID.fromString("7e274474-95a2-4c3a-ba67-f2dd94145cb9");
     private static final UUID LINK = UUID.fromString("028024bd-105a-41c5-9517-f423ad64bea8");
 
-    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 500)
+    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 2600)
     public static void gatewayRestart(GameTestHelper test) {
         var home = test.getLevel();
         var remote = home.getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
@@ -53,6 +53,7 @@ public final class GatewayRestartTest {
             sender.receiveEnergy(1000, false);
             test.startSequence().thenWaitUntil(() -> test.assertTrue(
                     sender.getEnergyStored() == 998 && receiver.getEnergyStored() == 20_000_000, "fixture not settled"))
+                    .thenWaitUntil(() -> LaboratoryRestartTest.paused(test))
                     .thenExecute(() -> LogUtils.getLogger().info("M2_RESTART_READY"))
                     .thenSucceed();
             return;
@@ -101,6 +102,12 @@ public final class GatewayRestartTest {
                   && sender.getEnergyStored() == 0 && receiver.getEnergyStored() == 0, "blackout incomplete"))
           .thenExecute(() -> home.setBlockAndUpdate(HOME.west(), IndustrialThreshold.SOURCE.get().defaultBlockState()))
           .thenWaitUntil(() -> test.assertTrue(anchor(test).controller().paid() == 1172, "anchor failed to restart"))
+          .thenWaitUntil(() -> LaboratoryRestartTest.finish(test))
+          .thenExecute(() -> LaboratoryRestartTest.nextAnalysis(test, 0))
+          .thenWaitUntil(() -> LaboratoryRestartTest.payScaled(test, "recurrence_record"))
+          .thenExecute(() -> LaboratoryRestartTest.nextAnalysis(test, 1))
+          .thenWaitUntil(() -> LaboratoryRestartTest.payScaled(test, "phase_suppressor"))
+          .thenExecute(() -> LogUtils.getLogger().info("M3_LAB_SUPPRESSOR_UNLOCKED scaled_price=9375"))
           .thenExecute(() -> {
               remote.setChunkForced(24, 24, false);
               LogUtils.getLogger().info("M2_RESTART_RECOVERED profile=RTG scale=1.5 open=7500000 hold=7500 anchor=1172");

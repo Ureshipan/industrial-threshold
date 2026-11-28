@@ -19,6 +19,11 @@ public final class ExpeditionRecipes extends RecipeProvider {
     }
 
     @Override protected void buildRecipes(RecipeOutput output) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.LAB.get())
+                .pattern("GAG").pattern("CRC").pattern("III")
+                .define('G', Items.GLASS).define('A', Items.AMETHYST_SHARD).define('C', Items.COPPER_INGOT)
+                .define('R', Items.COMPARATOR).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_comparator", has(Items.COMPARATOR)).save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, IndustrialThreshold.SCANNER.get())
                 .pattern(" CA").pattern("IGI").pattern("IRI")
                 .define('C', Items.COPPER_INGOT).define('A', Items.AMETHYST_SHARD)

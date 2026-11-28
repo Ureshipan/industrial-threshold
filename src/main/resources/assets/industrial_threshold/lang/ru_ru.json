@@ -59,5 +59,19 @@
   "scanner.industrial_threshold.unavailable": "Архив экспедиции недоступен",
   "sample.industrial_threshold.signal": "Запись сигнала",
   "sample.industrial_threshold.recurring_room": "Отпечаток повторяющейся комнаты",
-  "sample.industrial_threshold.phase_trace": "Фазовый след"
+  "sample.industrial_threshold.phase_trace": "Фазовый след",
+  "block.industrial_threshold.laboratory": "Экспедиционная лаборатория",
+  "lab.industrial_threshold.idle": "Ожидание · %s / %s FE. Используйте образец для начала анализа.",
+  "lab.industrial_threshold.paused": "Ожидание питания · %s · %s/%s тиков · %s FE/т · в буфере %s FE",
+  "lab.industrial_threshold.running": "Анализ %s · %s/%s тиков · %s FE/т · в буфере %s FE",
+  "lab.industrial_threshold.rejected": "Для этих образцов нет доступного анализа.",
+  "lab.industrial_threshold.unstable": "Поле нестабильно · %s/%s тиков. Требуется питаемый якорь.",
+  "lab.industrial_threshold.invalid": "Архив прибора повреждён или создан другой версией.",
+  "screen.industrial_threshold.power.lab_idle": "Ожидание образца",
+  "screen.industrial_threshold.power.lab_working": "Идёт анализ",
+  "screen.industrial_threshold.power.lab_no_power": "Недостаточно питания",
+  "screen.industrial_threshold.power.lab_unstable": "Требуется стабильное поле",
+  "screen.industrial_threshold.power.lab_invalid": "Архив недоступен",
+  "screen.industrial_threshold.power.work_price": "Запрос: %s FE/т",
+  "screen.industrial_threshold.power.paid_ticks": "Прогресс: %s / %s тиков"
 }

@@ -26,6 +26,9 @@ public final class ResearchTests {
 
     @GameTest(template = "bench")
     public static void survivalExpeditionMachines(GameTestHelper test) {
+        assertCraft(test, java.util.List.of(Items.GLASS, Items.AMETHYST_SHARD, Items.GLASS,
+                Items.COPPER_INGOT, Items.COMPARATOR, Items.COPPER_INGOT,
+                Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT), IndustrialThreshold.LAB.asItem(), 1);
         assertCraft(test, java.util.List.of(Items.OBSIDIAN, Items.AMETHYST_BLOCK, Items.OBSIDIAN,
                 Items.COPPER_BLOCK, Items.ENDER_PEARL, Items.COPPER_BLOCK,
                 Items.OBSIDIAN, Items.IRON_BLOCK, Items.OBSIDIAN), IndustrialThreshold.THRESHOLD.asItem(), 1);

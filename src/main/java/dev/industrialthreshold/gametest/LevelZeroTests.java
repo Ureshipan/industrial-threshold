@@ -136,7 +136,7 @@ public final class LevelZeroTests {
         });
     }
 
-    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 180)
+    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 520)
     public static void poweredFieldDecay(GameTestHelper test) {
         var level = test.getLevel().getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
         var pos = new BlockPos(104, 90, 104);
@@ -145,6 +145,19 @@ public final class LevelZeroTests {
         boolean addedTicket = level.setChunkForced(6, 6, true);
         level.setBlockAndUpdate(pos, IndustrialThreshold.ANCHOR.get().defaultBlockState());
         level.setBlockAndUpdate(pos.east(), IndustrialThreshold.ANCHOR.get().defaultBlockState());
+        var labPos = pos.above();
+        level.setBlockAndUpdate(labPos, IndustrialThreshold.LAB.get().defaultBlockState());
+        var lab = (dev.industrialthreshold.machine.LaboratoryEntity)level.getBlockEntity(labPos);
+        var operator = test.makeMockServerPlayerInLevel();
+        var job = new net.minecraft.nbt.CompoundTag();
+        job.putUUID("Operator", operator.getUUID());
+        job.putString("Research", "industrial_threshold:field_test");
+        job.putString("Unlock", "industrial_threshold:field_test");
+        job.putInt("Price", 100);
+        job.putInt("Total", 1000);
+        job.putInt("Remaining", 1000);
+        job.putInt("Stored", 100000);
+        lab.loadCustomOnly(job, level.registryAccess());
         double baseline = StabilityService.at(level, pos).value();
         var anchor = (dev.industrialthreshold.machine.AnchorEntity) level.getBlockEntity(pos);
         test.startSequence().thenExecuteFor(60, () -> {
@@ -153,15 +166,17 @@ public final class LevelZeroTests {
                 test.assertTrue(anchor.receiveEnergy(demand, false) == demand, "anchor rejected pulse");
             }
         }).thenExecute(() -> {
+            test.assertTrue(lab.getEnergyStored() == 100000, "unstable field allowed research");
             double expected = baseline + (1 - baseline) / 20;
             double actual = StabilityService.at(level, pos).value();
             test.assertTrue(Math.abs(actual - expected) < 1e-9, "pulsed field: expected " + expected + " got " + actual);
             LogUtils.getLogger().info("M2_FIELD_PULSE base={} measured={}", baseline, actual);
             level.setBlockAndUpdate(pos.west(), IndustrialThreshold.SOURCE.get().defaultBlockState());
         });
-        test.runAfterDelay(125, () -> {
+        test.runAfterDelay(285, () -> {
             var before = StabilityService.at(level, pos);
             test.assertTrue(before.value() > .35, "anchor did not raise stability above the base range");
+            test.assertTrue(lab.getEnergyStored() < 100000, "stabilized laboratory did not progress");
             level.removeBlock(pos, false);
             level.removeBlock(pos.west(), false);
             test.runAfterDelay(20, () -> {
@@ -169,10 +184,29 @@ public final class LevelZeroTests {
                 test.assertTrue(Math.abs(after.value() - (before.value() - .04)) < 1e-9,
                         "removed anchor field failed to decay: " + before + " -> " + after);
                 test.assertTrue(level.getBlockState(pos.east()).is(IndustrialThreshold.ANCHOR.get()), "observer removed");
-                level.removeBlock(pos.east(), false);
-                if (addedTicket) level.setChunkForced(6, 6, false);
-                LogUtils.getLogger().info("M2_FIELD_VERIFIED");
-                test.succeed();
+                test.runAfterDelay(180, () -> {
+                    test.assertTrue(!StabilityService.at(level, labPos).safe(), "field stayed safe");
+                    int stopped = lab.getEnergyStored();
+                    test.runAfterDelay(5, () -> {
+                        test.assertTrue(lab.getEnergyStored() == stopped, "unstable laboratory charged a work tick");
+                        operator.teleportTo(level, 104.5, 65, 104.5, 0, 0);
+                        operator.getServer().getCommands().performPrefixedCommand(operator.createCommandSourceStack(), "industrial_threshold evacuate");
+                        test.assertTrue(operator.serverLevel() == level.getServer().overworld(), "operator evacuation failed");
+                        test.runAfterDelay(2, () -> {
+                            test.assertTrue(!lab.saveWithoutMetadata(level.registryAccess()).contains("Research"),
+                                    "evacuation retained operator job");
+                            test.assertTrue(!dev.industrialthreshold.research.DiscoveryClaims.get(level).unlocked("industrial_threshold:field_test"),
+                                    "cancelled research granted an effect");
+                            level.getServer().getPlayerList().remove(operator);
+                            level.removeBlock(labPos, false);
+                            level.removeBlock(pos.east(), false);
+                            if (addedTicket) level.setChunkForced(6, 6, false);
+                            LogUtils.getLogger().info("M3_LAB_FIELD_EVACUATION_VERIFIED");
+                            LogUtils.getLogger().info("M2_FIELD_VERIFIED");
+                            test.succeed();
+                        });
+                    });
+                });
             });
         });
     }
