@@ -12,7 +12,7 @@
 | Java | toolchain 21, локально Temurin 21.0.13.1+2 | OpenJDK, GPLv2 с Classpath Exception |
 | JUnit | org.junit:junit-bom:5.11.4 | Jupiter 5.11.4, Platform 1.11.4, EPL-2.0, только тесты |
 
-SHA-256 wrapper JAR из MDK — `7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172`. Проверенный NeoForge sources JAR — `e7b409c01ad4c80177e03d52c6d7dc2ad4d1c0342d44f60205a1528a64152785`. Методы сверены по IEnergyStorage, Capabilities, DeferredRegister, RegisterCapabilitiesEvent, BlockCapabilityCache и патчам GameTest данной версии. Для собственных файлов сохранён статус All Rights Reserved до решения владельца о проектной лицензии. Модели ссылаются на установленные ванильные текстуры.
+SHA-256 wrapper JAR из MDK — `7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172`. Проверенный NeoForge sources JAR — `e7b409c01ad4c80177e03d52c6d7dc2ad4d1c0342d44f60205a1528a64152785`. Методы сверены по IEnergyStorage, Capabilities, DeferredRegister, RegisterCapabilitiesEvent, BlockCapabilityCache и патчам GameTest данной версии. Владелец утвердил MIT для собственного кода и оригинальных ресурсов Industrial Threshold. Текст лицензии проекта и уведомление MDK включены в META-INF поставляемого JAR. Модели ссылаются на установленные ванильные текстуры.
 
 [Шаблон MDK](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle/tree/d69737d705926b200c23769f0a674ff6379badb4) · [Исходники NeoForge](https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.267/neoforge-21.1.267-sources.jar) · [GameTest для 1.21.1](https://docs.neoforged.net/docs/1.21.1/misc/gametest/)
 

@@ -140,3 +140,7 @@ tasks.named('runServer', JavaExec) {
         resolutionStrategy.activateDependencyLocking()
     }
 }
+
+tasks.named('processResources', ProcessResources) {
+    from(files('LICENSE', 'TEMPLATE_LICENSE.txt')) { into 'META-INF' }
+}
