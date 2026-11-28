@@ -1,0 +1,39 @@
+package dev.industrialthreshold.topology;
+
+/** Level 0, region 0, floor 0, generation version 1. Each sector contains 8x8 rooms. */
+public record SectorPlan(long seed, int sectorX, int sectorZ) {
+    private static long mix(long value) {
+        value = (value ^ (value >>> 30)) * 0xbf58476d1ce4e5b9L;
+        value = (value ^ (value >>> 27)) * 0x94d049bb133111ebL;
+        return value ^ (value >>> 31);
+    }
+
+    private long hash(long x, long z, long domain) {
+        return mix(mix(mix(seed ^ domain) ^ x) ^ z);
+    }
+
+    private long room(int x, int z) {
+        return hash(8L * sectorX + x, 8L * sectorZ + z, 1);
+    }
+
+    // Every non-root room links to a predecessor. Separate bits add loops.
+    public boolean west(int x, int z) {
+        if (x == 0) return z == (hash(sectorX, sectorZ, 2) & 7);
+        long key = room(x,z);
+        return z == 0 || (key & 1) == 0 || (key & 14) == 0;
+    }
+
+    public boolean north(int x, int z) {
+        if (z == 0) return x == (hash(sectorX, sectorZ, 3) & 7);
+        long key = room(x,z);
+        return x == 0 || (key & 1) != 0 || (key & 112) == 0;
+    }
+
+    public boolean east(int x, int z) {
+        return x == 7 ? z == (hash((long)sectorX + 1, sectorZ, 2) & 7) : west(x+1,z);
+    }
+
+    public boolean south(int x, int z) {
+        return z == 7 ? x == (hash(sectorX, (long)sectorZ + 1, 3) & 7) : north(x,z+1);
+    }
+}
