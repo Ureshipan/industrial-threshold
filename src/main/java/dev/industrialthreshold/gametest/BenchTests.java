@@ -13,6 +13,33 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class BenchTests {
     @GameTest(template = "bench")
+    public static void verticalPortLineStopsAndDrains(GameTestHelper h) {
+        var world = h.getLevel();
+        var base = h.absolutePos(new BlockPos(1, 0, 1));
+        var upward = IndustrialThreshold.PORT.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, Direction.UP);
+        world.setBlockAndUpdate(base, upward);
+        world.setBlockAndUpdate(base.above(), upward);
+        world.setBlockAndUpdate(base.above(2), upward);
+        var first = world.getCapability(Capabilities.EnergyStorage.BLOCK, base, Direction.DOWN);
+        var middle = world.getCapability(Capabilities.EnergyStorage.BLOCK, base.above(), Direction.DOWN);
+        var last = world.getCapability(Capabilities.EnergyStorage.BLOCK, base.above(2), Direction.DOWN);
+        int[] supplied = {0};
+        h.startSequence().thenExecuteFor(10, () -> supplied[0] += first.receiveEnergy(100000, false))
+                .thenExecute(() -> {
+                    h.assertTrue(supplied[0] == 300000 && first.getEnergyStored() == 100000
+                            && middle.getEnergyStored() == 100000 && last.getEnergyStored() == 100000,
+                            "blocked line accepted more energy than its three buffers");
+                    world.setBlockAndUpdate(base.above(3), IndustrialThreshold.SINK.get().defaultBlockState());
+                }).thenWaitUntil(() -> {
+                    var sink = (BenchEntity) world.getBlockEntity(base.above(3));
+                    h.assertTrue(sink.stored() == supplied[0] && first.getEnergyStored() == 0
+                            && middle.getEnergyStored() == 0 && last.getEnergyStored() == 0,
+                            "line did not drain the exact input into the new consumer");
+                }).thenSucceed();
+    }
+
+    @GameTest(template = "bench")
     public static void directionalPortBuffersOnlyAcceptedEnergy(GameTestHelper h) {
         var level = h.getLevel();
         var pos = h.absolutePos(new BlockPos(1, 1, 1));
