@@ -36,7 +36,8 @@ public final class LevelZeroGenerator extends FlatLevelSource {
         int roomX = Math.floorMod(x,64)/8, roomZ = Math.floorMod(z,64)/8;
         boolean doorwayX = u == 3 || u == 4;
         boolean doorwayZ = v == 3 || v == 4;
-        return (u == 0 && !(doorwayZ && plan.west(roomX,roomZ)))
+        return plan.template(roomX,roomZ).solid(u,v)
+                || (u == 0 && !(doorwayZ && plan.west(roomX,roomZ)))
                 || (u == 7 && !(doorwayZ && plan.east(roomX,roomZ)))
                 || (v == 0 && !(doorwayX && plan.north(roomX,roomZ)))
                 || (v == 7 && !(doorwayX && plan.south(roomX,roomZ)));
