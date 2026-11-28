@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,6 +27,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
     private UUID owner;
     private UUID link;
     private BlockPos peer;
+    private ResourceLocation remoteDimension = ThresholdTravel.LEVEL_ZERO.location();
     private boolean offering;
 
     public GatewayEntity(BlockPos pos, BlockState state) {
@@ -33,7 +35,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
     }
 
     public boolean canReceive() { return level instanceof ServerLevel && level.dimension() == Level.OVERWORLD && !isRemoved(); }
-    public boolean canExtract() { return level instanceof ServerLevel && level.dimension() == ThresholdTravel.LEVEL_ZERO && !isRemoved(); }
+    public boolean canExtract() { return level instanceof ServerLevel && (level.dimension() == ThresholdTravel.LEVEL_ZERO || level.dimension() == ThresholdTravel.LEVEL_ONE) && !isRemoved(); }
     public int getEnergyStored() { return PortBudget.feView(buffer.stored()); }
     public int getMaxEnergyStored() { return PortBudget.feView(GatewayBuffer.CAPACITY); }
 
@@ -60,6 +62,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
         owner = placer;
         peer = null;
         link = null;
+        remoteDimension = ThresholdTravel.LEVEL_ZERO.location();
         buffer.restore(0);
         delivered.restore(Long.MIN_VALUE, 0);
         localPort.restore(Long.MIN_VALUE, 0);
@@ -75,6 +78,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
             owner = player.getUUID();
             link = UUID.randomUUID();
             peer = null;
+            remoteDimension = ThresholdTravel.LEVEL_ZERO.location();
             setChanged();
             var tag = new CompoundTag();
             tag.putUUID("Link", link);
@@ -93,6 +97,8 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
         link = home.link;
         peer = home.worldPosition;
         home.peer = worldPosition;
+        remoteDimension = level.dimension().location();
+        home.remoteDimension = remoteDimension;
         home.setChanged();
         setChanged();
         selection.remove(SELECTION);
@@ -100,11 +106,17 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
     }
 
     GatewayEntity linkedPeer(ServerLevel server) {
-        var destination = canReceive() ? server.getServer().getLevel(ThresholdTravel.LEVEL_ZERO)
-                : server.getServer().overworld();
+        if (remoteDimension == null) return null;
+        var destination = server.getServer().overworld();
+        if (canReceive()) {
+            if (remoteDimension.equals(ThresholdTravel.LEVEL_ONE.location())) destination = server.getServer().getLevel(ThresholdTravel.LEVEL_ONE);
+            else if (remoteDimension.equals(ThresholdTravel.LEVEL_ZERO.location())) destination = server.getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
+            else return null;
+        }
         var other = loaded(destination, peer);
         if (other == null || link == null || owner == null || !worldPosition.equals(other.peer)
                 || !link.equals(other.link) || !owner.equals(other.owner)) return null;
+        if (canExtract() && !server.dimension().location().equals(other.remoteDimension)) return null;
         return other;
     }
 
@@ -164,6 +176,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
         tag.putLong("Stored", buffer.stored());
         if (owner != null) tag.putUUID("Owner", owner);
         if (link != null) tag.putUUID("Link", link);
+        if (peer != null) tag.putString("RemoteDimension", remoteDimension == null ? "" : remoteDimension.toString());
         if (peer != null) tag.putLong("Peer", peer.asLong());
         tag.putLong("LocalTick", localPort.tick());
         tag.putInt("LocalSpent", localPort.used());
@@ -177,6 +190,8 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
         buffer.restore(tag.getLong("Stored"));
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         link = tag.hasUUID("Link") ? tag.getUUID("Link") : null;
+        remoteDimension = tag.contains("RemoteDimension") ? ResourceLocation.tryParse(tag.getString("RemoteDimension"))
+                : ThresholdTravel.LEVEL_ZERO.location();
         peer = tag.contains("Peer") ? BlockPos.of(tag.getLong("Peer")) : null;
         localPort.restore(tag.getLong("LocalTick"), tag.getInt("LocalSpent"));
         channel.restore(tag.getLong("ChannelTick"), tag.getInt("ChannelSpent"));

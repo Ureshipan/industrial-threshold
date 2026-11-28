@@ -12,6 +12,48 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @PrefixGameTestTemplate(false)
 public final class WarehouseTravelTests {
+    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench")
+    public static void warehousePower(GameTestHelper test) {
+        var home = test.getLevel();
+        var server = home.getServer();
+        var office = server.getLevel(ThresholdTravel.LEVEL_ZERO);
+        var warehouse = server.getLevel(ThresholdTravel.LEVEL_ONE);
+        var pos = test.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
+        var receiver = new net.minecraft.core.BlockPos(20, 65, 20);
+        var player = SurvivalPlayers.join(test);
+        var block = IndustrialThreshold.GATEWAY.get().defaultBlockState();
+        home.setBlockAndUpdate(pos, block);
+        office.setBlockAndUpdate(receiver, block);
+        warehouse.setBlockAndUpdate(receiver, block);
+        player.setShiftKeyDown(true);
+        class Pair {
+            void use(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos at) {
+                player.teleportTo(level, at.getX()+.5, at.getY(), at.getZ()+1.5, 0, 0);
+                player.hasChangedDimension();
+                var hit = new net.minecraft.world.phys.BlockHitResult(at.getCenter(), net.minecraft.core.Direction.SOUTH, at, false);
+                player.gameMode.useItemOn(player, level, player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            }
+        }
+        var pairing = new Pair();
+        pairing.use(home, pos);
+        pairing.use(warehouse, receiver);
+        var sender = (dev.industrialthreshold.machine.GatewayEntity)home.getBlockEntity(pos);
+        var saved = sender.saveWithoutMetadata(home.registryAccess());
+        test.assertTrue(ThresholdTravel.LEVEL_ONE.location().toString().equals(saved.getString("RemoteDimension")), "warehouse address not persisted");
+        sender.loadCustomOnly(saved, home.registryAccess());
+        test.assertTrue(sender.receiveEnergy(10000, false) == 10000, "home gateway rejected test charge");
+        test.startSequence().thenWaitUntil(() -> test.assertTrue(
+                ((dev.industrialthreshold.machine.GatewayEntity)warehouse.getBlockEntity(receiver)).getEnergyStored() == 9000,
+                "warehouse missing delivered FE"))
+                .thenExecute(() -> {
+                    test.assertTrue(sender.getEnergyStored() == 0, "sender retained transferred charge");
+                    test.assertTrue(((dev.industrialthreshold.machine.GatewayEntity)office.getBlockEntity(receiver)).getEnergyStored() == 0,
+                            "delivered to same coordinates in Level 0");
+                    server.getPlayerList().remove(player);
+                    LogUtils.getLogger().info("M4_WAREHOUSE_POWER_VERIFIED sent=10000 received=9000");
+                }).thenSucceed();
+    }
+
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 450)
     public static void warehouseDoor(GameTestHelper test) {
         var server = test.getLevel().getServer();
