@@ -13,6 +13,32 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class BenchTests {
     @GameTest(template = "bench")
+    public static void anchorMenuControls(GameTestHelper h) {
+        var relative = new BlockPos(1, 1, 1);
+        h.setBlock(relative, IndustrialThreshold.ANCHOR.get());
+        var pos = h.absolutePos(relative);
+        var anchor = (dev.industrialthreshold.machine.AnchorEntity) h.getLevel().getBlockEntity(pos);
+        var player = h.makeMockServerPlayerInLevel();
+        player.setPos(pos.getX() + .5, pos.getY(), pos.getZ() - 1);
+        var hit = new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), Direction.NORTH, pos, false);
+        player.gameMode.useItemOn(player, h.getLevel(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        var menu = (dev.industrialthreshold.machine.AnchorMenu) player.containerMenu;
+        anchor.receiveEnergy(100_000, false);
+        h.assertTrue(menu.clickMenuButton(player, 3) && anchor.controller().radius() == 64, "radius preset rejected");
+        h.assertTrue(!menu.clickMenuButton(player, 4), "invalid preset accepted");
+        player.setPos(pos.getX() + 30, pos.getY(), pos.getZ());
+        h.assertTrue(!menu.clickMenuButton(player, 0) && anchor.controller().radius() == 64, "remote configuration succeeded");
+        h.getLevel().getServer().getPlayerList().remove(player);
+        h.runAfterDelay(1, () -> {
+            h.assertTrue(anchor.controller().paid() == 50_000, "configured radius was not charged");
+            var snapshot = anchor.saveWithoutMetadata(h.getLevel().registryAccess());
+            anchor.loadCustomOnly(snapshot, h.getLevel().registryAccess());
+            h.assertTrue(anchor.controller().radius() == 64 && anchor.controller().paid() == 0, "reloaded preset incorrect");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "bench")
     public static void reloadLegacyAnchorBuffer(GameTestHelper h) {
         var pos = new BlockPos(1, 1, 1);
         h.setBlock(pos, IndustrialThreshold.ANCHOR.get());

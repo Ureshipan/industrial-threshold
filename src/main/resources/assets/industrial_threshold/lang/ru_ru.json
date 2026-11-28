@@ -1,7 +1,5 @@
 {
-  "anchor.industrial_threshold.field": " · Стабильность %s%%",
   "block.industrial_threshold.anchor_i": "Стабилизационный якорь I",
-  "anchor.industrial_threshold.status": "Радиус %s · расход %s FE/т · запас %s FE",
   "block.industrial_threshold.debug_source": "Отладочный источник FE",
   "block.industrial_threshold.debug_sink": "Отладочный приёмник FE",
   "command.industrial_threshold.dismount": "Перед переходом спешьтесь и высадите пассажиров.",
@@ -25,5 +23,10 @@
   "gateway.industrial_threshold.select_home": "Сначала выберите домашний шлюз.",
   "gateway.industrial_threshold.unloaded": "Чанк домашнего шлюза недоступен.",
   "gateway.industrial_threshold.denied": "Для привязки владелец должен находиться рядом.",
-  "gateway.industrial_threshold.dimension": "Используйте шлюз в Overworld или Level 0."
+  "gateway.industrial_threshold.dimension": "Используйте шлюз в Overworld или Level 0.",
+  "screen.industrial_threshold.anchor.buffer": "Буфер: %s / 10 000 000 FE",
+  "screen.industrial_threshold.anchor.input": "Вход: %s FE/т",
+  "screen.industrial_threshold.anchor.load": "Расход: %s / %s FE/т",
+  "screen.industrial_threshold.anchor.field": "Стабильность: %s%%",
+  "screen.industrial_threshold.anchor.radius": "Радиус (блоки): %s"
 }

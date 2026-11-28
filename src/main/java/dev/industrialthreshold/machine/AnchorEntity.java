@@ -12,6 +12,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
     private final AnchorController anchor = new AnchorController();
+    private int inputLastTick;
     private final PortBudget input = new PortBudget();
     public static final int INPUT_LIMIT = 200_000;
 
@@ -20,6 +21,12 @@ public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
     }
 
     public AnchorController controller() { return anchor; }
+
+    public int inputLastTick() {
+        long now = level.getGameTime();
+        if (input.tick() == now) return inputLastTick;
+        return input.tick() == now - 1 ? input.used() : 0;
+    }
 
     void serverTick() {
         anchor.tick();
@@ -31,6 +38,8 @@ public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
     public int receiveEnergy(int request, boolean simulate) {
         if (!(level instanceof ServerLevel server) || isRemoved()) return 0;
         int room = anchor.receive(request,true);
+        if (!simulate && room > 0 && input.tick() != server.getGameTime())
+            inputLastTick = inputLastTick();
         int accepted = input.transfer(server.getGameTime(),room,INPUT_LIMIT,simulate);
         if (!simulate && accepted > 0) {
             anchor.receive(accepted,false);

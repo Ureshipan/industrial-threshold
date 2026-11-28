@@ -5,6 +5,9 @@ import dev.industrialthreshold.machine.AnchorBlock;
 import dev.industrialthreshold.machine.GatewayBlock;
 import dev.industrialthreshold.machine.GatewayEntity;
 import dev.industrialthreshold.machine.AnchorEntity;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import dev.industrialthreshold.machine.AnchorMenu;
 import dev.industrialthreshold.machine.BenchBlock;
 import dev.industrialthreshold.machine.ThresholdBlock;
 import dev.industrialthreshold.machine.ThresholdEntity;
@@ -46,6 +49,12 @@ public final class IndustrialThreshold {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GatewayEntity>> GATEWAY_ENTITY =
             ENTITIES.register("gateway", () -> BlockEntityType.Builder.of(GatewayEntity::new, GATEWAY.get()).build(null));
 
+    private static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, ID);
+    public static final DeferredHolder<MenuType<?>, MenuType<AnchorMenu>> ANCHOR_MENU =
+            MENUS.register("anchor_i", () -> new MenuType<>(AnchorMenu::new,
+                    FeatureFlags.DEFAULT_FLAGS));
+
     public IndustrialThreshold(IEventBus bus) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::register);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.reality.StabilityService::afterTick);
@@ -60,6 +69,7 @@ public final class IndustrialThreshold {
         ITEMS.registerSimpleBlockItem(SINK);
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        MENUS.register(bus);
         ENTITIES.register(bus);
         bus.addListener(IndustrialThreshold::capabilities);
         bus.addListener(IndustrialThreshold::creativeItems);

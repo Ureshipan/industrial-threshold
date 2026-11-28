@@ -16,17 +16,10 @@ public final class AnchorBlock extends Block implements EntityBlock {
     @Override
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof AnchorEntity entity) {
-            var anchor = entity.controller();
-            var status = net.minecraft.network.chat.Component.translatable(
-                    "anchor.industrial_threshold.status", anchor.radius(), anchor.paid(), anchor.stored());
-            if (level instanceof net.minecraft.server.level.ServerLevel server
-                    && server.dimension() == dev.industrialthreshold.expedition.ThresholdTravel.LEVEL_ZERO) {
-                var field = dev.industrialthreshold.reality.StabilityService.at(server, pos);
-                status.append(net.minecraft.network.chat.Component.translatable(
-                        "anchor.industrial_threshold.field", Math.round(field.value() * 100)));
-            }
-            player.displayClientMessage(status, true);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                && level.getBlockEntity(pos) instanceof AnchorEntity entity && player.canInteractWithBlock(pos, 0)) {
+            serverPlayer.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                    (id, inventory, viewer) -> new AnchorMenu(id, inventory, entity), getName()));
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -30,6 +30,13 @@ public final class AnchorController {
         paid = 0;
     }
 
+    public void setRadius(int radius) {
+        if (radius == this.radius) return;
+        demand = StabilitySolver.requiredPower(radius);
+        this.radius = radius;
+        paid = 0;
+    }
+
     public double paidFraction() { return (double) paid / demand; }
     public long stored() { return stored; }
     public int radius() { return radius; }
