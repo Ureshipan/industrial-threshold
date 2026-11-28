@@ -24,7 +24,7 @@ class AnchorControllerTest {
         assertEquals(0, anchor.stored());
         anchor.receive(Integer.MAX_VALUE, false);
         anchor.tick();
-        int balance = anchor.stored();
+        long balance = anchor.stored();
         anchor.restore(balance, 16);
         assertEquals(0, anchor.paid());
         assertEquals(balance, anchor.stored());

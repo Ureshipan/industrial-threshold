@@ -13,6 +13,21 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class BenchTests {
     @GameTest(template = "bench")
+    public static void reloadLegacyAnchorBuffer(GameTestHelper h) {
+        var pos = new BlockPos(1, 1, 1);
+        h.setBlock(pos, IndustrialThreshold.ANCHOR.get());
+        var anchor = (dev.industrialthreshold.machine.AnchorEntity) h.getLevel().getBlockEntity(h.absolutePos(pos));
+        var lookup = h.getLevel().registryAccess();
+        var legacy = new net.minecraft.nbt.CompoundTag();
+        legacy.putInt("Stored", 9_000_071);
+        anchor.loadCustomOnly(legacy, lookup);
+        var saved = anchor.saveWithoutMetadata(lookup);
+        h.assertTrue(saved.contains("Stored", net.minecraft.nbt.Tag.TAG_LONG), "expected a 64-bit balance");
+        h.assertTrue(saved.getLong("Stored") == 9_000_071L, "legacy balance changed during migration");
+        h.succeed();
+    }
+
+    @GameTest(template = "bench")
     public static void adjacentSourcePaysAnchorLoad(GameTestHelper h) {
         var source = new BlockPos(0, 1, 0);
         var anchorPos = source.east();

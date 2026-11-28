@@ -39,15 +39,15 @@ public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
         return accepted;
     }
 
-    public int getEnergyStored() { return anchor.stored(); }
-    public int getMaxEnergyStored() { return AnchorController.CAPACITY; }
+    public int getEnergyStored() { return PortBudget.feView(anchor.stored()); }
+    public int getMaxEnergyStored() { return PortBudget.feView(AnchorController.CAPACITY); }
     public int extractEnergy(int request, boolean simulate) { return 0; }
     public boolean canExtract() { return false; }
     public boolean canReceive() { return true; }
 
     @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.saveAdditional(tag,lookup);
-        tag.putInt("Stored",anchor.stored());
+        tag.putLong("Stored",anchor.stored());
         tag.putInt("Radius",anchor.radius());
         tag.putLong("InputTick",input.tick());
         tag.putInt("Received",input.used());
@@ -55,7 +55,7 @@ public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
 
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.loadAdditional(tag,lookup);
-        anchor.restore(tag.getInt("Stored"), tag.contains("Radius") ? tag.getInt("Radius") : 16);
+        anchor.restore(tag.getLong("Stored"), tag.contains("Radius") ? tag.getInt("Radius") : 16);
         input.restore(tag.getLong("InputTick"),tag.getInt("Received"));
     }
 }
