@@ -130,6 +130,7 @@ public final class IndustrialThreshold {
         }
         if (Boolean.getBoolean("industrial_threshold.sqLoad")) {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.SqLoadTest.class));
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.SqFieldExpedition.class));
         }
         if (Boolean.getBoolean("industrial_threshold.sqTest")) {
             bus.addListener((RegisterGameTestsEvent event) ->
