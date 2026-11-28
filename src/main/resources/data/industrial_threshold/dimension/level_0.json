@@ -8,6 +8,12 @@
       "structure_overrides": [],
       "features": false,
       "lakes": false
+    },
+    "palette": {
+      "floor": "minecraft:brown_terracotta",
+      "wall": "minecraft:yellow_terracotta",
+      "ceiling": "minecraft:smooth_sandstone",
+      "lamp": "minecraft:sea_lantern"
     }
   }
 }

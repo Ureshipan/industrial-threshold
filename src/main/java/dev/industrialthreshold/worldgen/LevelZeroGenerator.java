@@ -1,6 +1,7 @@
 package dev.industrialthreshold.worldgen;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.industrialthreshold.topology.SectorPlan;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -19,11 +20,17 @@ import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 
 public final class LevelZeroGenerator extends FlatLevelSource {
-    public static final MapCodec<LevelZeroGenerator> TYPE = FlatLevelGeneratorSettings.CODEC
-            .fieldOf("settings").xmap(LevelZeroGenerator::new, LevelZeroGenerator::settings);
+    public static final MapCodec<LevelZeroGenerator> TYPE = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(LevelZeroGenerator::settings),
+            RoomPalette.CODEC.optionalFieldOf("palette", RoomPalette.DEFAULT).forGetter(generator -> generator.palette)
+    ).apply(instance, LevelZeroGenerator::new));
+    private final RoomPalette palette;
     private static final ResourceLocation SALT = ResourceLocation.fromNamespaceAndPath("industrial_threshold", "level_0_v1");
 
-    public LevelZeroGenerator(FlatLevelGeneratorSettings settings) { super(settings); }
+    public LevelZeroGenerator(FlatLevelGeneratorSettings settings, RoomPalette palette) {
+        super(settings);
+        this.palette = palette;
+    }
     @Override protected MapCodec<? extends ChunkGenerator> codec() { return TYPE; }
 
     private static SectorPlan plan(RandomState random, int x, int z) {
@@ -43,12 +50,12 @@ public final class LevelZeroGenerator extends FlatLevelSource {
                 || (v == 7 && !(doorwayX && plan.south(roomX,roomZ)));
     }
 
-    private static Block material(int x, int y, int z, boolean wall) {
+    private Block material(int x, int y, int z, boolean wall) {
         return switch (y) {
             case 63,70 -> Blocks.BEDROCK;
-            case 64 -> Blocks.BROWN_TERRACOTTA;
-            case 69 -> (x & 7) == 4 && (z & 7) == 4 ? Blocks.SEA_LANTERN : Blocks.SMOOTH_SANDSTONE;
-            default -> wall ? Blocks.YELLOW_TERRACOTTA : Blocks.AIR;
+            case 64 -> palette.floor();
+            case 69 -> (x & 7) == 4 && (z & 7) == 4 ? palette.lamp() : palette.ceiling();
+            default -> wall ? palette.wall() : Blocks.AIR;
         };
     }
 
