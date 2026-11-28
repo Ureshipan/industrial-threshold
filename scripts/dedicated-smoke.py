@@ -15,6 +15,7 @@ profiles.add_argument("--sq-load", action="store_true")
 profiles.add_argument("--sq-coal", action="store_true")
 profiles.add_argument("--sq-field", action="store_true")
 profiles.add_argument("--m1", action="store_true")
+profiles.add_argument("--warehouse", action="store_true")
 profiles.add_argument("--watcher", action="store_true")
 args = parser.parse_args()
 if os.environ.get("MINECRAFT_EULA") != "true":
@@ -59,6 +60,8 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     ready = True
                     if gateway_restart == "resume":
                         send("execute positioned 128 160 0 run test run gatewayrestart")
+                    elif args.warehouse:
+                        send("execute positioned 128 160 0 run test run warehouseevacuation")
                     elif args.watcher:
                         send("execute positioned 128 160 0 run test run watcherbehaviour")
                     elif args.sq_coal:
@@ -118,6 +121,11 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     send("execute positioned 96 160 0 run test run gatewayacrossdimensions")
                 if "M2_GATEWAY_VERIFIED" in line and gateway_restart == "prepare":
                     send("execute positioned 160 160 0 run test run watcherbehaviour")
+                if args.warehouse and "warehouseevacuation failed" in line:
+                    raise RuntimeError(line.strip())
+                if args.warehouse and "M4_EVACUATION_VERIFIED" in line:
+                    send("stop")
+                    stopping = True
                 if "watcherbehaviour failed" in line:
                     raise RuntimeError(line.strip())
                 if "M3_WATCHER_AI_VERIFIED" in line and args.watcher:
@@ -195,6 +203,8 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
         else:
             stored = boot(server, "dedicated-sq.log")
             boot(server, "dedicated-sq-restart.log", expected_saved=stored)
+    elif args.warehouse:
+        boot(server, "dedicated-warehouse.log")
     elif args.watcher:
         boot(server, "dedicated-watcher.log")
     elif args.m1:

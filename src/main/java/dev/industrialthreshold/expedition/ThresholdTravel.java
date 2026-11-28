@@ -24,6 +24,8 @@ import java.util.Optional;
 public final class ThresholdTravel {
     public static final ResourceKey<Level> LEVEL_ZERO = ResourceKey.create(Registries.DIMENSION,
             ResourceLocation.fromNamespaceAndPath(IndustrialThreshold.ID, "level_0"));
+    public static final ResourceKey<Level> LEVEL_ONE = ResourceKey.create(Registries.DIMENSION,
+            ResourceLocation.fromNamespaceAndPath(IndustrialThreshold.ID, "level_1"));
     private static final String RETURN_POS = "industrial_threshold:debug_return_v1";
 
     private static final String HOME_GATE = "industrial_threshold:home_gate_v1";
@@ -65,7 +67,7 @@ public final class ThresholdTravel {
     }
 
     private static int returnHome(ServerPlayer player, boolean emergency) throws CommandSyntaxException {
-        if (player.level().dimension() != LEVEL_ZERO) throw error("dimension");
+        if (player.level().dimension() != LEVEL_ZERO && !(emergency && player.level().dimension() == LEVEL_ONE)) throw error("dimension");
         var data = player.getPersistentData();
         if (!emergency) {
             var home = player.serverLevel().getServer().overworld();
@@ -92,7 +94,8 @@ public final class ThresholdTravel {
         var data = player.getPersistentData();
         if (data.contains(LAST_TRAVEL, Tag.TAG_LONG) && data.getLong(LAST_TRAVEL) == now) throw error("cooldown");
         if (player.isPassenger() || player.isVehicle()) throw error("dismount");
-        if (player.level().dimension() != (entering ? Level.OVERWORLD : LEVEL_ZERO)) throw error("dimension");
+        var originDimension = player.level().dimension();
+        if (entering ? originDimension != Level.OVERWORLD : originDimension != LEVEL_ZERO && originDimension != LEVEL_ONE) throw error("dimension");
         var target = player.serverLevel().getServer().getLevel(entering ? LEVEL_ZERO : Level.OVERWORLD);
         if (target == null) throw error("dimension");
         BlockPos origin = player.blockPosition();
