@@ -76,6 +76,7 @@
   "screen.industrial_threshold.power.paid_ticks": "Progress: %s / %s ticks",
   "item.industrial_threshold.expedition_journal": "Expedition Journal",
   "journal.industrial_threshold.base": "Outside Level 0",
+  "journal.industrial_threshold.warehouse": "Warehouse %s, %s",
   "journal.industrial_threshold.sector": "Sector %s, %s",
   "journal.industrial_threshold.route": "Recent route",
   "journal.industrial_threshold.tick": "Tick %s",

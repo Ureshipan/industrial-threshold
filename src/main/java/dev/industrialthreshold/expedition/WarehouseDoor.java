@@ -89,10 +89,12 @@ public final class WarehouseDoor extends Item {
                 var landing = ThresholdTravel.landingNear(target, pos);
                 if (landing.isPresent()) {
                     var feet = landing.get();
+                    ExpeditionJournal.visit(player);
                     player.teleportTo(target, feet.getX()+.5, feet.getY(), feet.getZ()+.5, player.getYRot(), player.getXRot());
                     if (player.level() == target) {
                         player.getPersistentData().putLong(ThresholdTravel.LAST_TRAVEL, target.getGameTime());
                         player.fallDistance = 0;
+                        ExpeditionJournal.visit(player);
                     }
                 } else message(player, "obstructed");
             } else if (player != null) message(player, "cancelled");

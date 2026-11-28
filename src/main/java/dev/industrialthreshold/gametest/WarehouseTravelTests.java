@@ -50,6 +50,16 @@ public final class WarehouseTravelTests {
                 .thenWaitUntil(() -> test.assertTrue(player.level() == offices, "return door failed"))
                 .thenExecute(() -> {
                     test.assertTrue(player.getMainHandItem().is(IndustrialThreshold.PHASE_CRYSTAL.get()), "crystal consumed");
+                    var route = dev.industrialthreshold.expedition.ExpeditionJournal.pages(player).get(1);
+                    var labels = route.getSiblings().stream().map(part -> part.getContents())
+                            .filter(net.minecraft.network.chat.contents.TranslatableContents.class::isInstance)
+                            .map(net.minecraft.network.chat.contents.TranslatableContents.class::cast)
+                            .filter(label -> !label.getKey().endsWith(".tick")).toList();
+                    test.assertTrue(labels.stream().map(label -> label.getKey()).toList().equals(java.util.List.of(
+                            "journal.industrial_threshold.sector", "journal.industrial_threshold.warehouse",
+                            "journal.industrial_threshold.sector")), "lost route across levels");
+                    test.assertTrue(labels.stream().allMatch(label -> java.util.Arrays.equals(label.getArgs(), new Object[]{-1, 0})),
+                            "wrong coordinates in warehouse route");
                     server.getPlayerList().remove(player);
                     LogUtils.getLogger().info("M4_DOOR_ROUNDTRIP_VERIFIED");
                 }).thenSucceed();

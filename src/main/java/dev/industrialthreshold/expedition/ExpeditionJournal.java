@@ -42,18 +42,27 @@ public final class ExpeditionJournal extends Item {
     }
 
     public static void afterTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.level().dimension() == ThresholdTravel.LEVEL_ZERO
+        if (event.getEntity() instanceof ServerPlayer player && inExpedition(player.level())
                 && player.tickCount % 20 == 0) visit(player);
     }
 
-    private static void visit(ServerPlayer player) {
+    private static boolean inExpedition(Level level) {
+        return level.dimension() == ThresholdTravel.LEVEL_ZERO || level.dimension() == ThresholdTravel.LEVEL_ONE;
+    }
+
+    static void visit(ServerPlayer player) {
         var archive = data(player);
         var route = archive.getList("Route", Tag.TAG_COMPOUND);
         long sector = address(player);
-        if (!route.isEmpty() && route.getCompound(route.size() - 1).getLong("Sector") == sector) return;
+        boolean warehouse = player.level().dimension() == ThresholdTravel.LEVEL_ONE;
+        if (!route.isEmpty()) {
+            var last = route.getCompound(route.size() - 1);
+            if (last.getLong("Sector") == sector && last.getBoolean("Warehouse") == warehouse) return;
+        }
         if (route.size() >= ROUTE_LIMIT) route.remove(0);
         var entry = new CompoundTag();
         entry.putLong("Sector", sector);
+        if (warehouse) entry.putBoolean("Warehouse", true);
         entry.putLong("Tick", player.level().getGameTime());
         route.add(entry);
         archive.put("Route", route);
@@ -80,7 +89,7 @@ public final class ExpeditionJournal extends Item {
                 data(player).put("Notes", notes);
                 player.displayClientMessage(Component.translatable("journal.industrial_threshold.saved"), true);
             } else {
-                if (world.dimension() == ThresholdTravel.LEVEL_ZERO) visit(player);
+                if (inExpedition(world)) visit(player);
                 PacketDistributor.sendToPlayer(player, new JournalPages(pages(player)));
             }
         }
@@ -91,15 +100,15 @@ public final class ExpeditionJournal extends Item {
         var pages = new ArrayList<Component>();
         var archive = data(player);
         var front = Component.translatable("item.industrial_threshold.expedition_journal").append("\n\n");
-        front.append(player.level().dimension() == ThresholdTravel.LEVEL_ZERO
-                ? sector(address(player)) : Component.translatable("journal.industrial_threshold.base"));
+        front.append(inExpedition(player.level())
+                ? sector(address(player), player.level().dimension() == ThresholdTravel.LEVEL_ONE) : Component.translatable("journal.industrial_threshold.base"));
         pages.add(front);
         var route = archive.getList("Route", Tag.TAG_COMPOUND);
         for (int end = route.size(); end > 0; end -= 3) {
             var page = Component.translatable("journal.industrial_threshold.route");
             for (int i = end - 1; i >= Math.max(0, end - 3); i--) {
                 var entry = route.getCompound(i);
-                page.append("\n\n").append(sector(entry.getLong("Sector"))).append("\n")
+                page.append("\n\n").append(sector(entry.getLong("Sector"), entry.getBoolean("Warehouse"))).append("\n")
                         .append(Component.translatable("journal.industrial_threshold.tick", entry.getLong("Tick")));
             }
             pages.add(page);
@@ -108,7 +117,7 @@ public final class ExpeditionJournal extends Item {
         var ledger = DiscoveryClaims.get(player.serverLevel());
         for (var kind : SectorPlan.Discovery.values()) {
             if (found.contains(kind.path)) pages.add(Component.translatable("sample.industrial_threshold." + kind.path)
-                    .append("\n\n").append(sector(found.getLong(kind.path))));
+                    .append("\n\n").append(sector(found.getLong(kind.path), false)));
         }
         var definitions = player.registryAccess().registryOrThrow(ResearchRegistry.KEY);
         definitions.stream().sorted(java.util.Comparator.comparing(dev.industrialthreshold.research.ResearchDefinition::id)).forEach(definition -> {
@@ -129,7 +138,7 @@ public final class ExpeditionJournal extends Item {
         return List.copyOf(pages);
     }
 
-    private static Component sector(long address) {
-        return Component.translatable("journal.industrial_threshold.sector", ChunkPos.getX(address), ChunkPos.getZ(address));
+    private static Component sector(long address, boolean warehouse) {
+        return Component.translatable(warehouse ? "journal.industrial_threshold.warehouse" : "journal.industrial_threshold.sector", ChunkPos.getX(address), ChunkPos.getZ(address));
     }
 }
