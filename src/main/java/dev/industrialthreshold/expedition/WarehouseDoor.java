@@ -101,7 +101,10 @@ public final class WarehouseDoor extends Item {
                         player.fallDistance = 0;
                         ExpeditionJournal.visit(player);
                     }
-                } else message(player, "obstructed");
+                } else {
+                    DoorObservations.obstructed(player, pos, request.source() == ThresholdTravel.LEVEL_ONE);
+                    message(player, "obstructed");
+                }
             } else if (player != null) message(player, "cancelled");
             if (target != null) target.getChunkSource().removeRegionTicket(TICKET, chunk, 1, entry.getKey());
             requests.remove();

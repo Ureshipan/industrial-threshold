@@ -127,6 +127,12 @@ public final class WarehouseTravelTests {
                 level.setBlockAndUpdate(at.above(), block.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
                         net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
             }
+            boolean obstructionShown() {
+                return dev.industrialthreshold.expedition.ExpeditionJournal.pages(player).stream()
+                        .flatMap(page -> page.getSiblings().stream())
+                        .anyMatch(part -> part.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents label
+                                && label.getKey().equals("door.industrial_threshold.obstructed"));
+            }
             void activate(net.minecraft.core.BlockPos at) {
                 var hit = new net.minecraft.world.phys.BlockHitResult(at.getCenter(), net.minecraft.core.Direction.SOUTH, at, false);
                 player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), hand, hit);
@@ -185,6 +191,24 @@ public final class WarehouseTravelTests {
                 .thenWaitUntil(() -> test.assertTrue(player.level() == offices, "distant return failed"))
                 .thenExecute(() -> {
                     test.assertTrue(player.blockPosition().closerThan(distant, 6), "return missed original door");
+                    player.hasChangedDimension();
+                    player.setPos(distant.getX()+.5, 65, distant.getZ()+1.5);
+                    for (var pos : net.minecraft.core.BlockPos.betweenClosed(endpoint.offset(-4, -3, -4), endpoint.offset(4, 3, 4)))
+                        warehouse.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.BRICKS.defaultBlockState());
+                }).thenIdle(20).thenExecute(() -> passage.activate(distant))
+                .thenWaitUntil(() -> test.assertTrue(passage.obstructionShown(), "blocked destination not marked in journal"))
+                .thenExecute(() -> {
+                    test.assertTrue(player.level() == offices && player.getMainHandItem().is(IndustrialThreshold.PHASE_CRYSTAL.get()),
+                            "blocked transition moved the traveler or consumed the crystal");
+                    for (var pos : net.minecraft.core.BlockPos.betweenClosed(endpoint.offset(-4, -3, -4), endpoint.offset(4, 3, 4)))
+                        test.assertTrue(warehouse.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.BRICKS), "door overwrote obstruction");
+                    warehouse.removeBlock(endpoint, false);
+                    warehouse.removeBlock(endpoint.above(), false);
+                    passage.activate(distant);
+                }).thenWaitUntil(() -> test.assertTrue(player.level() == warehouse, "cleared route did not reopen"))
+                .thenExecute(() -> {
+                    test.assertTrue(player.blockPosition().equals(endpoint) && !passage.obstructionShown(),
+                            "cleared route retained obstruction or missed the cleared landing");
                     server.getPlayerList().remove(player);
                     LogUtils.getLogger().info("M4_DOOR_ROUNDTRIP_VERIFIED");
                 }).thenSucceed();

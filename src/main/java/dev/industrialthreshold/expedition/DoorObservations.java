@@ -34,6 +34,17 @@ final class DoorObservations {
         archive.put(KEY, entries);
     }
 
+    static void obstructed(ServerPlayer player, BlockPos door, boolean fromWarehouse) {
+        var entries = ExpeditionJournal.data(player).getList(KEY, Tag.TAG_COMPOUND);
+        for (int i = 0; i < entries.size(); i++) {
+            var entry = entries.getCompound(i);
+            if (entry.getLong("Door") == door.asLong() && entry.getBoolean("FromWarehouse") == fromWarehouse) {
+                entry.putBoolean("Obstructed", true);
+                return;
+            }
+        }
+    }
+
     static void pages(ServerPlayer player, CompoundTag archive, List<Component> pages) {
         var entries = archive.getList(KEY, Tag.TAG_COMPOUND);
         for (int i = entries.size() - 1; i >= 0; i--) {
@@ -49,7 +60,9 @@ final class DoorObservations {
                     .append("\n\n").append(Component.translatable("journal.industrial_threshold.door_at", door.getX(), door.getY(), door.getZ()))
                     .append("\n").append(Component.translatable("journal.industrial_threshold.landed_at", landing.getX(), landing.getY(), landing.getZ()))
                     .append("\n\n").append(Component.translatable("journal.industrial_threshold.tick", tick));
-            if (entry.getBoolean("Missing") || player.level().getGameTime() - tick >= STALE_AFTER)
+            if (entry.getBoolean("Obstructed"))
+                page.append("\n").append(Component.translatable("door.industrial_threshold.obstructed"));
+            else if (entry.getBoolean("Missing") || player.level().getGameTime() - tick >= STALE_AFTER)
                 page.append("\n").append(Component.translatable("journal.industrial_threshold.door_stale"));
             pages.add(page);
         }
