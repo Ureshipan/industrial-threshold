@@ -14,6 +14,12 @@
       "wall": "minecraft:yellow_terracotta",
       "ceiling": "minecraft:smooth_sandstone",
       "lamp": "minecraft:sea_lantern"
+    },
+    "room_weights": {
+      "office": 70,
+      "cross_corridor": 15,
+      "partition": 10,
+      "column_hall": 5
     }
   }
 }

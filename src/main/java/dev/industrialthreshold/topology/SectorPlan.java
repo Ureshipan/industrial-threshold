@@ -17,12 +17,11 @@ public record SectorPlan(long seed, int sectorX, int sectorZ) {
     }
 
     public RoomTemplate template(int roomX, int roomZ) {
-        long key = hash(8L * sectorX + roomX, 8L * sectorZ + roomZ, 4);
-        int roll = Math.floorMod(key, 100);
-        if (roll < 70) return RoomTemplate.OFFICE;
-        if (roll < 85) return RoomTemplate.CROSS_CORRIDOR;
-        if (roll < 95) return RoomTemplate.PARTITION;
-        return RoomTemplate.COLUMN_HALL;
+        return template(roomX,roomZ,RoomWeights.DEFAULT);
+    }
+
+    public RoomTemplate template(int roomX, int roomZ, RoomWeights weights) {
+        return weights.select(hash(8L * sectorX + roomX, 8L * sectorZ + roomZ, 4));
     }
 
     // Every non-root room links to a predecessor. Separate bits add loops.

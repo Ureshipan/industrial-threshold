@@ -3,6 +3,7 @@ package dev.industrialthreshold.worldgen;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.industrialthreshold.topology.SectorPlan;
+import dev.industrialthreshold.topology.RoomWeights;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -22,14 +23,17 @@ import java.util.concurrent.CompletableFuture;
 public final class LevelZeroGenerator extends FlatLevelSource {
     public static final MapCodec<LevelZeroGenerator> TYPE = RecordCodecBuilder.mapCodec(instance -> instance.group(
             FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(LevelZeroGenerator::settings),
-            RoomPalette.CODEC.optionalFieldOf("palette", RoomPalette.DEFAULT).forGetter(generator -> generator.palette)
+            RoomPalette.CODEC.optionalFieldOf("palette", RoomPalette.DEFAULT).forGetter(generator -> generator.palette),
+            RoomWeightsCodec.CODEC.optionalFieldOf("room_weights", RoomWeights.DEFAULT).forGetter(generator -> generator.weights)
     ).apply(instance, LevelZeroGenerator::new));
     private final RoomPalette palette;
+    private final RoomWeights weights;
     private static final ResourceLocation SALT = ResourceLocation.fromNamespaceAndPath("industrial_threshold", "level_0_v1");
 
-    public LevelZeroGenerator(FlatLevelGeneratorSettings settings, RoomPalette palette) {
+    public LevelZeroGenerator(FlatLevelGeneratorSettings settings, RoomPalette palette, RoomWeights weights) {
         super(settings);
         this.palette = palette;
+        this.weights = weights;
     }
     @Override protected MapCodec<? extends ChunkGenerator> codec() { return TYPE; }
 
@@ -38,12 +42,12 @@ public final class LevelZeroGenerator extends FlatLevelSource {
         return new SectorPlan(seed, Math.floorDiv(x,64), Math.floorDiv(z,64));
     }
 
-    private static boolean wall(SectorPlan plan, int x, int z) {
+    private boolean wall(SectorPlan plan, int x, int z) {
         int u = Math.floorMod(x,8), v = Math.floorMod(z,8);
         int roomX = Math.floorMod(x,64)/8, roomZ = Math.floorMod(z,64)/8;
         boolean doorwayX = u == 3 || u == 4;
         boolean doorwayZ = v == 3 || v == 4;
-        return plan.template(roomX,roomZ).solid(u,v)
+        return plan.template(roomX,roomZ,weights).solid(u,v)
                 || (u == 0 && !(doorwayZ && plan.west(roomX,roomZ)))
                 || (u == 7 && !(doorwayZ && plan.east(roomX,roomZ)))
                 || (v == 0 && !(doorwayX && plan.north(roomX,roomZ)))
