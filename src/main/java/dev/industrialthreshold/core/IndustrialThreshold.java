@@ -98,6 +98,7 @@ public final class IndustrialThreshold {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::onPlayerClone);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ExpeditionJournal::afterTick);
         var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
+        generators.register("level_1_v1", () -> dev.industrialthreshold.worldgen.WarehouseGenerator.TYPE);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);
         ITEMS.registerSimpleBlockItem(SUPPRESSOR);
