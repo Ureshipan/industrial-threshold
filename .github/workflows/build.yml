@@ -32,6 +32,10 @@ jobs:
         env:
           MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA }}
         run: python3 scripts/dedicated-smoke.py
+      - name: Warehouse expedition on a dedicated server
+        env:
+          MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA }}
+        run: python3 scripts/dedicated-smoke.py --warehouse
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
