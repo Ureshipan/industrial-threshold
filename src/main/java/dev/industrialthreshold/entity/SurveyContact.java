@@ -51,6 +51,7 @@ public final class SurveyContact extends EncounterMonster {
         long now = level.getGameTime();
         boolean ambient = now % 360 == 0;
         boolean dusk = level.dimension() == DeepSurvey.HILLS.dimension && profile.encounterInterval() > 0
+                && level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)
                 && now % profile.encounterInterval() == 0 && !DeepSurvey.daylight(level);
         if (!ambient && !dusk) return;
         for (var player : level.players()) {
