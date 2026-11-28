@@ -89,6 +89,7 @@ public final class IndustrialThreshold {
     public IndustrialThreshold(IEventBus bus, net.neoforged.fml.ModContainer container) {
         bus.addListener(dev.industrialthreshold.research.ResearchRegistry::register);
         bus.addListener(dev.industrialthreshold.data.ExpeditionRecipes::gather);
+        bus.addListener(dev.industrialthreshold.data.MachineLoot::gather);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.research.ResearchRegistry::validate);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, EnergyConfig.SPEC);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::register);

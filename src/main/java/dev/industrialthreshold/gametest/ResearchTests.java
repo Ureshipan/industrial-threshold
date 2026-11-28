@@ -41,6 +41,25 @@ public final class ResearchTests {
         test.succeed();
     }
 
+    @GameTest(template = "bench")
+    public static void expeditionMachinesDropOneEmptyMachine(GameTestHelper test) {
+        var level = test.getLevel();
+        var pos = test.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
+        var tool = new ItemStack(Items.IRON_PICKAXE);
+        for (var machine : java.util.List.of(IndustrialThreshold.THRESHOLD.get(), IndustrialThreshold.GATEWAY.get(),
+                IndustrialThreshold.ANCHOR.get(), IndustrialThreshold.LAB.get(), IndustrialThreshold.SUPPRESSOR.get())) {
+            var state = machine.defaultBlockState();
+            level.setBlockAndUpdate(pos, state);
+            var input = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, pos, net.minecraft.core.Direction.UP);
+            if (input != null && input.canReceive()) input.receiveEnergy(500, false);
+            var drops = net.minecraft.world.level.block.Block.getDrops(state, level, pos, level.getBlockEntity(pos), null, tool);
+            test.assertTrue(state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE), "missing pickaxe tag for " + machine);
+            test.assertTrue(drops.size() == 1 && drops.getFirst().getCount() == 1
+                    && ItemStack.isSameItemSameComponents(drops.getFirst(), new ItemStack(machine)), "unexpected machine drop " + machine);
+        }
+        test.succeed();
+    }
+
     private static void assertCraft(GameTestHelper test, java.util.List<net.minecraft.world.item.Item> slots,
             net.minecraft.world.item.Item expected, int amount) {
         var input = CraftingInput.of(3, 3, slots.stream().map(ItemStack::new).toList());
