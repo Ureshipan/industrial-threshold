@@ -55,6 +55,7 @@ public final class ExpeditionJournal extends Item {
         var route = archive.getList("Route", Tag.TAG_COMPOUND);
         long sector = address(player);
         boolean warehouse = player.level().dimension() == ThresholdTravel.LEVEL_ONE;
+        SectorMap.record(archive, warehouse, sector);
         if (!route.isEmpty()) {
             var last = route.getCompound(route.size() - 1);
             if (last.getLong("Sector") == sector && last.getBoolean("Warehouse") == warehouse) return;
@@ -113,6 +114,7 @@ public final class ExpeditionJournal extends Item {
             }
             pages.add(page);
         }
+        if (inExpedition(player.level())) pages.add(SectorMap.page(archive, player.level().dimension() == ThresholdTravel.LEVEL_ONE, address(player)));
         var found = archive.getCompound("Discoveries");
         var ledger = DiscoveryClaims.get(player.serverLevel());
         for (var kind : SectorPlan.Discovery.values()) {
