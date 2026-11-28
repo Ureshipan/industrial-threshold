@@ -55,6 +55,7 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
         for (var stack : player.getInventory().items) {
             if (stack != held) AnomalySample.verify(stack, remote, archive).ifPresent(candidates::add);
         }
+        int minimumRequiredAnchors = 0;
         for (var definition : options) {
             var needed = new HashMap<>(definition.samples());
             var addresses = new HashSet<Long>();
@@ -69,7 +70,9 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
             double factor = EnergyConfig.factor();
             if (definition.energyPerTick() * factor > CAPACITY) continue;
             if (!hasInfrastructure(server, definition.warehouseAnchors())) {
-                return Component.translatable("lab.industrial_threshold.infrastructure", definition.warehouseAnchors());
+                int required = definition.warehouseAnchors();
+                if (minimumRequiredAnchors == 0 || required < minimumRequiredAnchors) minimumRequiredAnchors = required;
+                continue;
             }
             if (!archive.reserve(definition, addresses)) continue;
             inputs.forEach(stack -> stack.shrink(1));
@@ -83,6 +86,7 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
             setChanged();
             return status();
         }
+        if (minimumRequiredAnchors > 0) return Component.translatable("lab.industrial_threshold.infrastructure", minimumRequiredAnchors);
         return held.isEmpty() ? status() : Component.translatable("lab.industrial_threshold.rejected");
     }
 

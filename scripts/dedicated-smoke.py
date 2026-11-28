@@ -1,5 +1,6 @@
 """Boot an isolated local dedicated server. --sq measures a two-fuel, two-limit matrix before and after restart."""
 import argparse
+import json
 import os
 import re
 import shutil
@@ -39,6 +40,7 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
     digest = None
     proc = subprocess.Popen(command, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    research_pack_loaded = False
     field_crafted = False
     field_combat = False
     measurements = set()
@@ -63,6 +65,7 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     elif warehouse_restart:
                         send("execute positioned 160 160 0 run test run warehousereportrestart")
                     elif args.warehouse:
+                        send("datapack list enabled")
                         send("execute positioned 96 160 0 run test run warehousedoor")
                     elif args.watcher:
                         send("execute positioned 128 160 0 run test run watcherbehaviour")
@@ -80,6 +83,8 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                         send("execute positioned 32 160 0 run test runall")
                     else:
                         send("execute positioned 32 160 0 run test run negativesectorseam")
+                if args.warehouse and "enabled" in line and "file/warehouse-research-test" in line:
+                    research_pack_loaded = True
                 if args.sq_coal and "coalstarter failed" in line:
                     raise RuntimeError(line.strip())
                 if args.sq_coal and "SQ_COAL_RETURN " in line:
@@ -178,6 +183,8 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     if proc.poll() is None:
                         os.killpg(proc.pid, signal.SIGTERM)
                         proc.wait(timeout=30)
+    if args.warehouse and not warehouse_restart and not research_pack_loaded:
+        raise RuntimeError("Warehouse research fixture did not load")
     if args.sq and len(measurements) != 4:
         raise RuntimeError("Missing SQ load measurements")
     if args.sq and (not readings or readings[-1] <= 0):
@@ -213,6 +220,16 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
             stored = boot(server, "dedicated-sq.log")
             boot(server, "dedicated-sq-restart.log", expected_saved=stored)
     elif args.warehouse:
+        # Both projects match an empty hand. The alphabetically first needs a third anchor.
+        pack = server / "world" / "datapacks" / "warehouse-research-test"
+        definitions = pack / "data" / "industrial_threshold" / "industrial_threshold" / "research"
+        definitions.mkdir(parents=True)
+        (pack / "pack.mcmeta").write_text(json.dumps({"pack": {"pack_format": 48, "description": "Warehouse research test"}}))
+        original = root / "src/main/resources/data/industrial_threshold/industrial_threshold/research/communications_node.json"
+        demanding = json.loads(original.read_text())
+        demanding.update(id="industrial_threshold:additional_anchor_test", warehouse_anchors=3,
+                         unlock="industrial_threshold:test_only")
+        (definitions / "additional_anchor_test.json").write_text(json.dumps(demanding))
         boot(server, "dedicated-warehouse.log")
         boot(server, "dedicated-warehouse-restart.log", warehouse_restart=True)
     elif args.watcher:
