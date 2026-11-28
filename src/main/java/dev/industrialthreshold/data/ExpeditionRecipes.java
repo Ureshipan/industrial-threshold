@@ -24,5 +24,20 @@ public final class ExpeditionRecipes extends RecipeProvider {
                 .define('C', Items.COPPER_INGOT).define('A', Items.AMETHYST_SHARD)
                 .define('I', Items.IRON_INGOT).define('G', Items.GLASS_PANE).define('R', Items.REDSTONE)
                 .unlockedBy("has_amethyst", has(Items.AMETHYST_SHARD)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.THRESHOLD.get())
+                .pattern("OAO").pattern("CEC").pattern("OIO")
+                .define('O', Items.OBSIDIAN).define('A', Items.AMETHYST_BLOCK)
+                .define('C', Items.COPPER_BLOCK).define('E', Items.ENDER_PEARL).define('I', Items.IRON_BLOCK)
+                .unlockedBy("has_ender_pearl", has(Items.ENDER_PEARL)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.GATEWAY.get(), 2)
+                .pattern("ICI").pattern("AEA").pattern("ICI")
+                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_BLOCK)
+                .define('A', Items.AMETHYST_SHARD).define('E', Items.ENDER_PEARL)
+                .unlockedBy("has_ender_pearl", has(Items.ENDER_PEARL)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.ANCHOR.get())
+                .pattern(" A ").pattern("CRC").pattern("III")
+                .define('A', Items.AMETHYST_BLOCK).define('C', Items.COPPER_INGOT)
+                .define('R', Items.REDSTONE_BLOCK).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_amethyst_block", has(Items.AMETHYST_BLOCK)).save(output);
     }
 }

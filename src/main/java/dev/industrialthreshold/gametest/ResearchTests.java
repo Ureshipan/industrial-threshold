@@ -20,12 +20,31 @@ public final class ResearchTests {
         var slots = java.util.List.of(Items.AIR, Items.COPPER_INGOT, Items.AMETHYST_SHARD,
                 Items.IRON_INGOT, Items.GLASS_PANE, Items.IRON_INGOT,
                 Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT);
+        assertCraft(test, slots, IndustrialThreshold.SCANNER.get(), 1);
+        test.succeed();
+    }
+
+    @GameTest(template = "bench")
+    public static void survivalExpeditionMachines(GameTestHelper test) {
+        assertCraft(test, java.util.List.of(Items.OBSIDIAN, Items.AMETHYST_BLOCK, Items.OBSIDIAN,
+                Items.COPPER_BLOCK, Items.ENDER_PEARL, Items.COPPER_BLOCK,
+                Items.OBSIDIAN, Items.IRON_BLOCK, Items.OBSIDIAN), IndustrialThreshold.THRESHOLD.asItem(), 1);
+        assertCraft(test, java.util.List.of(Items.IRON_INGOT, Items.COPPER_BLOCK, Items.IRON_INGOT,
+                Items.AMETHYST_SHARD, Items.ENDER_PEARL, Items.AMETHYST_SHARD,
+                Items.IRON_INGOT, Items.COPPER_BLOCK, Items.IRON_INGOT), IndustrialThreshold.GATEWAY.asItem(), 2);
+        assertCraft(test, java.util.List.of(Items.AIR, Items.AMETHYST_BLOCK, Items.AIR,
+                Items.COPPER_INGOT, Items.REDSTONE_BLOCK, Items.COPPER_INGOT,
+                Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT), IndustrialThreshold.ANCHOR.asItem(), 1);
+        test.succeed();
+    }
+
+    private static void assertCraft(GameTestHelper test, java.util.List<net.minecraft.world.item.Item> slots,
+            net.minecraft.world.item.Item expected, int amount) {
         var input = CraftingInput.of(3, 3, slots.stream().map(ItemStack::new).toList());
         var level = test.getLevel();
         var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).orElseThrow();
         var result = recipe.value().assemble(input, level.registryAccess());
-        test.assertTrue(result.is(IndustrialThreshold.SCANNER.get()) && result.getCount() == 1, "wrong scanner recipe output");
-        test.succeed();
+        test.assertTrue(result.is(expected) && result.getCount() == amount, "wrong crafting result for " + expected);
     }
 
     @GameTest(template = "bench")
