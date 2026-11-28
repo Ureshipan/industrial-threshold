@@ -155,6 +155,16 @@ public final class WarehouseTravelTests {
                             "journal.industrial_threshold.sector")), "lost route across levels");
                     test.assertTrue(labels.stream().allMatch(label -> java.util.Arrays.equals(label.getArgs(), new Object[]{-1, 0})),
                             "wrong coordinates in warehouse route");
+                    var pages = dev.industrialthreshold.expedition.ExpeditionJournal.pages(player);
+                    for (String direction : java.util.List.of("door_to_warehouses", "door_to_offices")) {
+                        test.assertTrue(pages.stream().filter(page -> page.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents title
+                                && title.getKey().equals("journal.industrial_threshold." + direction)).count() == 1, "missing directed observation: " + direction);
+                    }
+                    offices.removeBlock(door, false);
+                    var updated = dev.industrialthreshold.expedition.ExpeditionJournal.pages(player);
+                    test.assertTrue(updated.stream().flatMap(page -> page.getSiblings().stream()).anyMatch(part ->
+                            part.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents label
+                            && label.getKey().equals("journal.industrial_threshold.door_stale")), "missing door still shown as fresh");
                     server.getPlayerList().remove(player);
                     LogUtils.getLogger().info("M4_DOOR_ROUNDTRIP_VERIFIED");
                 }).thenSucceed();

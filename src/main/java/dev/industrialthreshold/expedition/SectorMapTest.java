@@ -14,6 +14,26 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class SectorMapTest {
     @GameTest(template = "bench")
+    public static void refreshesObservedDirectionAndBoundsDoorHistory(GameTestHelper test) {
+        var archive = new CompoundTag();
+        var door = new net.minecraft.core.BlockPos(-28, 65, 36);
+        for (int i = 0; i < 16; i++) {
+            var from = door.east(i * 16);
+            DoorObservations.record(archive, from, from.north(), false, i);
+        }
+        DoorObservations.record(archive, door, door.south(), false, 80);
+        DoorObservations.record(archive, door, door.west(), true, 100);
+        var entries = archive.getList("DoorObservations", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        test.assertTrue(entries.size() == 16 && entries.getCompound(0).getLong("Door") == door.east(32).asLong(),
+                "door history evicted the wrong entry");
+        var refreshed = entries.getCompound(14);
+        test.assertTrue(refreshed.getLong("Door") == door.asLong() && refreshed.getLong("Landing") == door.south().asLong()
+                && refreshed.getLong("Tick") == 80 && !refreshed.getBoolean("FromWarehouse"), "stale forward observation");
+        test.assertTrue(entries.getCompound(15).getBoolean("FromWarehouse"), "return crossing overwrote the forward route");
+        test.succeed();
+    }
+
+    @GameTest(template = "bench")
     public static void importsLegacyOfficeRouteAndSeparatesFloors(GameTestHelper test) {
         var archive = new CompoundTag();
         var route = new ListTag();

@@ -1,4 +1,9 @@
 {
+  "journal.industrial_threshold.door_to_offices": "Дверь в офисы",
+  "journal.industrial_threshold.door_to_warehouses": "Дверь на склады",
+  "journal.industrial_threshold.door_at": "Дверь: %s, %s, %s",
+  "journal.industrial_threshold.landed_at": "Выход: %s, %s, %s",
+  "journal.industrial_threshold.door_stale": "Требует проверки",
   "survey.industrial_threshold.title": "Складская разведка",
   "survey.industrial_threshold.accept": "На складах используйте журнал крадучись, чтобы взять задание.",
   "survey.industrial_threshold.stabilize": "Сектор %s, %s. Закрепите безопасную зону якорем.",

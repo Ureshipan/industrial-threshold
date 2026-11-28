@@ -118,6 +118,7 @@ public final class ExpeditionJournal extends Item {
             pages.add(page);
         }
         if (inExpedition(player.level())) pages.add(SectorMap.page(archive, player.level().dimension() == ThresholdTravel.LEVEL_ONE, address(player)));
+        DoorObservations.pages(player, archive, pages);
         var found = archive.getCompound("Discoveries");
         var ledger = DiscoveryClaims.get(player.serverLevel());
         for (var kind : SectorPlan.Discovery.values()) {

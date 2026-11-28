@@ -1,4 +1,9 @@
 {
+  "journal.industrial_threshold.door_to_offices": "Door to offices",
+  "journal.industrial_threshold.door_to_warehouses": "Door to warehouses",
+  "journal.industrial_threshold.door_at": "Door: %s, %s, %s",
+  "journal.industrial_threshold.landed_at": "Arrival: %s, %s, %s",
+  "journal.industrial_threshold.door_stale": "Needs rechecking",
   "survey.industrial_threshold.title": "Warehouse survey",
   "survey.industrial_threshold.accept": "Sneak and use the journal in Level 1 to take a survey.",
   "survey.industrial_threshold.stabilize": "Sector %s, %s. Secure a safe area with a powered anchor.",
