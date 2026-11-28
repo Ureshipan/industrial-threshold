@@ -264,6 +264,17 @@ public final class WarehouseTravelTests {
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench")
     public static void warehouseReportRestart(GameTestHelper test) {
         var server = test.getLevel().getServer();
+        var paletteWorld = server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(IndustrialThreshold.ID, "palette_test")));
+        test.assertTrue(paletteWorld != null, "missing test datapack dimension after restart");
+        var oldFloor = new net.minecraft.core.BlockPos(4, 64, 4);
+        var newFloor = oldFloor.east(4096);
+        test.assertTrue(paletteWorld.getBlockState(oldFloor).is(net.minecraft.world.level.block.Blocks.BRICKS)
+                && paletteWorld.getBlockState(oldFloor.above()).is(net.minecraft.world.level.block.Blocks.EMERALD_BLOCK),
+                "existing warehouse floor or placed marker lost after restart");
+        test.assertTrue(paletteWorld.getBlockState(newFloor).is(net.minecraft.world.level.block.Blocks.BRICKS)
+                && paletteWorld.getBlockState(newFloor.above(10)).is(net.minecraft.world.level.block.Blocks.GLOWSTONE),
+                "new warehouse chunk lost datapack palette on restart");
         var player = SurvivalPlayers.join(test, SURVEY_PLAYER);
         try {
             var archive = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG)

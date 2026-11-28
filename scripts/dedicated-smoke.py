@@ -132,6 +132,7 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     send("execute positioned 160 160 0 run test run watcherbehaviour")
                 if args.warehouse and "M4_PALETTE_VERIFIED" in line:
                     palette_verified = True
+                    send("execute in industrial_threshold:palette_test run setblock 4 65 4 minecraft:emerald_block")
                 if args.warehouse and "M4_DOOR_ROUNDTRIP_VERIFIED" in line:
                     send("execute in industrial_threshold:palette_test if block 4 64 4 minecraft:bricks "
                          "if block 8 67 8 minecraft:iron_block if block 5 74 4 minecraft:polished_andesite "
@@ -246,6 +247,12 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
                                               "ceiling": "minecraft:polished_andesite", "lamp": "minecraft:glowstone"}
         (dimensions / "palette_test.json").write_text(json.dumps(warehouse))
         boot(server, "dedicated-warehouse.log")
+        # X=4100, Z=4 addresses chunk (256, 0), the first location entry in region (8, 0).
+        region = server / "world/dimensions/industrial_threshold/palette_test/region/r.8.0.mca"
+        if region.exists():
+            with region.open("rb") as data:
+                if data.read(4) != bytes(4):
+                    raise RuntimeError("Palette restart probe chunk already existed on disk")
         boot(server, "dedicated-warehouse-restart.log", warehouse_restart=True)
     elif args.watcher:
         boot(server, "dedicated-watcher.log")
