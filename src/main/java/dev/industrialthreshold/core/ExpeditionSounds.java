@@ -12,6 +12,8 @@ public final class ExpeditionSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SAMPLE = SOUNDS.register("sample_recorded", SoundEvent::createVariableRangeEvent);
     public static final DeferredHolder<SoundEvent, SoundEvent> ANALYSIS = SOUNDS.register("analysis_complete", SoundEvent::createVariableRangeEvent);
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAMP = SOUNDS.register("lamp_hum", SoundEvent::createVariableRangeEvent);
+
     private ExpeditionSounds() {}
     static void register(IEventBus bus) { SOUNDS.register(bus); }
 }

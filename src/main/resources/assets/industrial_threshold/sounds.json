@@ -16,5 +16,11 @@
     "sounds": [
       "industrial_threshold:analysis_complete"
     ]
+  },
+  "lamp_hum": {
+    "subtitle": "subtitles.industrial_threshold.lamp_hum",
+    "sounds": [
+      "industrial_threshold:lamp_hum"
+    ]
   }
 }
