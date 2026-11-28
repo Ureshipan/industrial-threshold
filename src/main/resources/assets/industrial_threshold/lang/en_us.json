@@ -1,4 +1,7 @@
 {
   "block.industrial_threshold.debug_source": "Debug FE Source",
-  "block.industrial_threshold.debug_sink": "Debug FE Sink"
+  "block.industrial_threshold.debug_sink": "Debug FE Sink",
+  "command.industrial_threshold.dismount": "Dismount and unload passengers before travelling.",
+  "command.industrial_threshold.dimension": "This route is unavailable in the current dimension.",
+  "command.industrial_threshold.obstructed": "No clear landing near the destination."
 }

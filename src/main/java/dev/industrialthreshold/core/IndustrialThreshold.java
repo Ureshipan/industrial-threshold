@@ -29,6 +29,7 @@ public final class IndustrialThreshold {
             ENTITIES.register("debug_port", () -> BlockEntityType.Builder.of(BenchEntity::new, SOURCE.get(), SINK.get()).build(null));
 
     public IndustrialThreshold(IEventBus bus) {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.DebugTravel::register);
         var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);

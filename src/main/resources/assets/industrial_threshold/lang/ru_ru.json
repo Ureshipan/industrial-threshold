@@ -1,4 +1,7 @@
 {
   "block.industrial_threshold.debug_source": "Отладочный источник FE",
-  "block.industrial_threshold.debug_sink": "Отладочный приёмник FE"
+  "block.industrial_threshold.debug_sink": "Отладочный приёмник FE",
+  "command.industrial_threshold.dismount": "Перед переходом спешьтесь и высадите пассажиров.",
+  "command.industrial_threshold.dimension": "В текущем измерении этот маршрут недоступен.",
+  "command.industrial_threshold.obstructed": "Рядом с целью нет свободной площадки."
 }
