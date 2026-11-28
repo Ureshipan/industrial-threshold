@@ -100,5 +100,10 @@
   "lab.industrial_threshold.calibrated": "Фазовый кристалл откалиброван",
   "journal.industrial_threshold.calibration": "Фазовые кристаллы\n\nИспользуйте осколки аметиста на свободной лаборатории. Из трёх кристаллов соберите подавитель. Подайте питание и сигнал редстоуна.",
   "entity.industrial_threshold.phase_watcher": "Фазовый наблюдатель",
-  "subtitles.industrial_threshold.lamp_hum": "Гудит потолочная лампа"
+  "subtitles.industrial_threshold.lamp_hum": "Гудит потолочная лампа",
+  "door.industrial_threshold.position": "Установите дверь на Y=65, в точке чанка X=4, Z=4",
+  "door.industrial_threshold.loading": "Поиск прохода…",
+  "door.industrial_threshold.busy": "Переход занят",
+  "door.industrial_threshold.obstructed": "На другой стороне нет места",
+  "door.industrial_threshold.cancelled": "Переход прерван"
 }

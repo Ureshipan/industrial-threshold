@@ -100,5 +100,10 @@
   "lab.industrial_threshold.calibrated": "Phase crystal calibrated",
   "journal.industrial_threshold.calibration": "Phase crystals\n\nUse amethyst shards on an idle laboratory. Craft three calibrated crystals into a suppressor. Apply redstone and supply power to activate its field.",
   "entity.industrial_threshold.phase_watcher": "Phase Watcher",
-  "subtitles.industrial_threshold.lamp_hum": "Ceiling lamp hums"
+  "subtitles.industrial_threshold.lamp_hum": "Ceiling lamp hums",
+  "door.industrial_threshold.position": "Place the door at Y=65 and chunk-local X=4, Z=4",
+  "door.industrial_threshold.loading": "Finding a passage…",
+  "door.industrial_threshold.busy": "Passage busy",
+  "door.industrial_threshold.obstructed": "No safe landing on the other side",
+  "door.industrial_threshold.cancelled": "Passage cancelled"
 }

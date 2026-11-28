@@ -69,7 +69,7 @@ public final class IndustrialThreshold {
             ITEMS.registerSimpleItem("anomaly_sample", new net.minecraft.world.item.Item.Properties().stacksTo(1));
 
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> PHASE_CRYSTAL =
-            ITEMS.registerSimpleItem("phase_crystal");
+            ITEMS.registerItem("phase_crystal", dev.industrialthreshold.expedition.WarehouseDoor::new);
 
     private static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> MOBS = DeferredRegister.create(Registries.ENTITY_TYPE, ID);
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<dev.industrialthreshold.entity.PhaseWatcher>> WATCHER =

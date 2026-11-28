@@ -61,7 +61,7 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     if gateway_restart == "resume":
                         send("execute positioned 128 160 0 run test run gatewayrestart")
                     elif args.warehouse:
-                        send("execute positioned 128 160 0 run test run warehouseevacuation")
+                        send("execute positioned 96 160 0 run test run warehousedoor")
                     elif args.watcher:
                         send("execute positioned 128 160 0 run test run watcherbehaviour")
                     elif args.sq_coal:
@@ -121,7 +121,9 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     send("execute positioned 96 160 0 run test run gatewayacrossdimensions")
                 if "M2_GATEWAY_VERIFIED" in line and gateway_restart == "prepare":
                     send("execute positioned 160 160 0 run test run watcherbehaviour")
-                if args.warehouse and "warehouseevacuation failed" in line:
+                if args.warehouse and "M4_DOOR_ROUNDTRIP_VERIFIED" in line:
+                    send("execute positioned 128 160 0 run test run warehouseevacuation")
+                if args.warehouse and ("warehouseevacuation failed" in line or "warehousedoor failed" in line):
                     raise RuntimeError(line.strip())
                 if args.warehouse and "M4_EVACUATION_VERIFIED" in line:
                     send("stop")

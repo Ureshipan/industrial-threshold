@@ -31,7 +31,7 @@ public final class ThresholdTravel {
     private static final String HOME_GATE = "industrial_threshold:home_gate_v1";
     private static final String ARRIVAL = "industrial_threshold:arrival_v1";
     private static final String NEXT_ENTRY = "industrial_threshold:next_entry_tick";
-    private static final String LAST_TRAVEL = "industrial_threshold:last_travel_tick";
+    static final String LAST_TRAVEL = "industrial_threshold:last_travel_tick";
 
     public static void onPlayerClone(net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
