@@ -9,7 +9,9 @@ import tempfile
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--sq", action="store_true")
+profiles = parser.add_mutually_exclusive_group()
+profiles.add_argument("--sq", action="store_true")
+profiles.add_argument("--m1", action="store_true")
 args = parser.parse_args()
 if os.environ.get("MINECRAFT_EULA") != "true":
     raise SystemExit("Owner acceptance required: https://aka.ms/MinecraftEULA")
@@ -19,10 +21,13 @@ output = root / "build" / "m0"
 output.mkdir(parents=True, exist_ok=True)
 
 
-def boot(server, log_name, expected_saved=None):
+def boot(server, log_name, expected_saved=None, survey=None):
     command = ["./gradlew", "--console=plain", "runServer", f"-PserverDir={server}"]
     if args.sq:
         command.append("-PsqTests=true")
+    if survey:
+        command.append(f"-Psurvey={survey}")
+    digest = None
     proc = subprocess.Popen(command, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, start_new_session=True)
     measurements = set()
@@ -42,12 +47,20 @@ def boot(server, log_name, expected_saved=None):
                 log.write(line)
                 if "Done (" in line and "For help" in line and not ready:
                     ready = True
-                    if args.sq:
+                    if survey:
+                        send("execute positioned 32 160 0 run test run surveylevelzero")
+                    elif args.sq:
                         if expected_saved is None:
                             send("setworldspawn 0 200 0\nforceload add 0 0\nsetblock 0 200 0 industrial_threshold:debug_sink\nsetblock 1 200 0 industrial_threshold:debug_source")
                         send("execute positioned 32 160 0 run test runall")
                     else:
                         send("execute positioned 32 160 0 run test run negativesectorseam")
+                if survey and f"M1_SURVEY mode={survey} digest=" in line:
+                    digest = line.strip().split("digest=")[-1]
+                    send("stop")
+                    stopping = True
+                if survey and "surveylevelzero failed" in line:
+                    raise RuntimeError(line.strip())
                 if "M1_SEAM_VERIFIED" in line and not args.sq:
                     send("stop")
                     stopping = True
@@ -82,7 +95,7 @@ def boot(server, log_name, expected_saved=None):
         raise RuntimeError("Missing persistent FE reading")
     if expected_saved is not None and readings != [expected_saved]:
         raise RuntimeError(f"Saved sink counter changed: {expected_saved} -> {readings}")
-    return readings[-1] if readings else None
+    return digest if survey else (readings[-1] if readings else None)
 
 
 def timeout(*_):
@@ -104,5 +117,14 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
             shutil.copy(root / "run/sq/mods" / name, server / "mods" / name)
         stored = boot(server, "dedicated-sq.log")
         boot(server, "dedicated-sq-restart.log", expected_saved=stored)
+    elif args.m1:
+        second = server / "reverse-run"
+        second.mkdir()
+        for name in ("eula.txt", "server.properties"):
+            shutil.copy(server / name, second / name)
+        first = boot(server, "survey-forward.log", survey="forward")
+        for mode, location in [("restart", server), ("reverse", second)]:
+            if boot(location, f"survey-{mode}.log", survey=mode) != first:
+                raise RuntimeError(f"Level 0 changed during {mode}")
     else:
         boot(server, "dedicated.log")

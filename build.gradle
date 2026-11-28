@@ -47,6 +47,7 @@ neoForge {
         server {
             server()
             gameDirectory = file(providers.gradleProperty('serverDir').getOrElse('run/server'))
+            systemProperty 'industrial_threshold.survey', providers.gradleProperty('survey').getOrElse('')
             systemProperty 'industrial_threshold.sqTest', providers.gradleProperty('sqTests').getOrElse('false')
             systemProperty 'neoforge.enableGameTest', 'true'
             programArgument '--nogui'

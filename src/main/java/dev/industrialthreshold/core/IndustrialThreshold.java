@@ -43,6 +43,9 @@ public final class IndustrialThreshold {
         if (!Boolean.getBoolean("neoforge.gameTestServer")) {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.LevelZeroTests.class));
         }
+        if (!System.getProperty("industrial_threshold.survey", "").isEmpty()) {
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.SurveyTests.class));
+        }
         if (Boolean.getBoolean("industrial_threshold.sqTest")) {
             bus.addListener((RegisterGameTestsEvent event) ->
                     event.register(SqTests.class));
