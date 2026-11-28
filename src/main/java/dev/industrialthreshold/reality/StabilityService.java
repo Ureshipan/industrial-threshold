@@ -21,6 +21,14 @@ public final class StabilityService {
     private final Set<Long> occupied = new HashSet<>();
     private final Map<Long, Field> fields = new HashMap<>();
 
+    public static boolean hasField(net.minecraft.world.level.Level level) {
+        return level.dimension() == ThresholdTravel.LEVEL_ZERO || level.dimension() == ThresholdTravel.LEVEL_ONE;
+    }
+
+    private static long fieldSeed(ServerLevel level) {
+        return level.dimension() == ThresholdTravel.LEVEL_ONE ? level.getSeed() ^ 0x57415245484f5553L : level.getSeed();
+    }
+
     private static StabilityService forLevel(ServerLevel level) {
         return LEVELS.computeIfAbsent(level, ignored -> new StabilityService());
     }
@@ -47,11 +55,11 @@ public final class StabilityService {
     }
 
     public static void afterTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ThresholdTravel.LEVEL_ZERO
+        if (!(event.getLevel() instanceof ServerLevel level) || !hasField(level)
                 || level.getGameTime() % AnchorFieldSample.PERIOD != 0) return;
         var service = forLevel(level);
         for (var player : level.players()) service.occupied.add(player.chunkPosition().toLong());
-        service.advance(level.getSeed());
+        service.advance(fieldSeed(level));
     }
 
     void advance(long seed) {
@@ -82,7 +90,7 @@ public final class StabilityService {
     }
 
     public static boolean researchAllowed(ServerLevel level, BlockPos pos) {
-        if (level.dimension() != ThresholdTravel.LEVEL_ZERO) return true;
+        if (!hasField(level)) return true;
         if (level.getGameTime() % AnchorFieldSample.PERIOD == 0) forLevel(level).occupied.add(ChunkPos.asLong(pos));
         var field = forLevel(level).fields.get(ChunkPos.asLong(pos));
         return field != null && field.safe();
@@ -90,6 +98,6 @@ public final class StabilityService {
 
     public static Field at(ServerLevel level, BlockPos pos) {
         long chunk = ChunkPos.asLong(pos);
-        return forLevel(level).fields.getOrDefault(chunk, new Field(baseline(level.getSeed(), chunk), false));
+        return forLevel(level).fields.getOrDefault(chunk, new Field(baseline(fieldSeed(level), chunk), false));
     }
 }

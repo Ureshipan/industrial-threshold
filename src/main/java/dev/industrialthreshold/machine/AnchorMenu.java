@@ -1,7 +1,6 @@
 package dev.industrialthreshold.machine;
 
 import dev.industrialthreshold.core.IndustrialThreshold;
-import dev.industrialthreshold.expedition.ThresholdTravel;
 import dev.industrialthreshold.reality.StabilityService;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,7 +32,7 @@ public final class AnchorMenu extends AbstractContainerMenu {
         readings.set(DEMAND, anchor.controller().requiredPower());
         readings.set(PAID, anchor.controller().paid());
         readings.set(INPUT, anchor.inputLastTick());
-        readings.set(STABILITY, level.dimension() == ThresholdTravel.LEVEL_ZERO
+        readings.set(STABILITY, StabilityService.hasField(level)
                 ? (int) Math.round(100 * StabilityService.at(level, anchor.getBlockPos()).value()) : -1);
     }
 

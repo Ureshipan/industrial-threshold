@@ -2,7 +2,6 @@ package dev.industrialthreshold.machine;
 
 import dev.industrialthreshold.core.IndustrialThreshold;
 import dev.industrialthreshold.energy.PortBudget;
-import dev.industrialthreshold.expedition.ThresholdTravel;
 import dev.industrialthreshold.reality.AnchorFieldSample;
 import dev.industrialthreshold.reality.StabilityService;
 import net.minecraft.core.BlockPos;
@@ -31,7 +30,7 @@ public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
 
     void serverTick() {
         anchor.tick();
-        if (level instanceof ServerLevel server && server.dimension() == ThresholdTravel.LEVEL_ZERO) {
+        if (level instanceof ServerLevel server && StabilityService.hasField(server)) {
             long tick = server.getGameTime();
             fieldSample.record(tick, anchor.radius(), anchor.requiredPower(), anchor.paid());
             if (tick % AnchorFieldSample.PERIOD == 0)

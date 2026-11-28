@@ -12,14 +12,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @PrefixGameTestTemplate(false)
 public final class WarehouseTravelTests {
-    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench")
+    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 800)
     public static void warehousePower(GameTestHelper test) {
         var home = test.getLevel();
         var server = home.getServer();
         var office = server.getLevel(ThresholdTravel.LEVEL_ZERO);
         var warehouse = server.getLevel(ThresholdTravel.LEVEL_ONE);
         var pos = test.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
-        var receiver = new net.minecraft.core.BlockPos(20, 65, 20);
+        var receiver = new net.minecraft.core.BlockPos(24, 65, 23);
         var player = SurvivalPlayers.join(test);
         var block = IndustrialThreshold.GATEWAY.get().defaultBlockState();
         home.setBlockAndUpdate(pos, block);
@@ -49,7 +49,24 @@ public final class WarehouseTravelTests {
                     test.assertTrue(sender.getEnergyStored() == 0, "sender retained transferred charge");
                     test.assertTrue(((dev.industrialthreshold.machine.GatewayEntity)office.getBlockEntity(receiver)).getEnergyStored() == 0,
                             "delivered to same coordinates in Level 0");
+                    test.assertTrue(!dev.industrialthreshold.reality.StabilityService.researchAllowed(warehouse, receiver),
+                            "unpowered warehouse permitted research");
+                    for (var anchor : java.util.List.of(receiver.east(), receiver.west()))
+                        warehouse.setBlockAndUpdate(anchor, IndustrialThreshold.ANCHOR.get().defaultBlockState());
+                }).thenExecuteFor(210, () -> sender.receiveEnergy(200000, false))
+                .thenExecute(() -> {
+                    for (var anchor : java.util.List.of(receiver.east(), receiver.west())) {
+                        var device = (dev.industrialthreshold.machine.AnchorEntity)warehouse.getBlockEntity(anchor);
+                        test.assertTrue(device.controller().paid() == device.controller().requiredPower(), "anchor underpaid");
+                        warehouse.removeBlock(anchor, false);
+                    }
+                    test.assertTrue(dev.industrialthreshold.reality.StabilityService.researchAllowed(warehouse, receiver),
+                            "two powered warehouse anchors did not stabilize sector");
+                }).thenWaitUntil(() -> test.assertTrue(!dev.industrialthreshold.reality.StabilityService.researchAllowed(warehouse, receiver),
+                        "warehouse remained safe after removal"))
+                .thenExecute(() -> {
                     server.getPlayerList().remove(player);
+                    LogUtils.getLogger().info("M4_WAREHOUSE_ANCHORS_VERIFIED anchors=2 safeAfterRemoval=false");
                     LogUtils.getLogger().info("M4_WAREHOUSE_POWER_VERIFIED sent=10000 received=9000");
                 }).thenSucceed();
     }
