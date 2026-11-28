@@ -38,6 +38,7 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
     proc = subprocess.Popen(command, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, start_new_session=True)
     field_crafted = False
+    field_combat = False
     measurements = set()
     disconnected = set()
     readings = []
@@ -77,7 +78,11 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     raise RuntimeError(line.strip())
                 if args.sq_field and "M3_FIELD_SUPPRESSOR_CRAFTED crystals=3 output=1" in line:
                     field_crafted = True
+                if args.sq_field and "M3_FIELD_COMBAT_OK " in line:
+                    field_combat = True
                 if args.sq_field and "SQ_FIELD_RESEARCH_OK " in line:
+                    if not field_combat:
+                        raise RuntimeError("Expedition ended without a powered combat victory")
                     if not field_crafted:
                         raise RuntimeError("Expedition ended without crafting the suppressor")
                     send("stop")

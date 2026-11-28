@@ -33,12 +33,15 @@ public final class SqFieldExpedition {
         test.setBlock(table, Blocks.CRAFTING_TABLE);
         test.setBlock(start, IndustrialThreshold.THRESHOLD.get());
         test.setBlock(lab, IndustrialThreshold.LAB.get());
-        for (var pos : java.util.List.of(start, lab)) SqTests.installRtg(test, pos.above(), "plutonium_capsule_sqc");
+        var gateway = start.west();
+        test.setBlock(gateway, IndustrialThreshold.GATEWAY.get());
+        for (var pos : java.util.List.of(start, lab, gateway)) SqTests.installRtg(test, pos.above(), "plutonium_capsule_sqc");
         var portal = (ThresholdEntity)home.getBlockEntity(test.absolutePos(start));
         var archive = DiscoveryClaims.get(home);
         class Expedition {
             ServerPlayer player;
             FieldWalk walk;
+            FieldCombat combat;
 
             void use(BlockPos target) {
                 var pos = test.absolutePos(target);
@@ -101,6 +104,24 @@ public final class SqFieldExpedition {
                 LogUtils.getLogger().info("M3_FIELD_SUPPRESSOR_CRAFTED crystals=3 output=1");
             }
 
+            void returnWithSuppressor() {
+                var inventory = player.getInventory();
+                int emptySlot = inventory.getFreeSlot();
+                test.assertTrue(emptySlot >= 0 && emptySlot < 9, "expected free hotbar slot");
+                inventory.selected = emptySlot;
+                player.setShiftKeyDown(true);
+                use(gateway);
+                player.setShiftKeyDown(false);
+                use(start);
+                test.assertTrue(player.level() == remote, "second entry failed");
+                player.hasChangedDimension();
+                inventory.add(IndustrialThreshold.GATEWAY.toStack());
+                inventory.add(new ItemStack(Items.DIAMOND_SWORD));
+                inventory.add(new ItemStack(Items.REDSTONE_BLOCK));
+                combat = new FieldCombat(test, player);
+                combat.deploy();
+            }
+
             void require(String effect) {
                 test.assertTrue(archive.unlocked(IndustrialThreshold.ID + ":" + effect), "waiting for " + effect);
             }
@@ -114,6 +135,10 @@ public final class SqFieldExpedition {
                 .thenExecute(() -> trip.submit("recurring_room")).thenWaitUntil(() -> trip.require("recurrence_record"))
                 .thenExecute(() -> trip.submit("phase_trace")).thenWaitUntil(() -> trip.require("phase_suppressor"))
                 .thenExecute(trip::craftSuppressor)
+                .thenExecute(trip::returnWithSuppressor)
+                .thenWaitUntil(() -> trip.combat.checkCharge())
+                .thenExecute(() -> trip.combat.beginFight())
+                .thenWaitUntil(() -> test.assertTrue(trip.combat.fight(), "fighting watcher"))
                 .thenExecute(() -> {
                     home.getServer().getPlayerList().remove(trip.player);
                     LogUtils.getLogger().info("SQ_FIELD_RESEARCH_OK physicalRoute={} samples=3 research=3", trip.walk.blocks());
