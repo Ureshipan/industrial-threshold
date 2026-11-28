@@ -9,5 +9,8 @@
   "threshold.industrial_threshold.charging": "Заряжается · %s FE",
   "threshold.industrial_threshold.ready": "Готов · %s FE",
   "threshold.industrial_threshold.open": "Открыт · %s FE",
-  "threshold.industrial_threshold.brownout": "Перебой питания · %s FE"
+  "threshold.industrial_threshold.brownout": "Перебой питания · %s FE",
+  "command.industrial_threshold.gate_closed": "Порог закрыт или слишком далеко.",
+  "command.industrial_threshold.cooldown": "Повторный переход пока недоступен.",
+  "command.industrial_threshold.evacuation_needed": "Штатный возврат недоступен. Для эвакуации используйте /industrial_threshold evacuate."
 }

@@ -2,7 +2,7 @@ package dev.industrialthreshold.gametest;
 
 import com.mojang.logging.LogUtils;
 import dev.industrialthreshold.core.IndustrialThreshold;
-import dev.industrialthreshold.expedition.DebugTravel;
+import dev.industrialthreshold.expedition.ThresholdTravel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -22,7 +22,7 @@ public final class ExplorationTest {
 
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 600)
     public static void continuousRoute(GameTestHelper test) {
-        var level = test.getLevel().getServer().getLevel(DebugTravel.LEVEL_ZERO);
+        var level = test.getLevel().getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
         test.assertTrue(level != null, "Level 0 missing");
         class Route {
             BlockPos entry = new BlockPos(4,65,4);

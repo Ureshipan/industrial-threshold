@@ -1,7 +1,7 @@
 package dev.industrialthreshold.gametest;
 
 import dev.industrialthreshold.core.IndustrialThreshold;
-import dev.industrialthreshold.expedition.DebugTravel;
+import dev.industrialthreshold.expedition.ThresholdTravel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -19,9 +19,9 @@ public final class LandingTests {
         test.setBlock(pos.east().below(), Blocks.STONE);
         var level = test.getLevel();
         var center = test.absolutePos(pos);
-        test.assertTrue(DebugTravel.landingNear(level, center).orElseThrow().equals(center), "clear return");
+        test.assertTrue(ThresholdTravel.landingNear(level, center).orElseThrow().equals(center), "clear return");
         test.setBlock(pos.above(), Blocks.STONE);
-        var replacement = DebugTravel.landingNear(level, center).orElseThrow();
+        var replacement = ThresholdTravel.landingNear(level, center).orElseThrow();
         test.assertTrue(!replacement.equals(center) && level.isEmptyBlock(replacement.above()), "blocked headroom");
         test.assertTrue(level.getBlockState(center.above()).is(Blocks.STONE), "obstruction was changed");
         test.succeed();

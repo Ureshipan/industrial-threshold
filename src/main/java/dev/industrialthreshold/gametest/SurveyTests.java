@@ -2,7 +2,7 @@ package dev.industrialthreshold.gametest;
 
 import com.mojang.logging.LogUtils;
 import dev.industrialthreshold.core.IndustrialThreshold;
-import dev.industrialthreshold.expedition.DebugTravel;
+import dev.industrialthreshold.expedition.ThresholdTravel;
 import java.util.HexFormat;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -17,7 +17,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class SurveyTests {
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench")
     public static void surveyLevelZero(GameTestHelper test) throws NoSuchAlgorithmException {
-        var level = test.getLevel().getServer().getLevel(DebugTravel.LEVEL_ZERO);
+        var level = test.getLevel().getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
         test.assertTrue(level != null, "Level 0 missing");
         String mode = System.getProperty("industrial_threshold.survey");
         int[] chunks = {-129,-128,-5,-4,-1,0,1,3,4,127,128};

@@ -17,7 +17,15 @@ public final class ThresholdBlock extends Block implements EntityBlock {
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ThresholdEntity gate) {
-            gate.open();
+            if (gate.state() == ThresholdController.State.OPEN && player instanceof net.minecraft.server.level.ServerPlayer traveler) {
+                try {
+                    dev.industrialthreshold.expedition.ThresholdTravel.enter(traveler,gate);
+                } catch (com.mojang.brigadier.exceptions.CommandSyntaxException failure) {
+                    player.displayClientMessage(net.minecraft.network.chat.ComponentUtils.fromMessage(failure.getRawMessage()),true);
+                }
+                return net.minecraft.world.InteractionResult.CONSUME;
+            }
+            if (level.dimension() == Level.OVERWORLD) gate.open();
             String key = "threshold.industrial_threshold." + gate.state().name().toLowerCase(java.util.Locale.ROOT);
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(key,gate.getEnergyStored()),true);
         }

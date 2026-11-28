@@ -9,5 +9,8 @@
   "threshold.industrial_threshold.charging": "Charging · %s FE",
   "threshold.industrial_threshold.ready": "Ready · %s FE",
   "threshold.industrial_threshold.open": "Open · %s FE",
-  "threshold.industrial_threshold.brownout": "Brownout · %s FE"
+  "threshold.industrial_threshold.brownout": "Brownout · %s FE",
+  "command.industrial_threshold.gate_closed": "The Threshold is closed or out of reach.",
+  "command.industrial_threshold.cooldown": "Travel cooldown is active.",
+  "command.industrial_threshold.evacuation_needed": "Normal return unavailable. Use /industrial_threshold evacuate."
 }
