@@ -21,7 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
-public final class PhaseWatcher extends Monster {
+public final class PhaseWatcher extends EncounterMonster {
     public enum Phase { IDLE, STALK, MANIFEST, RETREAT }
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(PhaseWatcher.class, EntityDataSerializers.INT);
     private int phaseTicks;
@@ -59,6 +59,7 @@ public final class PhaseWatcher extends Monster {
         if (!(level() instanceof ServerLevel server)) return;
         if (server.dimension() != ThresholdTravel.LEVEL_ZERO) { discard(); return; }
         phaseTicks++;
+        if (advanceMove(server)) return;
         if (tickCount % 10 != 0) return;
         var player = server.players().stream().filter(p -> !p.isSpectator() && !p.isCreative() && p.isAlive()
                 && distanceToSqr(p) <= 40 * 40).min(java.util.Comparator.comparingDouble(p -> distanceToSqr(p))).orElse(null);
@@ -85,11 +86,11 @@ public final class PhaseWatcher extends Monster {
             return;
         }
         if (connected || phaseTicks >= 180) { enter(Phase.RETREAT); return; }
-        getNavigation().moveTo(player, 1.05);
-        if (distance <= 2.2 * 2.2 && hasLineOfSight(player) && doHurtTarget(player)) {
-            enter(Phase.RETREAT);
-        }
+        approach(player, Move.RAKE, Move.THREAD, 1.05);
     }
+
+    @Override protected boolean canContinue(ServerPlayer target) { return !ThresholdTravel.hasOpenLink(target); }
+    @Override protected void afterStrike() { enter(Phase.RETREAT); }
 
     private void moveAway(ServerLevel server, ServerPlayer player) {
         Vec3 direction = position().subtract(player.position()).multiply(1,0,1).normalize();

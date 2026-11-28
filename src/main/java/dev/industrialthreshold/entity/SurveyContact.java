@@ -7,7 +7,7 @@ import dev.industrialthreshold.research.DiscoveryClaims;
 import net.minecraft.server.level.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Zombie;
+
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -15,8 +15,8 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 @EventBusSubscriber(modid = IndustrialThreshold.ID)
-public final class SurveyContact extends Zombie {
-    public SurveyContact(EntityType<? extends Zombie> type, Level level) { super(type,level); }
+public final class SurveyContact extends EncounterMonster {
+    public SurveyContact(EntityType<? extends EncounterMonster> type, Level level) { super(type,level); }
     private boolean architect() { return getType() == IndustrialThreshold.ARCHITECT.get(); }
     @SubscribeEvent public static void join(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof SurveyContact mob && event.getLevel() instanceof ServerLevel level
@@ -73,5 +73,21 @@ public final class SurveyContact extends Zombie {
         super.die(source);
     }
     @Override public boolean canUsePortal(boolean passengers) { return false; }
-    @Override protected boolean convertsInWater() { return false; }
+    @Override protected boolean canContinue(ServerPlayer target) { return architect() || !DeepSurvey.daylight(target.serverLevel()); }
+    @Override protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (!(level() instanceof ServerLevel server) || advanceMove(server)) return;
+        if (tickCount % 5 != 0) return;
+        var prey = server.players().stream().filter(p -> p.isAlive() && !p.isCreative() && !p.isSpectator()
+                && distanceToSqr(p) < 32*32 && !dev.industrialthreshold.reality.StabilityService.at(server,p.blockPosition()).safe())
+                .min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if (prey == null) { getNavigation().stop(); return; }
+        getLookControl().setLookAt(prey,30,25);
+        if (!architect() && DeepSurvey.daylight(server)) {
+            var away = position().subtract(prey.position()).multiply(1,0,1).normalize().scale(6);
+            getNavigation().moveTo(getX()+away.x,getY(),getZ()+away.z,1.1);
+            return;
+        }
+        approach(prey,architect() ? Move.HAMMER : Move.TALONS,architect() ? Move.GROUND : Move.SWOOP,architect() ? .82 : 1.15);
+    }
 }
