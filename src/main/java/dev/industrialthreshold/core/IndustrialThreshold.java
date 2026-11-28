@@ -2,6 +2,8 @@ package dev.industrialthreshold.core;
 
 import dev.industrialthreshold.gametest.SqTests;
 import dev.industrialthreshold.machine.BenchBlock;
+import dev.industrialthreshold.machine.ThresholdBlock;
+import dev.industrialthreshold.machine.ThresholdEntity;
 import dev.industrialthreshold.machine.BenchEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -28,11 +30,16 @@ public final class IndustrialThreshold {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BenchEntity>> BENCH =
             ENTITIES.register("debug_port", () -> BlockEntityType.Builder.of(BenchEntity::new, SOURCE.get(), SINK.get()).build(null));
 
+    public static final DeferredBlock<ThresholdBlock> THRESHOLD = BLOCKS.register("threshold_i", ThresholdBlock::new);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ThresholdEntity>> THRESHOLD_ENTITY =
+            ENTITIES.register("threshold_i", () -> BlockEntityType.Builder.of(ThresholdEntity::new, THRESHOLD.get()).build(null));
+
     public IndustrialThreshold(IEventBus bus) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.DebugTravel::register);
         var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);
+        ITEMS.registerSimpleBlockItem(THRESHOLD);
         ITEMS.registerSimpleBlockItem(SOURCE);
         ITEMS.registerSimpleBlockItem(SINK);
         BLOCKS.register(bus);
@@ -54,11 +61,14 @@ public final class IndustrialThreshold {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, THRESHOLD_ENTITY.get(),
+                (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, BENCH.get(),
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
     }
 
     private static void creativeItems(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) event.accept(THRESHOLD.get());
         if (event.getTabKey() == CreativeModeTabs.OP_BLOCKS && event.hasPermissions()) {
             event.accept(SOURCE.get());
             event.accept(SINK.get());

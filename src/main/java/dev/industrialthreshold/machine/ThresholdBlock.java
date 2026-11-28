@@ -1,0 +1,37 @@
+package dev.industrialthreshold.machine;
+
+import dev.industrialthreshold.core.IndustrialThreshold;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.state.BlockState;
+
+public final class ThresholdBlock extends Block implements EntityBlock {
+    public ThresholdBlock() {
+        super(Properties.of().strength(4));
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ThresholdEntity gate) {
+            gate.open();
+            String key = "threshold.industrial_threshold." + gate.state().name().toLowerCase(java.util.Locale.ROOT);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(key,gate.getEnergyStored()),true);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ThresholdEntity(pos, state);
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        if (level.isClientSide || type != IndustrialThreshold.THRESHOLD_ENTITY.get()) return null;
+        return (world, pos, block, entity) -> ((ThresholdEntity) entity).serverTick();
+    }
+}

@@ -3,5 +3,11 @@
   "block.industrial_threshold.debug_sink": "Debug FE Sink",
   "command.industrial_threshold.dismount": "Dismount and unload passengers before travelling.",
   "command.industrial_threshold.dimension": "This route is unavailable in the current dimension.",
-  "command.industrial_threshold.obstructed": "No clear landing near the destination."
+  "command.industrial_threshold.obstructed": "No clear landing near the destination.",
+  "block.industrial_threshold.threshold_i": "Threshold I",
+  "threshold.industrial_threshold.off": "Off · %s FE",
+  "threshold.industrial_threshold.charging": "Charging · %s FE",
+  "threshold.industrial_threshold.ready": "Ready · %s FE",
+  "threshold.industrial_threshold.open": "Open · %s FE",
+  "threshold.industrial_threshold.brownout": "Brownout · %s FE"
 }
