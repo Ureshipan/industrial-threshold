@@ -1,0 +1,12 @@
+{
+  "id": "industrial_threshold:phase_analysis",
+  "prerequisites": [
+    "industrial_threshold:recurrence_analysis"
+  ],
+  "energy_per_tick": 25000,
+  "duration_ticks": 600,
+  "samples": {
+    "industrial_threshold:phase_trace": 1
+  },
+  "unlock": "industrial_threshold:phase_suppressor"
+}

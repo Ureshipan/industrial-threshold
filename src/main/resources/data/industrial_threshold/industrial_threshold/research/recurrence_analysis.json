@@ -1,0 +1,12 @@
+{
+  "id": "industrial_threshold:recurrence_analysis",
+  "prerequisites": [
+    "industrial_threshold:signal_analysis"
+  ],
+  "energy_per_tick": 25000,
+  "duration_ticks": 600,
+  "samples": {
+    "industrial_threshold:recurring_room": 1
+  },
+  "unlock": "industrial_threshold:recurrence_record"
+}
