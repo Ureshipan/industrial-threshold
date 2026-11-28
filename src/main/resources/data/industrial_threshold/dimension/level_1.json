@@ -8,6 +8,12 @@
       "structure_overrides": [],
       "features": false,
       "lakes": false
+    },
+    "palette": {
+      "floor": "minecraft:smooth_stone",
+      "wall": "minecraft:light_gray_concrete",
+      "ceiling": "minecraft:gray_concrete",
+      "lamp": "minecraft:sea_lantern"
     }
   }
 }

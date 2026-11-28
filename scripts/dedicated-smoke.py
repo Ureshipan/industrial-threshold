@@ -40,6 +40,7 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
     digest = None
     proc = subprocess.Popen(command, cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    palette_verified = False
     research_pack_loaded = False
     field_crafted = False
     field_combat = False
@@ -66,6 +67,7 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                         send("execute positioned 160 160 0 run test run warehousereportrestart")
                     elif args.warehouse:
                         send("datapack list enabled")
+                        send("execute in industrial_threshold:palette_test run forceload add 0 0")
                         send("execute positioned 96 160 0 run test run warehousedoor")
                     elif args.watcher:
                         send("execute positioned 128 160 0 run test run watcherbehaviour")
@@ -128,7 +130,12 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     send("execute positioned 96 160 0 run test run gatewayacrossdimensions")
                 if "M2_GATEWAY_VERIFIED" in line and gateway_restart == "prepare":
                     send("execute positioned 160 160 0 run test run watcherbehaviour")
+                if args.warehouse and "M4_PALETTE_VERIFIED" in line:
+                    palette_verified = True
                 if args.warehouse and "M4_DOOR_ROUNDTRIP_VERIFIED" in line:
+                    send("execute in industrial_threshold:palette_test if block 4 64 4 minecraft:bricks "
+                         "if block 8 67 8 minecraft:iron_block if block 5 74 4 minecraft:polished_andesite "
+                         "if block 4 74 4 minecraft:glowstone if block 4 75 4 minecraft:bedrock run say M4_PALETTE_VERIFIED")
                     send("execute positioned 112 160 0 run test run warehousepower")
                 if args.warehouse and "M4_WAREHOUSE_POWER_VERIFIED" in line:
                     send("execute positioned 128 160 0 run test run warehouseevacuation")
@@ -183,6 +190,8 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     if proc.poll() is None:
                         os.killpg(proc.pid, signal.SIGTERM)
                         proc.wait(timeout=30)
+    if args.warehouse and not warehouse_restart and not palette_verified:
+        raise RuntimeError("Custom warehouse palette did not generate the expected blocks")
     if args.warehouse and not warehouse_restart and not research_pack_loaded:
         raise RuntimeError("Warehouse research fixture did not load")
     if args.sq and len(measurements) != 4:
@@ -230,6 +239,12 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
         demanding.update(id="industrial_threshold:additional_anchor_test", warehouse_anchors=3,
                          unlock="industrial_threshold:test_only")
         (definitions / "additional_anchor_test.json").write_text(json.dumps(demanding))
+        dimensions = pack / "data" / "industrial_threshold" / "dimension"
+        dimensions.mkdir()
+        warehouse = json.loads((root / "src/main/resources/data/industrial_threshold/dimension/level_1.json").read_text())
+        warehouse["generator"]["palette"] = {"floor": "minecraft:bricks", "wall": "minecraft:iron_block",
+                                              "ceiling": "minecraft:polished_andesite", "lamp": "minecraft:glowstone"}
+        (dimensions / "palette_test.json").write_text(json.dumps(warehouse))
         boot(server, "dedicated-warehouse.log")
         boot(server, "dedicated-warehouse-restart.log", warehouse_restart=True)
     elif args.watcher:

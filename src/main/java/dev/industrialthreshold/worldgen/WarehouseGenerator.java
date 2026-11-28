@@ -22,11 +22,19 @@ import java.util.concurrent.CompletableFuture;
 
 public final class WarehouseGenerator extends FlatLevelSource {
     public static final MapCodec<WarehouseGenerator> TYPE = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(WarehouseGenerator::settings)
+            FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(WarehouseGenerator::settings),
+            WarehousePalette.CODEC.optionalFieldOf("palette", WarehousePalette.ORIGINAL).forGetter(generator -> generator.palette)
     ).apply(instance, WarehouseGenerator::new));
     private static final ResourceLocation SALT = ResourceLocation.fromNamespaceAndPath("industrial_threshold", "level_1_v1");
 
-    public WarehouseGenerator(FlatLevelGeneratorSettings settings) { super(settings); }
+    private final WarehousePalette palette;
+
+    public WarehouseGenerator(FlatLevelGeneratorSettings settings) { this(settings, WarehousePalette.ORIGINAL); }
+
+    private WarehouseGenerator(FlatLevelGeneratorSettings settings, WarehousePalette palette) {
+        super(settings);
+        this.palette = palette;
+    }
 
     @Override protected MapCodec<? extends ChunkGenerator> codec() { return TYPE; }
 
@@ -35,12 +43,12 @@ public final class WarehouseGenerator extends FlatLevelSource {
         return new WarehousePlan(seed, Math.floorDiv(x,64), Math.floorDiv(z,64));
     }
 
-    private static Block material(int x, int y, int z, boolean solid) {
+    private Block material(int x, int y, int z, boolean solid) {
         return switch (y) {
             case 63, 75 -> Blocks.BEDROCK;
-            case 64 -> Blocks.SMOOTH_STONE;
-            case 74 -> (x & 15) == 4 && (z & 15) == 4 ? Blocks.SEA_LANTERN : Blocks.GRAY_CONCRETE;
-            default -> solid ? Blocks.LIGHT_GRAY_CONCRETE : Blocks.AIR;
+            case 64 -> palette.floor();
+            case 74 -> (x & 15) == 4 && (z & 15) == 4 ? palette.lamp() : palette.ceiling();
+            default -> solid ? palette.wall() : Blocks.AIR;
         };
     }
 
