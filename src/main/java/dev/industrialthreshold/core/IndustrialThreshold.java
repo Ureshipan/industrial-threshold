@@ -45,6 +45,7 @@ public final class IndustrialThreshold {
         }
         if (!System.getProperty("industrial_threshold.survey", "").isEmpty()) {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.SurveyTests.class));
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.ExplorationTest.class));
         }
         if (Boolean.getBoolean("industrial_threshold.sqTest")) {
             bus.addListener((RegisterGameTestsEvent event) ->

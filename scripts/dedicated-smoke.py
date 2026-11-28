@@ -57,9 +57,15 @@ def boot(server, log_name, expected_saved=None, survey=None):
                         send("execute positioned 32 160 0 run test run negativesectorseam")
                 if survey and f"M1_SURVEY mode={survey} digest=" in line:
                     digest = line.strip().split("digest=")[-1]
+                    if survey == "forward":
+                        send("execute positioned 32 160 0 run test run continuousroute")
+                        continue
                     send("stop")
                     stopping = True
-                if survey and "surveylevelzero failed" in line:
+                if survey == "forward" and "M1_ROUTE sectors=32 " in line:
+                    send("stop")
+                    stopping = True
+                if survey and ("surveylevelzero failed" in line or "continuousroute failed" in line):
                     raise RuntimeError(line.strip())
                 if "M1_SEAM_VERIFIED" in line and not args.sq:
                     send("stop")
