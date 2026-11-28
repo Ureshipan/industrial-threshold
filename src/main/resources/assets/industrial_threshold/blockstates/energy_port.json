@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "industrial_threshold:block/energy_port"
+    },
+    "facing=south": {
+      "model": "industrial_threshold:block/energy_port",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "industrial_threshold:block/energy_port",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "industrial_threshold:block/energy_port",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "industrial_threshold:block/energy_port",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "industrial_threshold:block/energy_port",
+      "x": 90
+    }
+  }
+}

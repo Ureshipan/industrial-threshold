@@ -27,6 +27,10 @@ public final class ExpeditionRecipes extends RecipeProvider {
         net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, IndustrialThreshold.JOURNAL.get())
                 .requires(Items.BOOK).requires(Items.COPPER_INGOT)
                 .unlockedBy("has_book", has(Items.BOOK)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.PORT.get(), 2)
+                .pattern("ICI").pattern("CRC")
+                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT).define('R', Items.REDSTONE)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.LAB.get())
                 .pattern("GAG").pattern("CRC").pattern("III")
                 .define('G', Items.GLASS).define('A', Items.AMETHYST_SHARD).define('C', Items.COPPER_INGOT)

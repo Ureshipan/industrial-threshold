@@ -26,6 +26,9 @@ public final class ResearchTests {
 
     @GameTest(template = "bench")
     public static void survivalExpeditionMachines(GameTestHelper test) {
+        assertCraft(test, java.util.List.of(Items.IRON_INGOT, Items.COPPER_INGOT, Items.IRON_INGOT,
+                Items.COPPER_INGOT, Items.REDSTONE, Items.COPPER_INGOT,
+                Items.AIR, Items.AIR, Items.AIR), IndustrialThreshold.PORT.asItem(), 2);
         assertCraft(test, java.util.List.of(Items.GLASS, Items.AMETHYST_SHARD, Items.GLASS,
                 Items.COPPER_INGOT, Items.COMPARATOR, Items.COPPER_INGOT,
                 Items.IRON_INGOT, Items.IRON_INGOT, Items.IRON_INGOT), IndustrialThreshold.LAB.asItem(), 1);
@@ -47,7 +50,7 @@ public final class ResearchTests {
         var pos = test.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
         var tool = new ItemStack(Items.IRON_PICKAXE);
         for (var machine : java.util.List.of(IndustrialThreshold.THRESHOLD.get(), IndustrialThreshold.GATEWAY.get(),
-                IndustrialThreshold.ANCHOR.get(), IndustrialThreshold.LAB.get(), IndustrialThreshold.SUPPRESSOR.get())) {
+                IndustrialThreshold.PORT.get(), IndustrialThreshold.ANCHOR.get(), IndustrialThreshold.LAB.get(), IndustrialThreshold.SUPPRESSOR.get())) {
             var state = machine.defaultBlockState();
             level.setBlockAndUpdate(pos, state);
             var input = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, pos, net.minecraft.core.Direction.UP);

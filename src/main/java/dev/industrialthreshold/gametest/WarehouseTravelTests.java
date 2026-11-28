@@ -44,7 +44,7 @@ public final class WarehouseTravelTests {
         test.assertTrue(ThresholdTravel.LEVEL_ONE.location().toString().equals(saved.getString("RemoteDimension")), "warehouse address not persisted");
         sender.loadCustomOnly(saved, home.registryAccess());
         test.assertTrue(sender.receiveEnergy(10000, false) == 10000, "home gateway rejected test charge");
-        var labPos = receiver.north();
+        var labPos = receiver.north(2);
         var archive = DiscoveryClaims.get(warehouse);
         var registry = warehouse.registryAccess().registryOrThrow(dev.industrialthreshold.research.ResearchRegistry.KEY);
         var node = registry.get(net.minecraft.resources.ResourceLocation.parse("industrial_threshold:communications_node"));
@@ -72,6 +72,7 @@ public final class WarehouseTravelTests {
                     }
                     test.assertTrue(dev.industrialthreshold.reality.StabilityService.researchAllowed(warehouse, receiver),
                             "two powered warehouse anchors did not stabilize sector");
+                    warehouse.setBlockAndUpdate(receiver.north(), IndustrialThreshold.PORT.get().defaultBlockState());
                     warehouse.setBlockAndUpdate(labPos, IndustrialThreshold.LAB.get().defaultBlockState());
                     for (String prerequisite : node.prerequisites()) archive.complete(prerequisite, "industrial_threshold:phase_suppressor");
                     player.setShiftKeyDown(false);

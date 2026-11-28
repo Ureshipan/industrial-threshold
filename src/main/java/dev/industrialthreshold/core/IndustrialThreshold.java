@@ -6,6 +6,8 @@ import dev.industrialthreshold.machine.LaboratoryEntity;
 import dev.industrialthreshold.machine.SuppressorBlock;
 import dev.industrialthreshold.machine.SuppressorEntity;
 import dev.industrialthreshold.machine.AnchorBlock;
+import dev.industrialthreshold.machine.EnergyPortBlock;
+import dev.industrialthreshold.machine.EnergyPortEntity;
 import dev.industrialthreshold.machine.GatewayBlock;
 import dev.industrialthreshold.machine.GatewayEntity;
 import dev.industrialthreshold.machine.AnchorEntity;
@@ -57,6 +59,10 @@ public final class IndustrialThreshold {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AnchorEntity>> ANCHOR_ENTITY =
             ENTITIES.register("anchor_i", () -> BlockEntityType.Builder.of(AnchorEntity::new, ANCHOR.get()).build(null));
 
+    public static final DeferredBlock<EnergyPortBlock> PORT = BLOCKS.register("energy_port", EnergyPortBlock::new);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyPortEntity>> PORT_ENTITY =
+            ENTITIES.register("energy_port", () -> BlockEntityType.Builder.of(EnergyPortEntity::new, PORT.get()).build(null));
+
     public static final DeferredBlock<GatewayBlock> GATEWAY = BLOCKS.register("gateway", GatewayBlock::new);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GatewayEntity>> GATEWAY_ENTITY =
             ENTITIES.register("gateway", () -> BlockEntityType.Builder.of(GatewayEntity::new, GATEWAY.get()).build(null));
@@ -104,6 +110,7 @@ public final class IndustrialThreshold {
         ITEMS.registerSimpleBlockItem(SUPPRESSOR);
         ITEMS.registerSimpleBlockItem(LAB);
         ITEMS.registerSimpleBlockItem(GATEWAY);
+        ITEMS.registerSimpleBlockItem(PORT);
         ITEMS.registerSimpleBlockItem(ANCHOR);
         ITEMS.registerSimpleBlockItem(THRESHOLD);
         ITEMS.registerSimpleBlockItem(SOURCE);
@@ -152,6 +159,9 @@ public final class IndustrialThreshold {
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, GATEWAY_ENTITY.get(),
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PORT_ENTITY.get(), (be, side) ->
+                be.getLevel() instanceof ServerLevel && side == be.getBlockState()
+                        .getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING).getOpposite() ? be : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, BENCH.get(),
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
     }
@@ -166,6 +176,7 @@ public final class IndustrialThreshold {
             event.accept(SUPPRESSOR.get());
             event.accept(PHASE_CRYSTAL.get());
             event.accept(GATEWAY.get());
+            event.accept(PORT.get());
         }
         if (event.getTabKey() == CreativeModeTabs.OP_BLOCKS && event.hasPermissions()) {
             event.accept(SOURCE.get());

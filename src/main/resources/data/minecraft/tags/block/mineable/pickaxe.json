@@ -3,6 +3,7 @@
   "values": [
     "industrial_threshold:threshold_i",
     "industrial_threshold:gateway",
+    "industrial_threshold:energy_port",
     "industrial_threshold:anchor_i",
     "industrial_threshold:laboratory",
     "industrial_threshold:phase_suppressor"

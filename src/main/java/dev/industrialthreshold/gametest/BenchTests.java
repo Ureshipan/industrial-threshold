@@ -13,6 +13,38 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class BenchTests {
     @GameTest(template = "bench")
+    public static void directionalPortBuffersOnlyAcceptedEnergy(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = h.absolutePos(new BlockPos(1, 1, 1));
+        var facing = Direction.EAST;
+        level.setBlockAndUpdate(pos, IndustrialThreshold.PORT.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, facing));
+        for (var face : Direction.values()) {
+            var capability = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, face);
+            h.assertTrue((capability != null) == (face == facing.getOpposite()), "unexpected port on " + face);
+        }
+        var input = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, facing.getOpposite());
+        h.assertTrue(input.receiveEnergy(Integer.MAX_VALUE, true) == 100000 && input.getEnergyStored() == 0, "simulated receipt changed port");
+        h.assertTrue(input.receiveEnergy(-5, false) == 0 && input.receiveEnergy(80000, false) == 80000
+                && input.receiveEnergy(80000, false) == 20000, "input rate or capacity bypassed");
+        var port = level.getBlockEntity(pos);
+        port.loadCustomOnly(port.saveWithoutMetadata(level.registryAccess()), level.registryAccess());
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(input.getEnergyStored() == 100000, "disconnected port lost energy");
+            level.setBlockAndUpdate(pos.east(), IndustrialThreshold.SINK.get().defaultBlockState());
+            var sink = (BenchEntity) level.getBlockEntity(pos.east());
+            var limits = new net.minecraft.nbt.CompoundTag();
+            limits.putInt("Limit", 7000);
+            sink.loadCustomOnly(limits, level.registryAccess());
+            h.runAfterDelay(3, () -> {
+                h.assertTrue(sink.stored() > 0 && sink.stored() <= 28000 && input.getEnergyStored() + sink.stored() == 100000,
+                        "port lost or duplicated a partial transfer");
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "bench")
     public static void anchorMenuControls(GameTestHelper h) {
         var relative = new BlockPos(1, 1, 1);
         h.setBlock(relative, IndustrialThreshold.ANCHOR.get());
