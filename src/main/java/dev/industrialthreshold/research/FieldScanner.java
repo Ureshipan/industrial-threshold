@@ -36,6 +36,9 @@ public final class FieldScanner extends Item {
         var site = plan.site();
         int dx = player.getBlockX() - site.x(), dz = player.getBlockZ() - site.z();
         int distanceSquared = dx * dx + dz * dz;
+        int strength = distanceSquared > 576 ? 0 : Math.max(1, 100 - (int)(Math.sqrt(distanceSquared) * 4));
+        int bearing = strength == 0 ? 0 : (int)Math.round(Math.toDegrees(Math.atan2(dx, -dz)));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new SignalReading(strength, bearing));
         if (distanceSquared > 36) {
             if (distanceSquared > 576) return Component.translatable("scanner.industrial_threshold.quiet");
             player.playNotifySound(ExpeditionSounds.RESPONSE.get(), SoundSource.PLAYERS, .35f, .85f);

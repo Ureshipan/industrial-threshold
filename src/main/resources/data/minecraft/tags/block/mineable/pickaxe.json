@@ -6,6 +6,7 @@
     "industrial_threshold:energy_port",
     "industrial_threshold:anchor_i",
     "industrial_threshold:laboratory",
-    "industrial_threshold:phase_suppressor"
+    "industrial_threshold:phase_suppressor",
+    "industrial_threshold:sample_bench"
   ]
 }

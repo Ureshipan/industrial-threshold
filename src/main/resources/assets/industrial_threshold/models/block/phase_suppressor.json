@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "minecraft:block/exposed_copper_grate"
+    "side": "industrial_threshold:block/phase_suppressor_panel",
+    "top": "minecraft:block/smooth_stone",
+    "bottom": "minecraft:block/smooth_stone"
   }
 }

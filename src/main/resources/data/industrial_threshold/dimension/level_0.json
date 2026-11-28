@@ -10,16 +10,17 @@
       "lakes": false
     },
     "palette": {
-      "floor": "minecraft:brown_terracotta",
-      "wall": "minecraft:yellow_terracotta",
-      "ceiling": "minecraft:smooth_sandstone",
-      "lamp": "minecraft:sea_lantern"
+      "floor": "industrial_threshold:office_carpet",
+      "wall": "industrial_threshold:office_wallpaper",
+      "ceiling": "industrial_threshold:office_ceiling",
+      "lamp": "industrial_threshold:office_tube"
     },
     "room_weights": {
       "office": 70,
       "cross_corridor": 15,
       "partition": 10,
       "column_hall": 5
-    }
+    },
+    "layout_version": 2
   }
 }

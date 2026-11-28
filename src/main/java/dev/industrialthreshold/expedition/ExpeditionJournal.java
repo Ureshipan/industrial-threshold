@@ -43,7 +43,14 @@ public final class ExpeditionJournal extends Item {
 
     public static void afterTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && inExpedition(player.level())
-                && player.tickCount % 20 == 0) visit(player);
+                && player.tickCount % 20 == 0) {
+            visit(player);
+            var archive = data(player);
+            if (!archive.getBoolean("WatcherSeen") && !player.level().getEntitiesOfClass(dev.industrialthreshold.entity.PhaseWatcher.class,
+                    player.getBoundingBox().inflate(12), w -> player.hasLineOfSight(w) && player.getLookAngle().dot(
+                            w.getEyePosition().subtract(player.getEyePosition()).normalize()) > .6).isEmpty())
+                archive.putBoolean("WatcherSeen", true);
+        }
     }
 
     private static boolean inExpedition(Level level) {
@@ -141,6 +148,7 @@ public final class ExpeditionJournal extends Item {
         pages.add(Component.translatable("journal.industrial_threshold.notes"));
         var notes = archive.getList("Notes", Tag.TAG_STRING);
         for (int i = 0; i < notes.size(); i++) pages.add(Component.literal(notes.getString(i)));
+        if (archive.getBoolean("WatcherSeen")) pages.add(Component.translatable("field.it.encountered"));
         return List.copyOf(pages);
     }
 

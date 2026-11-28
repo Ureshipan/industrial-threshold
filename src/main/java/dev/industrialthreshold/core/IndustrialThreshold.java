@@ -38,6 +38,11 @@ public final class IndustrialThreshold {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> WALLPAPER = BLOCKS.registerSimpleBlock("office_wallpaper", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.YELLOW_TERRACOTTA));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> CARPET = BLOCKS.registerSimpleBlock("office_carpet", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.BROWN_WOOL));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> TILE = BLOCKS.registerSimpleBlock("office_ceiling", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> TUBE = BLOCKS.registerSimpleBlock("office_tube", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SEA_LANTERN));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> CABINET = BLOCKS.registerSimpleBlock("service_cabinet", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK));
     public static final DeferredBlock<BenchBlock> SOURCE = BLOCKS.register("debug_source", BenchBlock::new);
     public static final DeferredBlock<BenchBlock> SINK = BLOCKS.register("debug_sink", BenchBlock::new);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BenchEntity>> BENCH =
@@ -47,6 +52,7 @@ public final class IndustrialThreshold {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ThresholdEntity>> THRESHOLD_ENTITY =
             ENTITIES.register("threshold_i", () -> BlockEntityType.Builder.of(ThresholdEntity::new, THRESHOLD.get()).build(null));
 
+    public static final DeferredBlock<dev.industrialthreshold.machine.SampleBenchBlock> SAMPLE_BENCH = BLOCKS.register("sample_bench", dev.industrialthreshold.machine.SampleBenchBlock::new);
     public static final DeferredBlock<LaboratoryBlock> LAB = BLOCKS.register("laboratory", LaboratoryBlock::new);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LaboratoryEntity>> LAB_ENTITY =
             ENTITIES.register("laboratory", () -> BlockEntityType.Builder.of(LaboratoryEntity::new, LAB.get()).build(null));
@@ -103,12 +109,14 @@ public final class IndustrialThreshold {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.reality.StabilityService::onChunkUnload);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::onPlayerClone);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ExpeditionJournal::afterTick);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.machine.ThresholdFrame::leaveFrame);
         var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
         generators.register("level_1_v1", () -> dev.industrialthreshold.worldgen.WarehouseGenerator.TYPE);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);
         ITEMS.registerSimpleBlockItem(SUPPRESSOR);
         ITEMS.registerSimpleBlockItem(LAB);
+        ITEMS.registerSimpleBlockItem(SAMPLE_BENCH);
         ITEMS.registerSimpleBlockItem(GATEWAY);
         ITEMS.registerSimpleBlockItem(PORT);
         ITEMS.registerSimpleBlockItem(ANCHOR);
@@ -173,6 +181,7 @@ public final class IndustrialThreshold {
             event.accept(THRESHOLD.get());
             event.accept(ANCHOR.get());
             event.accept(LAB.get());
+            event.accept(SAMPLE_BENCH.get());
             event.accept(SUPPRESSOR.get());
             event.accept(PHASE_CRYSTAL.get());
             event.accept(GATEWAY.get());

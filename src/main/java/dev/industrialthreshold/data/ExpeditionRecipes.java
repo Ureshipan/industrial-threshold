@@ -31,6 +31,9 @@ public final class ExpeditionRecipes extends RecipeProvider {
                 .pattern("ICI").pattern("CRC")
                 .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT).define('R', Items.REDSTONE)
                 .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.SAMPLE_BENCH.get())
+                .pattern("GGG").pattern("I I").define('G', Items.GLASS_PANE).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_glass", has(Items.GLASS_PANE)).save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.LAB.get())
                 .pattern("GAG").pattern("CRC").pattern("III")
                 .define('G', Items.GLASS).define('A', Items.AMETHYST_SHARD).define('C', Items.COPPER_INGOT)

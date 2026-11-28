@@ -12,6 +12,8 @@ public record SectorPlan(long seed, int sectorX, int sectorZ) {
         return mix(mix(mix(seed ^ domain) ^ x) ^ z);
     }
 
+    long detail(int bayX, int bayZ) { return hash(bayX, bayZ, 71); }
+
     private long room(int x, int z) {
         return hash(8L * sectorX + x, 8L * sectorZ + z, 1);
     }

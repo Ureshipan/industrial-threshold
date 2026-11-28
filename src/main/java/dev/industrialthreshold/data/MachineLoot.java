@@ -26,7 +26,7 @@ public final class MachineLoot extends BlockLootSubProvider {
     @Override
     protected Iterable<Block> getKnownBlocks() {
         return List.of(IndustrialThreshold.THRESHOLD.get(), IndustrialThreshold.GATEWAY.get(),
-                IndustrialThreshold.PORT.get(), IndustrialThreshold.ANCHOR.get(), IndustrialThreshold.LAB.get(), IndustrialThreshold.SUPPRESSOR.get());
+                IndustrialThreshold.SAMPLE_BENCH.get(), IndustrialThreshold.PORT.get(), IndustrialThreshold.ANCHOR.get(), IndustrialThreshold.LAB.get(), IndustrialThreshold.SUPPRESSOR.get());
     }
 
     @Override

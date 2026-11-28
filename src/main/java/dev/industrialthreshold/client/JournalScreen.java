@@ -12,7 +12,9 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 @EventBusSubscriber(modid = IndustrialThreshold.ID, value = Dist.CLIENT)
 public final class JournalScreen {
     @SubscribeEvent public static void register(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(dev.industrialthreshold.research.SignalReading.TYPE,
+                dev.industrialthreshold.research.SignalReading.CODEC, (reading, context) -> OfficeInstrument.read(reading));
         event.registrar("1").playToClient(JournalPages.TYPE, JournalPages.CODEC, (payload, context) ->
-                Minecraft.getInstance().setScreen(new BookViewScreen(new BookViewScreen.BookAccess(payload.pages()))));
+                Minecraft.getInstance().setScreen(new FieldDesk(payload.pages())));
     }
 }

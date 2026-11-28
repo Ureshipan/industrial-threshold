@@ -69,7 +69,15 @@ public final class LevelZeroTests {
             visitor.setShiftKeyDown(false);
             useBlock(owner, portalPos);
             useBlock(visitor, portalPos);
+            for (int y = 1; y <= 3; y++) {
+                home.setBlockAndUpdate(portalPos.above(y).east(), Blocks.IRON_BLOCK.defaultBlockState());
+                home.setBlockAndUpdate(portalPos.above(y).west(), Blocks.IRON_BLOCK.defaultBlockState());
+            }
+            home.setBlockAndUpdate(portalPos.above(3), Blocks.COPPER_BLOCK.defaultBlockState());
             useBlock(owner, portalPos);
+            test.assertTrue(owner.level() == home, "assembled arch teleported before crossing");
+            var frameState = home.getBlockState(portalPos);
+            frameState.getBlock().stepOn(home, portalPos, frameState, owner);
             test.assertTrue(visitor.level() == remote && owner.level() == remote, "two-player powered entry failed");
             test.assertTrue(portal.getEnergyStored() == 20_000_000, "opening cost charged more than once");
             owner.setPos(remotePos.getX() + .5, remotePos.getY(), remotePos.getZ() - 1);
@@ -225,11 +233,11 @@ public final class LevelZeroTests {
             var east = west.east();
             boolean doorway = level.getBlockState(west).isAir();
             test.assertTrue(doorway == level.getBlockState(east).isAir(), "asymmetric seam at " + west);
-            test.assertTrue(level.getBlockState(east.below()).is(Blocks.BROWN_TERRACOTTA), "missing floor");
+            test.assertTrue(level.getBlockState(east.below()).is(IndustrialThreshold.CARPET.get()), "missing floor");
             test.assertTrue(level.getBlockState(west.above(5)).is(Blocks.BEDROCK), "missing shell");
             if (doorway) open++;
         }
-        test.assertTrue(open == 2, "expected one two-block doorway, got " + open);
+        test.assertTrue(open == 4, "expected one four-block doorway, got " + open);
         LogUtils.getLogger().info("M1_SEAM_VERIFIED");
         test.succeed();
     }

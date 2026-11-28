@@ -22,6 +22,10 @@ public final class ThresholdBlock extends Block implements EntityBlock {
                 return net.minecraft.world.InteractionResult.CONSUME;
             }
             if (gate.state() == ThresholdController.State.OPEN && player instanceof net.minecraft.server.level.ServerPlayer traveler) {
+                if (ThresholdFrame.assembled(level,pos)) {
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("field.it.walk_in"),true);
+                    return net.minecraft.world.InteractionResult.CONSUME;
+                }
                 try {
                     dev.industrialthreshold.expedition.ThresholdTravel.enter(traveler,gate);
                 } catch (com.mojang.brigadier.exceptions.CommandSyntaxException failure) {
@@ -34,6 +38,12 @@ public final class ThresholdBlock extends Block implements EntityBlock {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(key,gate.getEnergyStored()),true);
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override public void stepOn(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.Entity entity) {
+        super.stepOn(level,pos,state,entity);
+        if (entity instanceof net.minecraft.server.level.ServerPlayer player && level.getBlockEntity(pos) instanceof ThresholdEntity gate)
+            ThresholdFrame.cross(player,pos,gate);
     }
 
     @Override

@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "minecraft:block/crafter_east"
+    "side": "industrial_threshold:block/laboratory_panel",
+    "top": "minecraft:block/smooth_stone",
+    "bottom": "minecraft:block/smooth_stone"
   }
 }

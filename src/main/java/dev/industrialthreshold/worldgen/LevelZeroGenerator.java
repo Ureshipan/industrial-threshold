@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.industrialthreshold.topology.SectorPlan;
 import dev.industrialthreshold.topology.RoomWeights;
+import dev.industrialthreshold.topology.OfficeBay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -24,14 +25,17 @@ public final class LevelZeroGenerator extends FlatLevelSource {
     public static final MapCodec<LevelZeroGenerator> TYPE = RecordCodecBuilder.mapCodec(instance -> instance.group(
             FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(LevelZeroGenerator::settings),
             RoomPalette.CODEC.optionalFieldOf("palette", RoomPalette.DEFAULT).forGetter(generator -> generator.palette),
-            RoomWeightsCodec.CODEC.optionalFieldOf("room_weights", RoomWeights.DEFAULT).forGetter(generator -> generator.weights)
+            RoomWeightsCodec.CODEC.optionalFieldOf("room_weights", RoomWeights.DEFAULT).forGetter(generator -> generator.weights),
+            com.mojang.serialization.Codec.intRange(1, 2).optionalFieldOf("layout_version", 1).forGetter(generator -> generator.layoutVersion)
     ).apply(instance, LevelZeroGenerator::new));
+    private final int layoutVersion;
     private final RoomPalette palette;
     private final RoomWeights weights;
     private static final ResourceLocation SALT = ResourceLocation.fromNamespaceAndPath("industrial_threshold", "level_0_v1");
 
-    public LevelZeroGenerator(FlatLevelGeneratorSettings settings, RoomPalette palette, RoomWeights weights) {
+    public LevelZeroGenerator(FlatLevelGeneratorSettings settings, RoomPalette palette, RoomWeights weights, int layoutVersion) {
         super(settings);
+        this.layoutVersion = layoutVersion;
         this.palette = palette;
         this.weights = weights;
     }
@@ -42,7 +46,15 @@ public final class LevelZeroGenerator extends FlatLevelSource {
         return new SectorPlan(seed, Math.floorDiv(x,64), Math.floorDiv(z,64));
     }
 
-    private boolean wall(SectorPlan plan, int x, int z) {
+    private boolean wall(SectorPlan plan, OfficeBay bay, int x, int z) {
+        int sx = x & 63, sz = z & 63;
+        if (layoutVersion == 2) {
+            if (sx == 0 || sx == 63) return !((sz & 7) >= 2 && (sz & 7) <= 5
+                    && (sx == 0 ? plan.west(0, sz/8) : plan.east(7, sz/8)));
+            if (sz == 0 || sz == 63) return !((sx & 7) >= 2 && (sx & 7) <= 5
+                    && (sz == 0 ? plan.north(sx/8, 0) : plan.south(sx/8, 7)));
+            return bay.solid(x, z);
+        }
         int u = Math.floorMod(x,8), v = Math.floorMod(z,8);
         int roomX = Math.floorMod(x,64)/8, roomZ = Math.floorMod(z,64)/8;
         boolean doorwayX = u == 3 || u == 4;
@@ -54,25 +66,30 @@ public final class LevelZeroGenerator extends FlatLevelSource {
                 || (v == 7 && !(doorwayX && plan.south(roomX,roomZ)));
     }
 
-    private Block material(int x, int y, int z, boolean wall) {
+    private Block material(int x, int y, int z, boolean wall, OfficeBay bay) {
         return switch (y) {
             case 63,70 -> Blocks.BEDROCK;
             case 64 -> palette.floor();
-            case 69 -> (x & 7) == 4 && (z & 7) == 4 ? palette.lamp() : palette.ceiling();
-            default -> wall ? palette.wall() : Blocks.AIR;
+            case 69 -> ((x & 7) == 4 || layoutVersion == 2 && (x & 7) == 5) && (z & 7) == 4 ? palette.lamp() : palette.ceiling();
+            default -> {
+                if (layoutVersion == 2 && !wall && bay.landmark() && y == 65 && (x & 15) == 10 && (z & 15) == 2)
+                    yield dev.industrialthreshold.core.IndustrialThreshold.CABINET.get();
+                yield wall ? palette.wall() : Blocks.AIR;
+            }
         };
     }
 
     @Override public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
         int originX = chunk.getPos().getMinBlockX(), originZ = chunk.getPos().getMinBlockZ();
         var plan = plan(random, originX, originZ);
+        var bay = OfficeBay.at(plan, originX, originZ, weights);
         var pos = new BlockPos.MutableBlockPos();
         var surface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
         var floor = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
-            boolean wall = wall(plan, originX+x, originZ+z);
+            boolean wall = wall(plan, bay, originX+x, originZ+z);
             for (int y = 63; y <= 70; y++) {
-                var state = material(originX+x,y,originZ+z,wall).defaultBlockState();
+                var state = material(originX+x,y,originZ+z,wall,bay).defaultBlockState();
                 if (state.isAir()) continue;
                 chunk.setBlockState(pos.set(originX+x,y,originZ+z),state,false);
                 surface.update(x,y,z,state);
@@ -87,9 +104,11 @@ public final class LevelZeroGenerator extends FlatLevelSource {
     @Override public NoiseColumn getBaseColumn(int x,int z,LevelHeightAccessor level,RandomState random) {
         BlockState[] column = new BlockState[level.getHeight()];
         Arrays.fill(column, Blocks.AIR.defaultBlockState());
-        boolean wall = wall(plan(random,x,z),x,z);
+        var plan = plan(random,x,z);
+        var bay = OfficeBay.at(plan, x, z, weights);
+        boolean wall = wall(plan,bay,x,z);
         for (int y = 63; y <= 70; y++) if (!level.isOutsideBuildHeight(y))
-            column[y-level.getMinBuildHeight()] = material(x,y,z,wall).defaultBlockState();
+            column[y-level.getMinBuildHeight()] = material(x,y,z,wall,bay).defaultBlockState();
         return new NoiseColumn(level.getMinBuildHeight(),column);
     }
 }

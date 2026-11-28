@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "industrial_threshold:block/sample_bench"
+    }
+  }
+}
