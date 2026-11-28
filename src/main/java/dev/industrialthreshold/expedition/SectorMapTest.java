@@ -14,6 +14,19 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class SectorMapTest {
     @GameTest(template = "bench")
+    public static void scanAssignmentChecksTheBayInsideTheBorder(GameTestHelper test) {
+        var border = new net.minecraft.world.level.border.WorldBorder();
+        long target = ChunkPos.asLong(-2, -2);
+        border.setCenter(-95.5, -95.5);
+        border.setSize(24);
+        test.assertTrue(WarehouseSurvey.targetFits(border, target, false), "sector center outside test border");
+        test.assertTrue(!WarehouseSurvey.targetFits(border, target, true), "scanner assigned an inaccessible bay");
+        border.setCenter(-118.5, -119.5);
+        test.assertTrue(WarehouseSurvey.targetFits(border, target, true), "accessible scanner bay was rejected");
+        test.succeed();
+    }
+
+    @GameTest(template = "bench")
     public static void refreshesObservedDirectionAndBoundsDoorHistory(GameTestHelper test) {
         var archive = new CompoundTag();
         var door = new net.minecraft.core.BlockPos(-28, 65, 36);

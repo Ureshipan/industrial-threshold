@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.border.WorldBorder;
 
 public final class WarehouseSurvey {
     private static final String EFFECT = "industrial_threshold:warehouse_communications";
@@ -19,13 +20,21 @@ public final class WarehouseSurvey {
     static void accept(ServerPlayer player) {
         var archive = ExpeditionJournal.data(player);
         var ledger = DiscoveryClaims.get(player.serverLevel());
-        if (!ledger.unlocked(EFFECT) || current(player, archive).isPresent()) return;
+        if (!ledger.unlocked(EFFECT)) return;
+        var border = player.serverLevel().getWorldBorder();
+        var active = current(player, archive);
+        if (active.isPresent()) {
+            var survey = active.get();
+            if (survey.getBoolean("Observed") || targetFits(border, survey.getLong("Target"), survey.getBoolean("Scan"))) return;
+            archive.remove(ACTIVE);
+        }
         var sector = ExpeditionJournal.address(player);
         long number = archive.getLong(COUNT);
         var id = player.getUUID();
         var random = new SplittableRandom(player.serverLevel().getSeed() ^ id.getMostSignificantBits()
                 ^ Long.rotateLeft(id.getLeastSignificantBits(), 23) ^ sector ^ Long.rotateLeft(number, 33));
         int start = random.nextInt(24);
+        int task = random.nextInt(3);
         // Traverse the perimeter of a square three sectors from the point of departure.
         for (int i = 0; i < 24; i++) {
             int slot = (start + i) % 24;
@@ -34,10 +43,9 @@ public final class WarehouseSurvey {
             int z = ChunkPos.getZ(sector) + switch (slot / 6) { case 0 -> -3; case 1 -> along; case 2 -> 3; default -> -along; };
             long target = ChunkPos.asLong(x, z);
             if (number > 0 && archive.getLong("LastWarehouseReport") == target) continue;
-            if (!player.serverLevel().getWorldBorder().isWithinBounds(x * 64.0 + 32, z * 64.0 + 32)) continue;
+            if (!targetFits(border, target, task == 0)) continue;
             var survey = new CompoundTag();
             survey.putLong("Target", target);
-            int task = random.nextInt(3);
             survey.putBoolean("Scan", task == 0);
             survey.putBoolean("Anchor", task == 1);
             survey.putLong("Evacuations", ledger.evacuationCount(id));
@@ -76,6 +84,12 @@ public final class WarehouseSurvey {
 
     private static int scanZ(long target) {
         return ChunkPos.getZ(target) * 64 + 8;
+    }
+
+    static boolean targetFits(WorldBorder border, long target, boolean scan) {
+        double x = scan ? scanX(target) + .5 : ChunkPos.getX(target) * 64.0 + 32.5;
+        double z = scan ? scanZ(target) + .5 : ChunkPos.getZ(target) * 64.0 + 32.5;
+        return border.isWithinBounds(x - .3, z - .3) && border.isWithinBounds(x + .3, z + .3);
     }
 
     public static Component scan(ServerPlayer player) {
