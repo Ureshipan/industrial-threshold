@@ -47,8 +47,12 @@ def boot(server, log_name, expected_saved=None):
                             send("setworldspawn 0 200 0\nforceload add 0 0\nsetblock 0 200 0 industrial_threshold:debug_sink\nsetblock 1 200 0 industrial_threshold:debug_source")
                         send("execute positioned 32 160 0 run test runall")
                     else:
-                        send("stop")
-                        stopping = True
+                        send("execute positioned 32 160 0 run test run negativesectorseam")
+                if "M1_SEAM_VERIFIED" in line and not args.sq:
+                    send("stop")
+                    stopping = True
+                if "negativesectorseam failed" in line:
+                    raise RuntimeError(line.strip())
                 if "SQ_MEASURE " in line:
                     if not measurements:
                         if expected_saved is None:

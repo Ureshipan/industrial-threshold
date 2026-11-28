@@ -29,6 +29,9 @@ public final class IndustrialThreshold {
             ENTITIES.register("debug_port", () -> BlockEntityType.Builder.of(BenchEntity::new, SOURCE.get(), SINK.get()).build(null));
 
     public IndustrialThreshold(IEventBus bus) {
+        var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
+        generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
+        generators.register(bus);
         ITEMS.registerSimpleBlockItem(SOURCE);
         ITEMS.registerSimpleBlockItem(SINK);
         BLOCKS.register(bus);
@@ -36,6 +39,9 @@ public final class IndustrialThreshold {
         ENTITIES.register(bus);
         bus.addListener(IndustrialThreshold::capabilities);
         bus.addListener(IndustrialThreshold::creativeItems);
+        if (!Boolean.getBoolean("neoforge.gameTestServer")) {
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.LevelZeroTests.class));
+        }
         if (Boolean.getBoolean("industrial_threshold.sqTest")) {
             bus.addListener((RegisterGameTestsEvent event) ->
                     event.register(SqTests.class));
