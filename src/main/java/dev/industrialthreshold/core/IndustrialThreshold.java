@@ -90,6 +90,7 @@ public final class IndustrialThreshold {
         ITEMS.registerSimpleBlockItem(THRESHOLD);
         ITEMS.registerSimpleBlockItem(SOURCE);
         ITEMS.registerSimpleBlockItem(SINK);
+        ExpeditionSounds.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         MENUS.register(bus);

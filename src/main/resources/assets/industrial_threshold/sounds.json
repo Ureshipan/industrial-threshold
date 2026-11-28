@@ -1,0 +1,20 @@
+{
+  "scanner_response": {
+    "subtitle": "subtitles.industrial_threshold.scanner_response",
+    "sounds": [
+      "industrial_threshold:scanner_response"
+    ]
+  },
+  "sample_recorded": {
+    "subtitle": "subtitles.industrial_threshold.sample_recorded",
+    "sounds": [
+      "industrial_threshold:sample_recorded"
+    ]
+  },
+  "analysis_complete": {
+    "subtitle": "subtitles.industrial_threshold.analysis_complete",
+    "sounds": [
+      "industrial_threshold:analysis_complete"
+    ]
+  }
+}

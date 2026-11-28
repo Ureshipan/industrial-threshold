@@ -109,7 +109,10 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
         if (!dev.industrialthreshold.reality.StabilityService.researchAllowed(server, worldPosition) || stored < price) return;
         stored -= price;
         if (--remaining == 0) {
-            archive.complete(research, unlock);
+            if (archive.complete(research, unlock)) {
+                server.playSound(null, worldPosition, dev.industrialthreshold.core.ExpeditionSounds.ANALYSIS.get(),
+                        net.minecraft.sounds.SoundSource.BLOCKS, .55f, 1);
+            }
             research = unlock = "";
         }
         setChanged();

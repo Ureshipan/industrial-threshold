@@ -85,5 +85,8 @@
   "journal.industrial_threshold.available": "Ready for analysis",
   "research.industrial_threshold.signal_analysis": "Signal analysis",
   "research.industrial_threshold.recurrence_analysis": "Recurrence analysis",
-  "research.industrial_threshold.phase_analysis": "Phase analysis"
+  "research.industrial_threshold.phase_analysis": "Phase analysis",
+  "subtitles.industrial_threshold.scanner_response": "Scanner pulses",
+  "subtitles.industrial_threshold.sample_recorded": "Sample recorded",
+  "subtitles.industrial_threshold.analysis_complete": "Laboratory chimes"
 }

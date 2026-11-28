@@ -85,5 +85,8 @@
   "journal.industrial_threshold.available": "Доступен анализ",
   "research.industrial_threshold.signal_analysis": "Анализ сигнала",
   "research.industrial_threshold.recurrence_analysis": "Анализ повторения",
-  "research.industrial_threshold.phase_analysis": "Фазовый анализ"
+  "research.industrial_threshold.phase_analysis": "Фазовый анализ",
+  "subtitles.industrial_threshold.scanner_response": "Импульс сканера",
+  "subtitles.industrial_threshold.sample_recorded": "Образец записан",
+  "subtitles.industrial_threshold.analysis_complete": "Сигнал лаборатории"
 }

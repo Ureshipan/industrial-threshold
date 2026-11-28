@@ -1,5 +1,7 @@
 package dev.industrialthreshold.research;
 
+import dev.industrialthreshold.core.ExpeditionSounds;
+import net.minecraft.sounds.SoundSource;
 import dev.industrialthreshold.expedition.ThresholdTravel;
 import dev.industrialthreshold.worldgen.LevelZeroGenerator;
 import net.minecraft.network.chat.Component;
@@ -34,10 +36,13 @@ public final class FieldScanner extends Item {
         int dx = player.getBlockX() - site.x(), dz = player.getBlockZ() - site.z();
         int distanceSquared = dx * dx + dz * dz;
         if (distanceSquared > 36) {
-            return Component.translatable(distanceSquared <= 576 ? "scanner.industrial_threshold.weak" : "scanner.industrial_threshold.quiet");
+            if (distanceSquared > 576) return Component.translatable("scanner.industrial_threshold.quiet");
+            player.playNotifySound(ExpeditionSounds.RESPONSE.get(), SoundSource.PLAYERS, .35f, .85f);
+            return Component.translatable("scanner.industrial_threshold.weak");
         }
         if (Math.floorDiv(player.getBlockX(), 8) != Math.floorDiv(site.x(), 8)
                 || Math.floorDiv(player.getBlockZ(), 8) != Math.floorDiv(site.z(), 8)) {
+            player.playNotifySound(ExpeditionSounds.RESPONSE.get(), SoundSource.PLAYERS, .45f, 1.15f);
             return Component.translatable("scanner.industrial_threshold.strong");
         }
         long address = net.minecraft.world.level.ChunkPos.asLong(plan.sectorX(), plan.sectorZ());
@@ -50,6 +55,7 @@ public final class FieldScanner extends Item {
         var name = sample.getHoverName();
         if (!player.getInventory().add(sample)) return Component.translatable("scanner.industrial_threshold.full");
         claims.record(address);
+        player.playNotifySound(ExpeditionSounds.SAMPLE.get(), SoundSource.PLAYERS, .45f, 1);
         return Component.translatable("scanner.industrial_threshold.collected", name);
     }
 }
