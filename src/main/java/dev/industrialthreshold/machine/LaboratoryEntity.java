@@ -133,6 +133,8 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
         stored -= price;
         if (--remaining == 0) {
             if (archive.complete(research, unlock)) {
+                var explorer = server.getServer().getPlayerList().getPlayer(operator);
+                if (explorer != null) dev.industrialthreshold.expedition.ExpeditionJournal.remind(explorer);
                 server.playSound(null, worldPosition, dev.industrialthreshold.core.ExpeditionSounds.ANALYSIS.get(),
                         net.minecraft.sounds.SoundSource.BLOCKS, .55f, 1);
             }

@@ -1,0 +1,35 @@
+{
+  "type": "industrial_threshold:deep_interior",
+  "generator": {
+    "type": "industrial_threshold:deep_v1",
+    "settings": {
+      "biome": "minecraft:the_void",
+      "layers": [],
+      "structure_overrides": [],
+      "features": false,
+      "lakes": false
+    },
+    "palette": {
+      "floor": "minecraft:stone",
+      "wall": "minecraft:bricks",
+      "ceiling": "minecraft:gray_concrete",
+      "lamp": "minecraft:sea_lantern"
+    },
+    "landscape": "station",
+    "profile": {
+      "variant_weights": [
+        2,
+        3,
+        1,
+        3,
+        2
+      ],
+      "landmarks": [
+        "switchboard"
+      ],
+      "ambience": "minecraft:block.beacon.ambient",
+      "equipment_factor": 1.1,
+      "encounter_interval": 0
+    }
+  }
+}

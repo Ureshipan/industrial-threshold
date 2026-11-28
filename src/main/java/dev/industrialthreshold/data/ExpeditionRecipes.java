@@ -19,6 +19,16 @@ public final class ExpeditionRecipes extends RecipeProvider {
     }
 
     @Override protected void buildRecipes(RecipeOutput output) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.RELAY.get())
+                .pattern(" L ").pattern("CPC").pattern("IRI").define('L', Items.LIGHTNING_ROD)
+                .define('C', Items.COPPER_INGOT).define('P', IndustrialThreshold.PORT.get())
+                .define('I', Items.IRON_INGOT).define('R', Items.REPEATER)
+                .unlockedBy("has_port", has(IndustrialThreshold.PORT.get())).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.DRILL.get())
+                .pattern("IAI").pattern("GPG").pattern(" D ").define('I', Items.IRON_BLOCK)
+                .define('A', IndustrialThreshold.PHASE_CRYSTAL.get()).define('G', Items.COPPER_BLOCK)
+                .define('P', IndustrialThreshold.PORT.get()).define('D', Items.DIAMOND_PICKAXE)
+                .unlockedBy("has_port", has(IndustrialThreshold.PORT.get())).save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.SUPPRESSOR.get())
                 .pattern("CAC").pattern("ARA").pattern("III")
                 .define('C', Items.COPPER_BLOCK).define('A', IndustrialThreshold.PHASE_CRYSTAL.get())

@@ -25,12 +25,12 @@ public final class StructureProtection {
                     .serialize(Codec.LONG.listOf()).build());
 
     private static boolean generated(ServerLevel level, BlockPos pos) {
-        if (pos.getY() < 63 || pos.getY() > 75) return false;
+        if (pos.getY() < 56 || pos.getY() > 75) return false;
         var source = level.getChunkSource();
         var generator = source.getGenerator();
-        if (!(generator instanceof LevelZeroGenerator || generator instanceof WarehouseGenerator)) return false;
+        if (!(generator instanceof LevelZeroGenerator || generator instanceof WarehouseGenerator || generator instanceof DeepGenerator)) return false;
         var state = level.getBlockState(pos);
-        if (state.isAir()) return false;
+        if (state.isAir() || !state.getFluidState().isEmpty()) return false;
         var original = generator.getBaseColumn(pos.getX(), pos.getZ(), level, source.randomState()).getBlock(pos.getY());
         return state.is(original.getBlock());
     }
@@ -69,7 +69,7 @@ public final class StructureProtection {
     @SubscribeEvent public static void piston(PistonEvent.Pre event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         var generator = level.getChunkSource().getGenerator();
-        if (!(generator instanceof LevelZeroGenerator || generator instanceof WarehouseGenerator)) return;
+        if (!(generator instanceof LevelZeroGenerator || generator instanceof WarehouseGenerator || generator instanceof DeepGenerator)) return;
         var move = event.getStructureHelper();
         if (move != null && move.resolve() && (move.getToPush().stream().anyMatch(pos -> protectedAt(level, pos))
                 || move.getToDestroy().stream().anyMatch(pos -> protectedAt(level, pos)))) event.setCanceled(true);

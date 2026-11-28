@@ -12,9 +12,10 @@ import net.minecraft.world.item.ItemStack;
 
 final class FieldDesk extends Screen {
     private final List<Component> notes;
-    private int page;
-    private boolean benchPlan;
+    private int page = 4;
+    private int diagram;
     private Button diagrams;
+    private Button objectiveButton;
     FieldDesk(List<Component> notes) {
         super(Component.translatable("field.it.title"));
         this.notes=notes;
@@ -22,8 +23,10 @@ final class FieldDesk extends Screen {
 
     @Override protected void init() {
         int left=width/2-136, y=height/2+62;
+        objectiveButton = addRenderableWidget(Button.builder(Component.translatable("mission.it.title"), b -> page=4)
+                .bounds(left+158,height/2-81,108,18).build());
         diagrams = addRenderableWidget(Button.builder(Component.translatable("field.it.assembly"), b -> {
-            if (page == 3) benchPlan = !benchPlan;
+            if (page == 3) diagram = (diagram+1)%3;
             page = 3;
         }).bounds(left+158,height/2-81,108,18).build());
         for (int i=0;i<3;i++) {
@@ -40,11 +43,16 @@ final class FieldDesk extends Screen {
         int l=width/2-136,t=height/2-84;
         g.fill(l,t,l+272,t+144,0xff24302b);
         g.drawString(font, title,l+9,t+8,0xffffdf9c,false);
-        if (page==0 && minecraft.player.level().dimension()==ThresholdTravel.LEVEL_ZERO) {
+        var mission = notes.getLast();
+        if (page == 4) {
+            g.renderItem(IndustrialThreshold.JOURNAL.toStack(), l+12,t+34);
+            g.drawString(font,Component.translatable("mission.it.title"),l+35,t+39,0xffffdc82,false);
+            g.drawWordWrap(font,mission,l+14,t+60,244,0xffe6e7d3);
+        } else if (page==0 && minecraft.player.level().dimension()==ThresholdTravel.LEVEL_ZERO) {
             OfficeInstrument.map(g,l+66,t+82,18,3);
-            g.drawWordWrap(font,Component.translatable("field.it.map_help"),l+131,t+36,132,0xffe1e5d4);
+            g.drawWordWrap(font,Component.translatable("field.it.map_help"),l+131,t+23,132,0xffe1e5d4);
             var pos=minecraft.player.blockPosition();
-            g.drawString(font,"X "+pos.getX()+"   Z "+pos.getZ(),l+131,t+117,0xffffdc82,false);
+            g.drawString(font,"X "+pos.getX()+"   Z "+pos.getZ(),l+131,t+131,0xffffdc82,false);
         } else if (page == 0) {
             g.drawWordWrap(font, Component.translatable("field.it.map_base"), l+14, t+45, 244, 0xffe1e5d4);
         } else if (page == 3) {
@@ -69,15 +77,20 @@ final class FieldDesk extends Screen {
                 g.drawWordWrap(font,Component.translatable("field.it."+key),l+34,y,228,0xffe6e7d3);
             }
         }
+        objectiveButton.visible = page == 0 || page == 2;
         diagrams.visible = page == 1 || page == 3;
         diagrams.setMessage(Component.translatable(page == 3 ? "field.it.next_plan" : "field.it.assembly"));
         for (var widget : renderables) widget.render(g,mouseX,mouseY,partial);
     }
     private void drawAssembly(GuiGraphics g, int left, int top) {
         int x = left + 17, y = top + 47;
-        g.drawString(font, Component.translatable(benchPlan ? "field.it.bench" : "field.it.arch"),
+        g.drawString(font, Component.translatable(diagram == 2 ? "deep.it.pump" : diagram == 1 ? "field.it.bench" : "field.it.arch"),
                 left+10, top+28, 0xffffdc82, false);
-        if (benchPlan) {
+        if (diagram == 2) {
+            g.renderItem(new ItemStack(net.minecraft.world.item.Items.WET_SPONGE),x+18,y);
+            g.renderItem(IndustrialThreshold.RELAY.toStack(),x+18,y+18);
+            g.renderItem(new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET),x+18,y+36);
+        } else if (diagram == 1) {
             g.renderItem(IndustrialThreshold.LAB.toStack(), x, y);
             g.renderItem(IndustrialThreshold.SAMPLE_BENCH.toStack(), x+18, y);
         } else {
@@ -89,7 +102,7 @@ final class FieldDesk extends Screen {
             g.renderItem(new ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK), x+18, y);
             g.renderItem(IndustrialThreshold.THRESHOLD.toStack(), x+18, y+54);
         }
-        g.drawWordWrap(font, Component.translatable(benchPlan ? "field.it.bench_help_plan" : "field.it.arch_help"),
+        g.drawWordWrap(font, Component.translatable(diagram == 2 ? "deep.it.pump_help" : diagram == 1 ? "field.it.bench_help_plan" : "field.it.arch_help"),
                 left+89, y+2, 171, 0xffe6e7d3);
     }
 

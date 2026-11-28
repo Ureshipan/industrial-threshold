@@ -18,6 +18,10 @@ import dev.industrialthreshold.machine.BenchBlock;
 import dev.industrialthreshold.machine.ThresholdBlock;
 import dev.industrialthreshold.machine.ThresholdEntity;
 import dev.industrialthreshold.machine.BenchEntity;
+import dev.industrialthreshold.machine.SurveyDrill;
+import dev.industrialthreshold.machine.SurveyRelay;
+import dev.industrialthreshold.entity.SurveyContact;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -43,10 +47,21 @@ public final class IndustrialThreshold {
     public static final DeferredBlock<net.minecraft.world.level.block.Block> TILE = BLOCKS.registerSimpleBlock("office_ceiling", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE));
     public static final DeferredBlock<net.minecraft.world.level.block.Block> TUBE = BLOCKS.registerSimpleBlock("office_tube", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SEA_LANTERN));
     public static final DeferredBlock<net.minecraft.world.level.block.Block> CABINET = BLOCKS.registerSimpleBlock("service_cabinet", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> PIPE =
+            BLOCKS.register("thermal_pipe", dev.industrialthreshold.worldgen.ThermalPipeBlock::new);
     public static final DeferredBlock<BenchBlock> SOURCE = BLOCKS.register("debug_source", BenchBlock::new);
     public static final DeferredBlock<BenchBlock> SINK = BLOCKS.register("debug_sink", BenchBlock::new);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BenchEntity>> BENCH =
             ENTITIES.register("debug_port", () -> BlockEntityType.Builder.of(BenchEntity::new, SOURCE.get(), SINK.get()).build(null));
+
+    public static final DeferredBlock<SurveyRelay> RELAY =
+            BLOCKS.register("survey_relay", SurveyRelay::new);
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<SurveyRelay.Node>> NODE =
+            ENTITIES.register("survey_relay", () -> BlockEntityType.Builder.of(SurveyRelay.Node::new, RELAY.get()).build(null));
+    public static final DeferredBlock<SurveyDrill> DRILL =
+            BLOCKS.register("survey_drill", SurveyDrill::new);
+    public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<SurveyDrill.Drive>> DRIVE =
+            ENTITIES.register("survey_drill", () -> BlockEntityType.Builder.of(SurveyDrill.Drive::new, DRILL.get()).build(null));
 
     public static final DeferredBlock<ThresholdBlock> THRESHOLD = BLOCKS.register("threshold_i", ThresholdBlock::new);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ThresholdEntity>> THRESHOLD_ENTITY =
@@ -89,6 +104,14 @@ public final class IndustrialThreshold {
                     dev.industrialthreshold.entity.PhaseWatcher::new, net.minecraft.world.entity.MobCategory.MONSTER)
                     .sized(.7f, 2.3f).clientTrackingRange(8).build(ID + ":phase_watcher"));
 
+    public static final DeferredHolder<EntityType<?>,EntityType<SurveyContact>> ARCHITECT = registerContact("sector_architect");
+    public static final DeferredHolder<EntityType<?>,EntityType<SurveyContact>> DUSK = registerContact("dusk_figure");
+
+    private static DeferredHolder<EntityType<?>,EntityType<SurveyContact>> registerContact(String name) {
+        return MOBS.register(name, () -> EntityType.Builder.of(SurveyContact::new, net.minecraft.world.entity.MobCategory.MONSTER)
+                .sized(.6f,1.95f).build(ID+":"+name));
+    }
+
     private static final DeferredRegister<MenuType<?>> MENUS =
             DeferredRegister.create(Registries.MENU, ID);
     public static final DeferredHolder<MenuType<?>, MenuType<AnchorMenu>> ANCHOR_MENU =
@@ -111,10 +134,14 @@ public final class IndustrialThreshold {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::onPlayerClone);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ExpeditionJournal::afterTick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.machine.ThresholdFrame::leaveFrame);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ExpeditionJournal::onLogin);
         var generators = DeferredRegister.create(Registries.CHUNK_GENERATOR, ID);
         generators.register("level_1_v1", () -> dev.industrialthreshold.worldgen.WarehouseGenerator.TYPE);
+        generators.register("deep_v1", () -> dev.industrialthreshold.worldgen.DeepGenerator.TYPE);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);
+        ITEMS.registerSimpleBlockItem(RELAY);
+        ITEMS.registerSimpleBlockItem(DRILL);
         ITEMS.registerSimpleBlockItem(SUPPRESSOR);
         ITEMS.registerSimpleBlockItem(LAB);
         ITEMS.registerSimpleBlockItem(SAMPLE_BENCH);
@@ -130,6 +157,10 @@ public final class IndustrialThreshold {
         MOBS.register(bus);
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
                 event.put(WATCHER.get(), dev.industrialthreshold.entity.PhaseWatcher.attributes().build()));
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
+            e.put(ARCHITECT.get(), net.minecraft.world.entity.monster.Zombie.createAttributes().build());
+            e.put(DUSK.get(), net.minecraft.world.entity.monster.Zombie.createAttributes().build());
+        });
         MENUS.register(bus);
         ENTITIES.register(bus);
         bus.addListener(IndustrialThreshold::capabilities);
@@ -139,6 +170,8 @@ public final class IndustrialThreshold {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.WatcherBehaviour.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.WarehouseTravelTests.class));
         }
+        if (Boolean.getBoolean("industrial_threshold.deepSurveyTest"))
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.DeepSurveyTests.class));
         if (!System.getProperty("industrial_threshold.survey", "").isEmpty()) {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.SurveyTests.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.ExplorationTest.class));
@@ -162,6 +195,8 @@ public final class IndustrialThreshold {
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, SUPPRESSOR_ENTITY.get(),
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, NODE.get(), (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, DRIVE.get(), (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, LAB_ENTITY.get(),
                 (be, side) -> be.getLevel() instanceof ServerLevel ? be : null);
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ANCHOR_ENTITY.get(),
@@ -181,6 +216,8 @@ public final class IndustrialThreshold {
             event.accept(SCANNER.get());
             event.accept(THRESHOLD.get());
             event.accept(ANCHOR.get());
+            event.accept(RELAY.get());
+            event.accept(DRILL.get());
             event.accept(LAB.get());
             event.accept(SAMPLE_BENCH.get());
             event.accept(SUPPRESSOR.get());

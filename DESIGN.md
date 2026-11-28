@@ -168,3 +168,11 @@ Do not infer compatibility from shared loader alone. M0 create `docs/dependencie
 - M6 — Origin operation, endless postgame, performance and localization, compatibility pack. v1.0.
 
 Non-goals for MVP: real non-Euclidean renderer, runtime-created dimensions, fully simulated unloaded world, complex multiblock assembly, moving Aeronautics portal, multiplayer factions, dozens of entities, automated drones, new generators, integration with every tech mod. Preserve extension interfaces but implement only working slice. Do not mark later features complete using placeholders.
+
+### Референсы и приёмка уровней
+
+Перед реализацией нового уровня изучить опубликованное описание и визуальные референсы. Зафиксировать источник, узнаваемые пространственные признаки и собственную игровую задачу. Для приёмки проверить переход в survival, достижимость цели и возврат, а также снять вид из игрового клиента. Модель мира, тексты и графику создавать для проекта.
+
+Для M5 инженерные галереи с трубами и машинными нишами опираются на [Level 2](https://backrooms-wiki.wikidot.com/level-2), кирпичные электрические коридоры с машинными залами — на [Level 3](https://backrooms-wiki.wikidot.com/level-3). Белые бассейны с колоннами и обходами опираются на [Level 37](https://backrooms-wiki.wikidot.com/level-37), холмы с маленькими домами и сменой опасности после заката — на [Level 94](https://backrooms-wiki.wikidot.com/level-94).
+
+Для последующих изменений офисов используются [фотография интерьера в Ошкоше](https://commons.wikimedia.org/wiki/File:HobbyTown_USA_Oshkosh_interior_under_construction_2002_(The_Backrooms).jpg) и существующее решение о разведке. Для складов ориентиры — широкие бетонные пролёты, редкие опоры и чередование открытой и служебной зоны. [Level 1](https://backrooms-wiki.wikidot.com/level-1)

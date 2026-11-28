@@ -15,6 +15,7 @@ profiles.add_argument("--sq", action="store_true")
 profiles.add_argument("--sq-load", action="store_true")
 profiles.add_argument("--sq-coal", action="store_true")
 profiles.add_argument("--sq-field", action="store_true")
+profiles.add_argument("--deep", action="store_true")
 profiles.add_argument("--m1", action="store_true")
 profiles.add_argument("--warehouse", action="store_true")
 profiles.add_argument("--watcher", action="store_true")
@@ -27,8 +28,10 @@ output = root / "build" / "m0"
 output.mkdir(parents=True, exist_ok=True)
 
 
-def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=None, warehouse_restart=False):
+def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=None, warehouse_restart=False, deep_restart=False):
     command = ["./gradlew", "--console=plain", "runServer", f"-PserverDir={server}"]
+    if args.deep:
+        command.append("-PdeepSurveyTest=true")
     if gateway_restart:
         command.append(f"-PgatewayRestart={gateway_restart}")
     if args.sq_load or args.sq_field or args.sq_coal:
@@ -69,6 +72,9 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                         send("datapack list enabled")
                         send("execute in industrial_threshold:palette_test run forceload add 0 0")
                         send("execute positioned 96 160 0 run test run warehousedoor")
+                    elif args.deep:
+                        scenario = "deepsurveyreload" if deep_restart else "deepfieldcircuit"
+                        send(f"execute positioned 64 160 0 run test run {scenario}")
                     elif args.watcher:
                         send("execute positioned 128 160 0 run test run watcherbehaviour")
                     elif args.sq_coal:
@@ -87,6 +93,13 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                         send("execute positioned 32 160 0 run test run negativesectorseam")
                 if args.warehouse and "enabled" in line and "file/warehouse-research-test" in line:
                     research_pack_loaded = True
+                if args.deep and "M5_SURVEY_STARTED" in line:
+                    send("tick sprint 3200")
+                if args.deep and ("deepfieldcircuit failed" in line or "deepsurveyreload failed" in line):
+                    raise RuntimeError(line.strip())
+                if args.deep and ("M5_RESTART_VERIFIED" if deep_restart else "M5_FIELD_CIRCUIT_VERIFIED") in line:
+                    send("stop")
+                    stopping = True
                 if args.sq_coal and "coalstarter failed" in line:
                     raise RuntimeError(line.strip())
                 if args.sq_coal and "SQ_COAL_RETURN " in line:
@@ -256,6 +269,9 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
         boot(server, "dedicated-warehouse-restart.log", warehouse_restart=True)
     elif args.watcher:
         boot(server, "dedicated-watcher.log")
+    elif args.deep:
+        boot(server, "dedicated-deep.log")
+        boot(server, "dedicated-deep-restart.log", deep_restart=True)
     elif args.m1:
         second = server / "reverse-run"
         second.mkdir()

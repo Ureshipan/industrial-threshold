@@ -1,0 +1,12 @@
+{
+  "id": "industrial_threshold:deep_cartography",
+  "prerequisites": [
+    "industrial_threshold:communications_node"
+  ],
+  "energy_per_tick": 75000,
+  "duration_ticks": 800,
+  "samples": {},
+  "warehouse_anchors": 2,
+  "field_signatures": 3,
+  "unlock": "industrial_threshold:deep_cartography"
+}

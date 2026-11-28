@@ -35,7 +35,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
     }
 
     public boolean canReceive() { return level instanceof ServerLevel && level.dimension() == Level.OVERWORLD && !isRemoved(); }
-    public boolean canExtract() { return level instanceof ServerLevel && (level.dimension() == ThresholdTravel.LEVEL_ZERO || level.dimension() == ThresholdTravel.LEVEL_ONE) && !isRemoved(); }
+    public boolean canExtract() { return level instanceof ServerLevel && (level.dimension() == ThresholdTravel.LEVEL_ZERO || level.dimension() == ThresholdTravel.LEVEL_ONE || dev.industrialthreshold.expedition.DeepSurvey.of(level.dimension()) != null) && !isRemoved(); }
     public int getEnergyStored() { return PortBudget.feView(buffer.stored()); }
     public int getMaxEnergyStored() { return PortBudget.feView(GatewayBuffer.CAPACITY); }
 
@@ -111,7 +111,11 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
         if (canReceive()) {
             if (remoteDimension.equals(ThresholdTravel.LEVEL_ONE.location())) destination = server.getServer().getLevel(ThresholdTravel.LEVEL_ONE);
             else if (remoteDimension.equals(ThresholdTravel.LEVEL_ZERO.location())) destination = server.getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
-            else return null;
+            else {
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, remoteDimension);
+                if (dev.industrialthreshold.expedition.DeepSurvey.of(key) == null) return null;
+                destination = server.getServer().getLevel(key);
+            }
         }
         var other = loaded(destination, peer);
         if (other == null || link == null || owner == null || !worldPosition.equals(other.peer)

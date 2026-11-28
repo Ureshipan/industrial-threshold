@@ -1,0 +1,35 @@
+{
+  "type": "industrial_threshold:deep_interior",
+  "generator": {
+    "type": "industrial_threshold:deep_v1",
+    "settings": {
+      "biome": "minecraft:the_void",
+      "layers": [],
+      "structure_overrides": [],
+      "features": false,
+      "lakes": false
+    },
+    "palette": {
+      "floor": "minecraft:smooth_stone",
+      "wall": "minecraft:yellow_terracotta",
+      "ceiling": "minecraft:gray_concrete",
+      "lamp": "minecraft:shroomlight"
+    },
+    "landscape": "pipes",
+    "profile": {
+      "variant_weights": [
+        1,
+        2,
+        3,
+        2,
+        1
+      ],
+      "landmarks": [
+        "pipework"
+      ],
+      "ambience": "minecraft:block.furnace.fire_crackle",
+      "equipment_factor": 1.25,
+      "encounter_interval": 0
+    }
+  }
+}

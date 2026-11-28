@@ -29,7 +29,7 @@ public final class ThresholdTravel {
     private static final String RETURN_POS = "industrial_threshold:debug_return_v1";
 
     private static final String HOME_GATE = "industrial_threshold:home_gate_v1";
-    private static final String ARRIVAL = "industrial_threshold:arrival_v1";
+    static final String ARRIVAL = "industrial_threshold:arrival_v1";
     private static final String NEXT_ENTRY = "industrial_threshold:next_entry_tick";
     static final String LAST_TRAVEL = "industrial_threshold:last_travel_tick";
 
@@ -55,6 +55,7 @@ public final class ThresholdTravel {
         travel(player, true);
         player.getPersistentData().putLong(HOME_GATE, gate.getBlockPos().asLong());
         player.getPersistentData().putLong(ARRIVAL, player.blockPosition().asLong());
+        ExpeditionJournal.remind(player);
     }
 
     public static boolean hasOpenLink(ServerPlayer player) {
@@ -67,7 +68,12 @@ public final class ThresholdTravel {
     }
 
     private static int returnHome(ServerPlayer player, boolean emergency) throws CommandSyntaxException {
-        if (player.level().dimension() != LEVEL_ZERO && !(emergency && player.level().dimension() == LEVEL_ONE)) throw error("dimension");
+        var dimension = player.level().dimension();
+        if (!emergency && DeepSurvey.of(dimension) != null) {
+            if (DeepSurvey.back(player)) return 1;
+            throw error("evacuation_needed");
+        }
+        if (dimension != LEVEL_ZERO && !(emergency && (dimension == LEVEL_ONE || DeepSurvey.of(dimension) != null))) throw error("dimension");
         var data = player.getPersistentData();
         if (!emergency) {
             var home = player.serverLevel().getServer().overworld();
@@ -95,7 +101,7 @@ public final class ThresholdTravel {
         if (data.contains(LAST_TRAVEL, Tag.TAG_LONG) && data.getLong(LAST_TRAVEL) == now) throw error("cooldown");
         if (player.isPassenger() || player.isVehicle()) throw error("dismount");
         var originDimension = player.level().dimension();
-        if (entering ? originDimension != Level.OVERWORLD : originDimension != LEVEL_ZERO && originDimension != LEVEL_ONE) throw error("dimension");
+        if (entering ? originDimension != Level.OVERWORLD : originDimension != LEVEL_ZERO && originDimension != LEVEL_ONE && DeepSurvey.of(originDimension) == null) throw error("dimension");
         var target = player.serverLevel().getServer().getLevel(entering ? LEVEL_ZERO : Level.OVERWORLD);
         if (target == null) throw error("dimension");
         BlockPos origin = player.blockPosition();
@@ -125,7 +131,12 @@ public final class ThresholdTravel {
     }
 
     public static Optional<BlockPos> landingNear(ServerLevel level, BlockPos center) {
+        return landingNear(level,center,false);
+    }
+
+    public static Optional<BlockPos> landingNear(ServerLevel level, BlockPos center, boolean loadedOnly) {
         for (var pos : BlockPos.withinManhattan(center, 4, 3, 4)) {
+            if (loadedOnly && !level.hasChunkAt(pos)) continue;
             if (level.isOutsideBuildHeight(pos.below()) || level.isOutsideBuildHeight(pos.above())
                     || !level.getWorldBorder().isWithinBounds(pos)) continue;
             var below = pos.below();

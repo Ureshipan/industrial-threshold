@@ -5,7 +5,11 @@ import java.util.Set;
 
 public record ResearchDefinition(String id, Set<String> prerequisites,
         long energyPerTick, int durationTicks, Map<String, Integer> samples,
-        String unlock, int warehouseAnchors) {
+        String unlock, int warehouseAnchors, int signatures) {
+    public ResearchDefinition(String id, Set<String> prerequisites, long energyPerTick, int durationTicks,
+            Map<String,Integer> samples,String unlock,int warehouseAnchors) {
+        this(id,prerequisites,energyPerTick,durationTicks,samples,unlock,warehouseAnchors,0);
+    }
     public ResearchDefinition(String id, Set<String> prerequisites, long energyPerTick, int durationTicks,
             Map<String, Integer> samples, String unlock) {
         this(id, prerequisites, energyPerTick, durationTicks, samples, unlock, 0);

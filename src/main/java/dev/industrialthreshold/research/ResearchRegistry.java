@@ -23,7 +23,8 @@ public final class ResearchRegistry {
             Codec.intRange(1, Integer.MAX_VALUE).fieldOf("duration_ticks").forGetter(ResearchDefinition::durationTicks),
             Codec.unboundedMap(ID, Codec.intRange(1, Integer.MAX_VALUE)).fieldOf("samples").forGetter(ResearchDefinition::samples),
             ID.fieldOf("unlock").forGetter(ResearchDefinition::unlock),
-            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("warehouse_anchors", 0).forGetter(ResearchDefinition::warehouseAnchors)
+            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("warehouse_anchors", 0).forGetter(ResearchDefinition::warehouseAnchors),
+            Codec.intRange(0,4).optionalFieldOf("field_signatures",0).forGetter(ResearchDefinition::signatures)
     ).apply(instance, ResearchDefinition::new));
 
     private ResearchRegistry() {}

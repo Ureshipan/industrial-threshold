@@ -41,6 +41,60 @@ public final class ExpeditionJournal extends Item {
         return ChunkPos.asLong(Math.floorDiv(player.getBlockX(), 64), Math.floorDiv(player.getBlockZ(), 64));
     }
 
+    public static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || data(player).getBoolean("Briefed")) return;
+        if (!player.getInventory().contains(IndustrialThreshold.JOURNAL.toStack())) {
+            var book = IndustrialThreshold.JOURNAL.toStack();
+            var inventory = player.getInventory();
+            int slot = 0;
+            while (slot < inventory.items.size() && (slot == inventory.selected || !inventory.items.get(slot).isEmpty())) slot++;
+            if (slot < inventory.items.size()) inventory.setItem(slot, book);
+            else if (!inventory.add(book)) player.drop(book, false);
+        }
+        data(player).putBoolean("Briefed", true);
+        player.sendSystemMessage(Component.translatable("mission.it.welcome"));
+    }
+
+    public static void remind(ServerPlayer player) { player.sendSystemMessage(objective(player)); }
+
+    private static Component objective(ServerPlayer player) {
+        var claims = DiscoveryClaims.get(player.serverLevel());
+        String required = !claims.finished("industrial_threshold:signal_analysis") ? "signal"
+                : !claims.finished("industrial_threshold:recurrence_analysis") ? "recurring_room" : "phase_trace";
+        var type = Component.translatable("sample.industrial_threshold."+required);
+        boolean sample = !claims.unlocked(dev.industrialthreshold.machine.SuppressorEntity.EFFECT) &&
+                (player.getInventory().items.stream().anyMatch(stack -> dev.industrialthreshold.research.AnomalySample.labeled(stack,required))
+                || dev.industrialthreshold.research.AnomalySample.labeled(player.getOffhandItem(),required));
+        var deep = DeepSurvey.of(player.level().dimension());
+        if (deep != null) return deep.objective(player);
+        if (sample && player.level().dimension() == ThresholdTravel.LEVEL_ZERO) {
+            var pos = net.minecraft.core.BlockPos.of(player.getPersistentData().getLong(ThresholdTravel.ARRIVAL));
+            return Component.translatable("mission.it.return",pos.getX(),pos.getZ());
+        }
+        if (player.level().dimension() == ThresholdTravel.LEVEL_ONE && claims.unlocked("industrial_threshold:warehouse_communications")) {
+            if (claims.unlocked("industrial_threshold:signature_94")) return Component.translatable("deep.it.complete");
+            if (claims.unlocked("industrial_threshold:signature_37") && !claims.unlocked("industrial_threshold:deep_cartography"))
+                return Component.translatable("deep.it.analyze");
+            var next = DeepSurvey.PIPES;
+            for (var site : DeepSurvey.values()) if (site.available(player)) next = site;
+            return Component.translatable("deep.it.network",next.number);
+        }
+        String step;
+        if (player.level().dimension() == ThresholdTravel.LEVEL_ONE)
+            step = "network";
+        else if (sample) step = "lab";
+        else if (claims.unlocked(dev.industrialthreshold.machine.SuppressorEntity.EFFECT)) step = "door";
+        else if (player.level().dimension() == ThresholdTravel.LEVEL_ZERO) step = "scan";
+        else step = "prepare";
+        if (step.equals("door")) {
+            if (player.level().dimension() != ThresholdTravel.LEVEL_ZERO)
+                return Component.translatable("mission.it.crystal");
+            int x = (player.getBlockX() & ~15)+4, z = (player.getBlockZ() & ~15)+4;
+            return Component.translatable("mission.it.door",x,z);
+        }
+        return Component.translatable("mission.it."+step,type);
+    }
+
     public static void afterTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && inExpedition(player.level())
                 && player.tickCount % 20 == 0) {
@@ -149,6 +203,7 @@ public final class ExpeditionJournal extends Item {
         var notes = archive.getList("Notes", Tag.TAG_STRING);
         for (int i = 0; i < notes.size(); i++) pages.add(Component.literal(notes.getString(i)));
         if (archive.getBoolean("WatcherSeen")) pages.add(Component.translatable("field.it.encountered"));
+        pages.add(objective(player));
         return List.copyOf(pages);
     }
 

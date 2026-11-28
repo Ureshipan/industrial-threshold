@@ -28,6 +28,8 @@ public final class FieldScanner extends Item {
 
     private static Component scan(ServerPlayer player) {
         var level = player.serverLevel();
+        var deep = dev.industrialthreshold.expedition.DeepSurvey.of(level.dimension());
+        if (deep != null) return deep.scan(player);
         if (level.dimension() == ThresholdTravel.LEVEL_ONE) return dev.industrialthreshold.expedition.WarehouseSurvey.scan(player);
         if (level.dimension() != ThresholdTravel.LEVEL_ZERO || player.getBlockY() < 65 || player.getBlockY() > 68) {
             return Component.translatable("scanner.industrial_threshold.quiet");
@@ -59,6 +61,7 @@ public final class FieldScanner extends Item {
         var name = sample.getHoverName();
         if (!player.getInventory().add(sample)) return Component.translatable("scanner.industrial_threshold.full");
         claims.record(address);
+        dev.industrialthreshold.expedition.ExpeditionJournal.remind(player);
         player.playNotifySound(ExpeditionSounds.SAMPLE.get(), SoundSource.PLAYERS, .45f, 1);
         return Component.translatable("scanner.industrial_threshold.collected", name);
     }

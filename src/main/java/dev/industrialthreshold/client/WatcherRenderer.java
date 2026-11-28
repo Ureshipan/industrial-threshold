@@ -28,12 +28,22 @@ public final class WatcherRenderer extends MobRenderer<PhaseWatcher, WatcherRend
 
     @Override public ResourceLocation getTextureLocation(PhaseWatcher watcher) { return TEXTURE; }
     @SubscribeEvent public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(IndustrialThreshold.ARCHITECT.get(), c -> new ContactRenderer(c,"sector_architect"));
+        event.registerEntityRenderer(IndustrialThreshold.DUSK.get(), c -> new ContactRenderer(c,"dusk_figure"));
         event.registerEntityRenderer(IndustrialThreshold.WATCHER.get(), WatcherRenderer::new);
     }
     @SubscribeEvent public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(LAYER, Model::layer);
     }
 
+    private static final class ContactRenderer extends net.minecraft.client.renderer.entity.ZombieRenderer {
+        private final ResourceLocation skin;
+        ContactRenderer(EntityRendererProvider.Context c, String name) {
+            super(c);
+            skin = ResourceLocation.fromNamespaceAndPath(IndustrialThreshold.ID,"textures/entity/"+name+".png");
+        }
+        @Override public ResourceLocation getTextureLocation(net.minecraft.world.entity.monster.Zombie mob) { return skin; }
+    }
     public static final class Model extends HierarchicalModel<PhaseWatcher> {
         private final ModelPart root, head, leftLeg, rightLeg, leftArm, rightArm;
         Model(ModelPart root) {

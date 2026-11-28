@@ -1,0 +1,8 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "front": "industrial_threshold:block/survey_drill",
+    "top": "industrial_threshold:block/enclosure",
+    "side": "industrial_threshold:block/enclosure"
+  }
+}

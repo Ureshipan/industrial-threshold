@@ -63,7 +63,7 @@ public final class DiscoveryClaims extends SavedData {
     }
 
     public boolean eligible(ResearchDefinition definition) {
-        return available() && !completed.containsKey(definition.id()) && completed.keySet().containsAll(definition.prerequisites());
+        return available() && java.util.Arrays.stream(dev.industrialthreshold.expedition.DeepSurvey.values()).filter(site -> unlocked("industrial_threshold:signature_"+site.number)).count() >= definition.signatures() && !completed.containsKey(definition.id()) && completed.keySet().containsAll(definition.prerequisites());
     }
 
     public boolean reserve(ResearchDefinition definition, Set<Long> addresses) {

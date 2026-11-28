@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "industrial_threshold:deep_v1",
+    "settings": {
+      "biome": "minecraft:the_void",
+      "layers": [],
+      "structure_overrides": [],
+      "features": false,
+      "lakes": false
+    },
+    "palette": {
+      "floor": "minecraft:grass_block",
+      "wall": "minecraft:white_terracotta",
+      "ceiling": "minecraft:red_terracotta",
+      "lamp": "minecraft:glowstone"
+    },
+    "landscape": "hills",
+    "profile": {
+      "variant_weights": [
+        2,
+        2,
+        3,
+        2,
+        1
+      ],
+      "landmarks": [
+        "cottage"
+      ],
+      "ambience": "minecraft:block.note_block.chime",
+      "equipment_factor": 1,
+      "encounter_interval": 400
+    }
+  }
+}

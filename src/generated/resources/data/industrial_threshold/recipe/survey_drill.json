@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "industrial_threshold:phase_crystal"
+    },
+    "D": {
+      "item": "minecraft:diamond_pickaxe"
+    },
+    "G": {
+      "item": "minecraft:copper_block"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "P": {
+      "item": "industrial_threshold:energy_port"
+    }
+  },
+  "pattern": [
+    "IAI",
+    "GPG",
+    " D "
+  ],
+  "result": {
+    "count": 1,
+    "id": "industrial_threshold:survey_drill"
+  }
+}

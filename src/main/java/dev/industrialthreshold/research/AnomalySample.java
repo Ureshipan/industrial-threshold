@@ -17,6 +17,11 @@ public record AnomalySample(long address, String type, ItemStack stack) {
     private static final String ADDRESS = "LevelZeroSectorV1";
     private static final String TYPE = "SampleType";
 
+    public static boolean labeled(ItemStack stack, String type) {
+        return stack.is(IndustrialThreshold.SAMPLE.get()) && stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+                .copyTag().getString(TYPE).equals(IndustrialThreshold.ID+":"+type);
+    }
+
     static ItemStack collect(long address, SectorPlan.Discovery discovery) {
         var stack = IndustrialThreshold.SAMPLE.toStack();
         var tag = new CompoundTag();

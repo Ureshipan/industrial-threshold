@@ -7,6 +7,8 @@
     "industrial_threshold:anchor_i",
     "industrial_threshold:laboratory",
     "industrial_threshold:phase_suppressor",
-    "industrial_threshold:sample_bench"
+    "industrial_threshold:sample_bench",
+    "industrial_threshold:survey_drill",
+    "industrial_threshold:survey_relay"
   ]
 }

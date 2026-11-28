@@ -23,7 +23,7 @@ public final class StabilityService {
     private final Map<Long, Field> fields = new HashMap<>();
 
     public static boolean hasField(net.minecraft.world.level.Level level) {
-        return level.dimension() == ThresholdTravel.LEVEL_ZERO || level.dimension() == ThresholdTravel.LEVEL_ONE;
+        return level.dimension() == ThresholdTravel.LEVEL_ZERO || level.dimension() == ThresholdTravel.LEVEL_ONE || dev.industrialthreshold.expedition.DeepSurvey.of(level.dimension()) != null;
     }
 
     private static long fieldSeed(ServerLevel level) {

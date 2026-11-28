@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "industrial_threshold:block/thermal_pipe"
+    },
+    "axis=z": {
+      "model": "industrial_threshold:block/thermal_pipe",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "industrial_threshold:block/thermal_pipe",
+      "x": 90,
+      "y": 90
+    }
+  }
+}
