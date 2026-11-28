@@ -21,6 +21,9 @@ public final class ThresholdEntity extends BlockEntity implements IEnergyStorage
 
     public ThresholdController.State state() { return gate.state(); }
 
+    int inputLastTick() { return input.lastTick(level.getGameTime()); }
+    int graceRemaining() { return gate.state() == ThresholdController.State.BROWNOUT ? ThresholdController.GRACE - gate.missedTicks() : 0; }
+
     public boolean open() {
         if (!(level instanceof ServerLevel) || isRemoved() || !gate.open()) return false;
         setChanged();

@@ -28,5 +28,22 @@
   "screen.industrial_threshold.anchor.input": "Input: %s FE/t",
   "screen.industrial_threshold.anchor.load": "Consumption: %s / %s FE/t",
   "screen.industrial_threshold.anchor.field": "Local stability: %s%%",
-  "screen.industrial_threshold.anchor.radius": "Radius (blocks): %s"
+  "screen.industrial_threshold.anchor.radius": "Radius (blocks): %s",
+  "screen.industrial_threshold.power.off": "Off",
+  "screen.industrial_threshold.power.charging": "Charging",
+  "screen.industrial_threshold.power.ready": "Ready to open",
+  "screen.industrial_threshold.power.open": "Passage open",
+  "screen.industrial_threshold.power.brownout": "Power interruption",
+  "screen.industrial_threshold.power.unpaired": "Unpaired",
+  "screen.industrial_threshold.power.offline": "Peer unavailable",
+  "screen.industrial_threshold.power.linked": "Link active",
+  "screen.industrial_threshold.power.wrong_dimension": "Unsupported dimension",
+  "screen.industrial_threshold.power.buffer": "Buffer: %s / %s FE",
+  "screen.industrial_threshold.power.output": "Local output: %s FE/t",
+  "screen.industrial_threshold.power.input": "Local input: %s FE/t",
+  "screen.industrial_threshold.power.holding": "Holding demand: %s FE/t",
+  "screen.industrial_threshold.power.closing": "Closing in %s ticks",
+  "screen.industrial_threshold.power.opening": "Opening cost: %s FE",
+  "screen.industrial_threshold.power.channel": "Channel input: %s / %s FE/t",
+  "screen.industrial_threshold.power.credit": "Delivered across link: %s FE/t"
 }

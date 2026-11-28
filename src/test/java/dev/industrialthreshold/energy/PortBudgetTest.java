@@ -18,6 +18,21 @@ class PortBudgetTest {
         assertEquals(0, budget.transfer(1, 1, 50, true));
     }
 
+    @Test void telemetryShowsOnlyCommittedFlowOfPreviousTick() {
+        var budget = new PortBudget();
+        budget.transfer(20, 40, 100, false);
+        budget.transfer(20, 10, 100, false);
+        assertEquals(50, budget.lastTick(21));
+        budget.transfer(21, 90, 100, true);
+        assertEquals(50, budget.lastTick(21));
+        budget.transfer(21, 8, 100, false);
+        assertEquals(50, budget.lastTick(21));
+        assertEquals(8, budget.lastTick(22));
+        assertEquals(0, budget.lastTick(23));
+        budget.transfer(23, 4, 100, false);
+        assertEquals(0, budget.lastTick(23));
+    }
+
     @Test void uEne05_06_randomRequestsAndSaturation() {
         long seed = 0x175EED;
         var random = new Random(seed);

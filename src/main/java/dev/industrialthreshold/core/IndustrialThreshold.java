@@ -55,6 +55,9 @@ public final class IndustrialThreshold {
             MENUS.register("anchor_i", () -> new MenuType<>(AnchorMenu::new,
                     FeatureFlags.DEFAULT_FLAGS));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<dev.industrialthreshold.machine.PowerMenu>> POWER_MENU =
+            MENUS.register("power_monitor", () -> new MenuType<>(dev.industrialthreshold.machine.PowerMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
     public IndustrialThreshold(IEventBus bus) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.ThresholdTravel::register);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.reality.StabilityService::afterTick);

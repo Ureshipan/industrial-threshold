@@ -28,5 +28,22 @@
   "screen.industrial_threshold.anchor.input": "Вход: %s FE/т",
   "screen.industrial_threshold.anchor.load": "Расход: %s / %s FE/т",
   "screen.industrial_threshold.anchor.field": "Стабильность: %s%%",
-  "screen.industrial_threshold.anchor.radius": "Радиус (блоки): %s"
+  "screen.industrial_threshold.anchor.radius": "Радиус (блоки): %s",
+  "screen.industrial_threshold.power.off": "Отключён",
+  "screen.industrial_threshold.power.charging": "Зарядка",
+  "screen.industrial_threshold.power.ready": "Готов к открытию",
+  "screen.industrial_threshold.power.open": "Проход открыт",
+  "screen.industrial_threshold.power.brownout": "Перебой питания",
+  "screen.industrial_threshold.power.unpaired": "Нет привязки",
+  "screen.industrial_threshold.power.offline": "Связанный шлюз недоступен",
+  "screen.industrial_threshold.power.linked": "Связь установлена",
+  "screen.industrial_threshold.power.wrong_dimension": "Неподдерживаемое измерение",
+  "screen.industrial_threshold.power.buffer": "Буфер: %s / %s FE",
+  "screen.industrial_threshold.power.output": "Локальный выход: %s FE/т",
+  "screen.industrial_threshold.power.input": "Локальный вход: %s FE/т",
+  "screen.industrial_threshold.power.holding": "Удержание: %s FE/т",
+  "screen.industrial_threshold.power.closing": "До закрытия: %s тиков",
+  "screen.industrial_threshold.power.opening": "Цена открытия: %s FE",
+  "screen.industrial_threshold.power.channel": "Вход канала: %s / %s FE/т",
+  "screen.industrial_threshold.power.credit": "Доставлено по каналу: %s FE/т"
 }

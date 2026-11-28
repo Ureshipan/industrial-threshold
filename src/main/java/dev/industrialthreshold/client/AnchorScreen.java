@@ -24,6 +24,7 @@ public final class AnchorScreen extends AbstractContainerScreen<AnchorMenu> {
     @SubscribeEvent
     public static void register(RegisterMenuScreensEvent event) {
         event.register(IndustrialThreshold.ANCHOR_MENU.get(), AnchorScreen::new);
+        event.register(IndustrialThreshold.POWER_MENU.get(), PowerScreen::new);
     }
 
     @Override protected void init() {

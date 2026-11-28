@@ -60,6 +60,14 @@ public final class LevelZeroTests {
             charge.putLong("Stored", 40_000_000L);
             portal.loadCustomOnly(charge, home.registryAccess());
             useBlock(owner, portalPos);
+            var monitor = (dev.industrialthreshold.machine.PowerMenu) owner.containerMenu;
+            test.assertTrue(monitor.get(dev.industrialthreshold.machine.PowerMenu.Meter.STORED) == 40_000_000
+                    && portal.state() == dev.industrialthreshold.machine.ThresholdController.State.READY,
+                    "inspecting charged Threshold opened it");
+            owner.closeContainer();
+            owner.setShiftKeyDown(false);
+            visitor.setShiftKeyDown(false);
+            useBlock(owner, portalPos);
             useBlock(visitor, portalPos);
             useBlock(owner, portalPos);
             test.assertTrue(visitor.level() == remote && owner.level() == remote, "two-player powered entry failed");
@@ -67,6 +75,13 @@ public final class LevelZeroTests {
             owner.setPos(remotePos.getX() + .5, remotePos.getY(), remotePos.getZ() - 1);
             owner.setShiftKeyDown(true);
             useBlock(owner, remotePos);
+            owner.setShiftKeyDown(false);
+            useBlock(owner, remotePos);
+            monitor = (dev.industrialthreshold.machine.PowerMenu) owner.containerMenu;
+            test.assertTrue(monitor.get(dev.industrialthreshold.machine.PowerMenu.Meter.STATE) == GatewayEntity.Connection.LINKED.ordinal(),
+                    "remote diagnostics did not report the link");
+            owner.closeContainer();
+            owner.setShiftKeyDown(true);
             var paired = receiver.saveWithoutMetadata(remote.registryAccess());
             test.assertTrue(paired.hasUUID("Link") && paired.getUUID("Link").equals(binding.getUUID("Link")),
                     "receiver did not retain the owner's selected channel");

@@ -25,7 +25,11 @@ public final class GatewayBlock extends Block implements EntityBlock {
             net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof GatewayEntity gateway) {
-            var key = player.isShiftKeyDown() ? gateway.configure(serverPlayer) : gateway.status(serverPlayer.serverLevel());
+            if (!player.isShiftKeyDown()) {
+                PowerMenu.open(serverPlayer, gateway);
+                return net.minecraft.world.InteractionResult.CONSUME;
+            }
+            var key = gateway.configure(serverPlayer);
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                     "gateway.industrial_threshold." + key, gateway.getEnergyStored()), true);
         }

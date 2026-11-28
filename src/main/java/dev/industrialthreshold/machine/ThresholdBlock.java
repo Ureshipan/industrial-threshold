@@ -17,6 +17,10 @@ public final class ThresholdBlock extends Block implements EntityBlock {
     protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ThresholdEntity gate) {
+            if (player.isShiftKeyDown() && player instanceof net.minecraft.server.level.ServerPlayer viewer) {
+                PowerMenu.open(viewer, gate);
+                return net.minecraft.world.InteractionResult.CONSUME;
+            }
             if (gate.state() == ThresholdController.State.OPEN && player instanceof net.minecraft.server.level.ServerPlayer traveler) {
                 try {
                     dev.industrialthreshold.expedition.ThresholdTravel.enter(traveler,gate);

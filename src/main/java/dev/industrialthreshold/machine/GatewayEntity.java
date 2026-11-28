@@ -22,6 +22,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
     private final GatewayBuffer buffer = new GatewayBuffer();
     private final PortBudget localPort = new PortBudget();
     private final PortBudget channel = new PortBudget();
+    private final PortBudget delivered = new PortBudget();
     private UUID owner;
     private UUID link;
     private BlockPos peer;
@@ -60,6 +61,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
         peer = null;
         link = null;
         buffer.restore(0);
+        delivered.restore(Long.MIN_VALUE, 0);
         localPort.restore(Long.MIN_VALUE, 0);
         channel.restore(Long.MIN_VALUE, 0);
         setChanged();
@@ -97,7 +99,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
         return "paired";
     }
 
-    private GatewayEntity linkedPeer(ServerLevel server) {
+    GatewayEntity linkedPeer(ServerLevel server) {
         var destination = canReceive() ? server.getServer().getLevel(ThresholdTravel.LEVEL_ZERO)
                 : server.getServer().overworld();
         var other = loaded(destination, peer);
@@ -106,12 +108,18 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
         return other;
     }
 
-    String status(ServerLevel server) {
-        if (!canExtract() && !canReceive()) return "dimension";
-        if (peer == null) return "unpaired_status";
-        if (linkedPeer(server) == null) return "offline_status";
-        return "status";
+    int localFlow() { return localPort.lastTick(level.getGameTime()); }
+
+    int channelFlow(long tick) { return channel.lastTick(tick); }
+    int creditedFlow(long tick) { return delivered.lastTick(tick); }
+
+    Connection connection(GatewayEntity other) {
+        if (!canExtract() && !canReceive()) return Connection.WRONG_DIMENSION;
+        if (peer == null) return Connection.UNPAIRED;
+        return other == null ? Connection.OFFLINE : Connection.LINKED;
     }
+
+    public enum Connection { UNPAIRED, OFFLINE, LINKED, WRONG_DIMENSION }
 
     void serverTick(ServerLevel server) {
         if (canExtract()) {
@@ -127,6 +135,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
         if (transfer.debited() > 0) {
             channel.transfer(tick, transfer.debited(), GatewayBuffer.BANDWIDTH, false);
             setChanged();
+            delivered.transfer(tick, transfer.credited(), GatewayBuffer.BANDWIDTH, false);
             receiver.setChanged();
         }
     }
@@ -164,6 +173,7 @@ public final class GatewayEntity extends BlockEntity implements IEnergyStorage {
 
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.loadAdditional(tag, lookup);
+        delivered.restore(Long.MIN_VALUE, 0);
         buffer.restore(tag.getLong("Stored"));
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         link = tag.hasUUID("Link") ? tag.getUUID("Link") : null;

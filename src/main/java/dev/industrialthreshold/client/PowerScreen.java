@@ -1,0 +1,49 @@
+package dev.industrialthreshold.client;
+
+import dev.industrialthreshold.energy.GatewayBuffer;
+import dev.industrialthreshold.machine.GatewayEntity;
+import dev.industrialthreshold.machine.PowerMenu;
+import dev.industrialthreshold.machine.ThresholdController;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import java.util.Locale;
+import static dev.industrialthreshold.machine.PowerMenu.Meter.*;
+
+public final class PowerScreen extends AbstractContainerScreen<PowerMenu> {
+    public PowerScreen(PowerMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
+        imageWidth = 258;
+        imageHeight = 124;
+    }
+
+    @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xff64695d);
+        graphics.fill(leftPos + 2, topPos + 2, leftPos + imageWidth - 2, topPos + imageHeight - 2, 0xff242821);
+    }
+
+    @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        graphics.drawString(font, title, 10, 10, 0xffeee7be);
+        // Data slots arrive individually, so interpret role-specific state only within its range.
+        int state = menu.get(STATE);
+        boolean threshold = menu.get(KIND) == PowerMenu.Kind.THRESHOLD.ordinal();
+        Enum<?>[] states = threshold ? ThresholdController.State.values() : GatewayEntity.Connection.values();
+        if (state < 0 || state >= states.length) return;
+        line(graphics, 30, states[state].name().toLowerCase(Locale.ROOT));
+        line(graphics, 46, "buffer", menu.get(STORED), menu.get(CAPACITY));
+        line(graphics, 62, menu.get(KIND) == PowerMenu.Kind.REMOTE_GATEWAY.ordinal() ? "output" : "input", menu.get(PORT));
+        if (threshold) {
+            line(graphics, 78, "holding", ThresholdController.HOLD_COST);
+            if (menu.get(GRACE) > 0) line(graphics, 97, "closing", menu.get(GRACE));
+            else if (state != ThresholdController.State.OPEN.ordinal()) line(graphics, 97, "opening", ThresholdController.OPEN_COST);
+        } else {
+            line(graphics, 78, "channel", menu.get(CHANNEL), GatewayBuffer.BANDWIDTH);
+            line(graphics, 97, "credit", menu.get(CREDIT));
+        }
+    }
+
+    private void line(GuiGraphics graphics, int y, String key, Object... args) {
+        graphics.drawString(font, Component.translatable("screen.industrial_threshold.power." + key, args), 10, y, 0xffe2e6db);
+    }
+}
