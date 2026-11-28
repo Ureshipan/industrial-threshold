@@ -14,6 +14,9 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
       - run: ./gradlew --no-daemon test build
+      - run: |
+          ./gradlew --no-daemon runData
+          test -z "$(git status --porcelain -- src/generated/resources)"
       - name: Prepare disposable test world
         env:
           MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA }}
@@ -25,9 +28,6 @@ jobs:
       - run: |
           ./gradlew --no-daemon runGameTestServer
           grep -Eq 'All [1-9][0-9]* required tests passed' run/gametest/logs/latest.log
-      - run: |
-          ./gradlew --no-daemon runData
-          test -z "$(git status --porcelain -- src/generated/resources)"
       - name: Dedicated server smoke
         env:
           MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA }}
