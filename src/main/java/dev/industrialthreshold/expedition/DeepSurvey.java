@@ -56,7 +56,8 @@ public enum DeepSurvey {
 
     public static boolean back(ServerPlayer player) {
         var data = ExpeditionJournal.data(player);
-        if (of(player.level().dimension()) == null || !data.contains("DeepArrival") || !data.contains("DeepBase")
+        boolean origin=player.level().dimension()==OriginOperation.ORIGIN;
+        if ((!origin && of(player.level().dimension()) == null) || !data.contains("DeepArrival") || !data.contains("DeepBase")
                 || player.isPassenger() || player.isVehicle() || !player.blockPosition().closerThan(BlockPos.of(data.getLong("DeepArrival")),6)) return false;
         if (!player.serverLevel().getEntitiesOfClass(dev.industrialthreshold.entity.SurveyContact.class,
                 player.getBoundingBox().inflate(8), mob -> mob.getType() == IndustrialThreshold.ARCHITECT.get()).isEmpty()) return false;
@@ -67,6 +68,7 @@ public enum DeepSurvey {
         var pos = landing.get();
         player.teleportTo(target,pos.getX()+.5,pos.getY(),pos.getZ()+.5,player.getYRot(),0);
         if (player.level() != target) return false;
+        if (origin) OriginJourney.returned(player);
         data.remove("DeepBase");
         data.remove("DeepArrival");
         return true;

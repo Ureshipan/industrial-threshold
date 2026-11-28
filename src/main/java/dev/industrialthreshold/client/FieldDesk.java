@@ -26,7 +26,7 @@ final class FieldDesk extends Screen {
         objectiveButton = addRenderableWidget(Button.builder(Component.translatable("mission.it.title"), b -> page=4)
                 .bounds(left+158,height/2-81,108,18).build());
         diagrams = addRenderableWidget(Button.builder(Component.translatable("field.it.assembly"), b -> {
-            if (page == 3) diagram = (diagram+1)%3;
+            if (page == 3) diagram = (diagram+1)%4;
             page = 3;
         }).bounds(left+158,height/2-81,108,18).build());
         for (int i=0;i<3;i++) {
@@ -48,7 +48,7 @@ final class FieldDesk extends Screen {
             g.renderItem(IndustrialThreshold.JOURNAL.toStack(), l+12,t+34);
             g.drawString(font,Component.translatable("mission.it.title"),l+35,t+39,0xffffdc82,false);
             g.drawWordWrap(font,mission,l+14,t+60,244,0xffe6e7d3);
-        } else if (page==0 && minecraft.player.level().dimension()==ThresholdTravel.LEVEL_ZERO) {
+        } else if (page==0 && OfficeInstrument.mapped(minecraft.player.level())) {
             OfficeInstrument.map(g,l+66,t+82,18,3);
             g.drawWordWrap(font,Component.translatable("field.it.map_help"),l+131,t+23,132,0xffe1e5d4);
             var pos=minecraft.player.blockPosition();
@@ -84,9 +84,14 @@ final class FieldDesk extends Screen {
     }
     private void drawAssembly(GuiGraphics g, int left, int top) {
         int x = left + 17, y = top + 47;
-        g.drawString(font, Component.translatable(diagram == 2 ? "deep.it.pump" : diagram == 1 ? "field.it.bench" : "field.it.arch"),
+        g.drawString(font, Component.translatable(diagram == 3 ? "origin.it.plan" : diagram == 2 ? "deep.it.pump" : diagram == 1 ? "field.it.bench" : "field.it.arch"),
                 left+10, top+28, 0xffffdc82, false);
-        if (diagram == 2) {
+        if (diagram == 3) {
+            g.renderItem(new ItemStack(net.minecraft.world.item.Items.LIGHTNING_ROD),x+18,y);
+            g.renderItem(IndustrialThreshold.DRILL.toStack(),x+18,y+18);
+            g.renderItem(new ItemStack(net.minecraft.world.item.Items.WAXED_CUT_COPPER),x+18,y+36);
+            g.renderItem(IndustrialThreshold.ANCHOR.toStack(),x+48,y+36);
+        } else if (diagram == 2) {
             g.renderItem(new ItemStack(net.minecraft.world.item.Items.WET_SPONGE),x+18,y);
             g.renderItem(IndustrialThreshold.RELAY.toStack(),x+18,y+18);
             g.renderItem(new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET),x+18,y+36);
@@ -102,7 +107,7 @@ final class FieldDesk extends Screen {
             g.renderItem(new ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK), x+18, y);
             g.renderItem(IndustrialThreshold.THRESHOLD.toStack(), x+18, y+54);
         }
-        g.drawWordWrap(font, Component.translatable(diagram == 2 ? "deep.it.pump_help" : diagram == 1 ? "field.it.bench_help_plan" : "field.it.arch_help"),
+        g.drawWordWrap(font, Component.translatable(diagram == 3 ? "origin.it.plan_help" : diagram == 2 ? "deep.it.pump_help" : diagram == 1 ? "field.it.bench_help_plan" : "field.it.arch_help"),
                 left+89, y+2, 171, 0xffe6e7d3);
     }
 

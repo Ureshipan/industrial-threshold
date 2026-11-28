@@ -2,7 +2,7 @@ package dev.industrialthreshold.machine;
 
 import dev.industrialthreshold.core.*;
 import dev.industrialthreshold.energy.*;
-import dev.industrialthreshold.expedition.DeepSurvey;
+import dev.industrialthreshold.expedition.*;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -29,11 +29,28 @@ public final class SurveyDrill extends Block implements EntityBlock {
         private final PortBudget input = new PortBudget();
         private int energy;
         private int selection;
+        private long reserve;
         public Drive(BlockPos pos,BlockState state) { super(IndustrialThreshold.DRIVE.get(),pos,state); }
         private int cost() { return EnergyPrices.scaled(600_000_000,EnergyConfig.factor()); }
         void use(ServerPlayer p) {
             var sites = DeepSurvey.values();
-            if (p.isShiftKeyDown()) { selection = (selection+1)%sites.length; setChanged(); }
+            if (OriginOperation.socket(p.level()) && OriginOperation.ready(p)) {
+                var status=OriginOperation.get(p.serverLevel()).bind(p,worldPosition);
+                p.sendSystemMessage(status);
+                p.displayClientMessage(Component.translatable("origin.it.charge",originEnergy(),reserveCapacity()+cost()),true);
+                return;
+            }
+            int slots=sites.length+OriginJourney.slots(p);
+            if (p.isShiftKeyDown()) { selection=(selection+1)%slots; setChanged(); }
+            if (selection>=slots) selection=0;
+            if (selection>=sites.length) {
+                int mode=selection-sites.length;
+                if (!p.isShiftKeyDown() && energy>=cost() && OriginJourney.enter(p,worldPosition,mode)) {
+                    energy-=cost();setChanged();return;
+                }
+                p.displayClientMessage(Component.translatable("origin.it.drive"+mode,energy,cost()),true);
+                return;
+            }
             var site = sites[selection];
             if (!p.isShiftKeyDown() && energy >= cost() && site.depart(p,worldPosition)) {
                 energy -= cost(); setChanged(); return;
@@ -41,11 +58,28 @@ public final class SurveyDrill extends Block implements EntityBlock {
             p.displayClientMessage(Component.translatable(site.available(p) ? "deep.it.drive" : "deep.it.drive_locked",
                     site.number,energy,cost()),true);
         }
+        private long reserveCapacity() { return 2450L*OriginOperation.cost(); }
+        public long originEnergy() { return reserve+energy; }
+        public void payOriginTick(int payment) {
+            if (payment<=0 || payment>originEnergy()) throw new IllegalStateException("Invalid Origin debit");
+            int fromReserve=(int)Math.min(payment,reserve);
+            reserve-=fromReserve;
+            energy-=payment-fromReserve;
+            setChanged();
+        }
         public int receiveEnergy(int request,boolean simulate) {
             if (!(level instanceof ServerLevel server) || isRemoved()) return 0;
-            int accepted = input.transfer(server.getGameTime(),Math.min(request,getMaxEnergyStored()-energy),
-                    EnergyPrices.scaled(500_000,EnergyConfig.factor()),simulate);
-            if (!simulate && accepted > 0) { energy += accepted; setChanged(); }
+            boolean deep=OriginOperation.socket(server);
+            long headroom=deep && OriginOperation.frame(server,worldPosition) ? Math.max(0,reserveCapacity()-reserve) : 0;
+            int offer=(int)Math.min(request,Math.max(0,cost()-energy)+headroom);
+            int accepted=input.transfer(server.getGameTime(),offer,
+                    EnergyPrices.scaled(deep?1_000_000:500_000,EnergyConfig.factor()),simulate);
+            if (!simulate && accepted>0) {
+                int banked=(int)Math.min(accepted,headroom);
+                reserve+=banked;
+                energy+=accepted-banked;
+                setChanged();
+            }
             return accepted;
         }
         public int extractEnergy(int n,boolean simulate) { return 0; }
@@ -55,13 +89,14 @@ public final class SurveyDrill extends Block implements EntityBlock {
         public boolean canReceive() { return true; }
         @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
             super.saveAdditional(tag,lookup);
-            tag.putInt("Energy",energy); tag.putInt("Selection",selection);
+            tag.putLong("OriginReserve",reserve); tag.putInt("Energy",energy); tag.putInt("Selection",selection);
             tag.putLong("Tick",input.tick()); tag.putInt("Input",input.used());
         }
         @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider lookup) {
             super.loadAdditional(tag,lookup);
+            reserve=Math.clamp(tag.getLong("OriginReserve"),0,4_900_000_000L);
             energy = Math.clamp(tag.getInt("Energy"),0,1_200_000_000);
-            selection = Math.clamp(tag.getInt("Selection"),0,DeepSurvey.values().length-1);
+            selection = Math.clamp(tag.getInt("Selection"),0,DeepSurvey.values().length+2);
             input.restore(tag.getLong("Tick"),tag.getInt("Input"));
         }
     }

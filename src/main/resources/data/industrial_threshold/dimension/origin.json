@@ -1,0 +1,33 @@
+{
+  "type": "industrial_threshold:deep_interior",
+  "generator": {
+    "type": "industrial_threshold:deep_v1",
+    "settings": {
+      "biome": "minecraft:the_void",
+      "layers": [],
+      "structure_overrides": [],
+      "features": false,
+      "lakes": false
+    },
+    "palette": {
+      "floor": "minecraft:polished_deepslate",
+      "wall": "minecraft:polished_tuff",
+      "ceiling": "minecraft:deepslate_tiles",
+      "lamp": "minecraft:pearlescent_froglight"
+    },
+    "landscape": "origin",
+    "profile": {
+      "variant_weights": [
+        2,
+        3,
+        1,
+        3,
+        2
+      ],
+      "landmarks": ["gantry", "instrument_rack"],
+      "ambience": "minecraft:block.amethyst_block.resonate",
+      "equipment_factor": 1.1,
+      "encounter_interval": 0
+    }
+  }
+}

@@ -13,7 +13,7 @@ import net.minecraft.util.StringRepresentable;
 public record DeepProfile(List<Integer> weights, List<Landmark> landmarks, SoundEvent ambience,
                           double equipmentFactor, int encounterInterval) {
     public enum Landmark implements StringRepresentable {
-        PIPEWORK, SWITCHBOARD, BASIN_LIGHT, COTTAGE;
+        PIPEWORK, SWITCHBOARD, BASIN_LIGHT, COTTAGE, GANTRY, INSTRUMENT_RACK;
         public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
     private static final Codec<List<Integer>> WEIGHTS = Codec.intRange(0,1000).listOf().validate(values ->

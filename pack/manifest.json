@@ -1,0 +1,18 @@
+{
+  "minecraft": {
+    "version": "1.21.1",
+    "modLoaders": [{"id": "neoforge-21.1.267", "primary": true}]
+  },
+  "manifestType": "minecraftModpack",
+  "manifestVersion": 1,
+  "name": "Industrial Threshold: Expedition",
+  "version": "${modVersion}",
+  "author": "Industrial Threshold",
+  "files": [
+    {"projectID": 1803929, "fileID": 9845443, "required": true},
+    {"projectID": 388172, "fileID": 8893490, "required": true},
+    {"projectID": 1689768, "fileID": 9527937, "required": true},
+    {"projectID": 238222, "fileID": 9863867, "required": true}
+  ],
+  "overrides": "overrides"
+}

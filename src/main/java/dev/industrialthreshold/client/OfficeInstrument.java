@@ -27,11 +27,15 @@ public final class OfficeInstrument {
         if (level != null) { reading = value; measured = level.getGameTime(); }
     }
 
+    static boolean mapped(net.minecraft.world.level.Level level) {
+        return level.dimension()==ThresholdTravel.LEVEL_ZERO ||
+                level.dimension()==dev.industrialthreshold.expedition.OriginOperation.ORIGIN;
+    }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
         if (world != mc.level) { world = mc.level; seen.clear(); reading = null; }
         var p = mc.player;
-        if (world == null || p == null || world.dimension() != ThresholdTravel.LEVEL_ZERO || p.tickCount % 6 != 0) return;
+        if (world == null || p == null || !mapped(world) || p.tickCount % 6 != 0) return;
         // Sample only unobstructed sight lines from the viewer, stopping at the first wall.
         var pos = new BlockPos.MutableBlockPos();
         for (int ray = 0; ray < 96; ray++) {
@@ -74,7 +78,7 @@ public final class OfficeInstrument {
     @SubscribeEvent public static void hud(RenderGuiEvent.Post event) {
         var mc = Minecraft.getInstance();
         var p = mc.player;
-        if (p == null || mc.screen != null || mc.options.hideGui || p.level().dimension()!=ThresholdTravel.LEVEL_ZERO
+        if (p == null || mc.screen != null || mc.options.hideGui || !mapped(p.level())
                 || !p.getMainHandItem().is(IndustrialThreshold.SCANNER.get())) return;
         var g = event.getGuiGraphics();
         int left=6, top=6;

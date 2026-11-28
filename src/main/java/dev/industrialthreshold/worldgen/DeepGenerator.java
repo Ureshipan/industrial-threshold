@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 
 public final class DeepGenerator extends FlatLevelSource {
     public enum Landscape implements StringRepresentable {
-        PIPES, STATION, POOLS, HILLS;
+        PIPES, STATION, POOLS, HILLS, ORIGIN;
         public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
 
@@ -32,30 +32,37 @@ public final class DeepGenerator extends FlatLevelSource {
     private final Landscape landscape;
     private final WarehousePalette palette;
     private final ResourceLocation salt;
+    private final boolean gantry,instruments;
 
     DeepGenerator(FlatLevelGeneratorSettings settings, Landscape landscape, WarehousePalette palette, DeepProfile profile) {
         super(settings);
         this.profile = profile;
         this.landscape = landscape;
         this.palette = palette;
+        gantry=profile.landmarks().contains(DeepProfile.Landmark.GANTRY);
+        instruments=profile.landmarks().contains(DeepProfile.Landmark.INSTRUMENT_RACK);
         salt = ResourceLocation.fromNamespaceAndPath("industrial_threshold", landscape.getSerializedName());
     }
 
     @Override protected MapCodec<? extends ChunkGenerator> codec() { return TYPE; }
 
-    private record Column(int x, int z, int u, int v, int width, int hill) {}
+    private int topY() { return landscape==Landscape.ORIGIN ? OriginHall.ROOF : 75; }
+
+    private record Column(int x, int z, int u, int v, int width, int hill, int layout) {}
 
     private Column column(RandomState random, int x, int z) {
         var factory = random.getOrCreateRandomFactory(salt);
         int width = profile.variant(factory.at(x >> 5, 0, z >> 5));
         int offset = factory.at(0,0,0).nextInt(1024);
         int hill = 66 + (int)Math.round(3*Math.sin((x+offset)*.073) + 2*Math.cos((z-offset)*.11));
-        return new Column(x,z,x & 31,z & 31,width,hill);
+        return new Column(x,z,x & 31,z & 31,width,hill,landscape==Landscape.ORIGIN ? profile.variant(factory.at(x>>6,189,z>>6)) : 0);
     }
 
     private Block material(Column c, int y) {
         int u = c.u, v = c.v;
         if (y == 56) return Blocks.BEDROCK;
+        if (landscape == Landscape.ORIGIN)
+            return OriginHall.material(c.x,c.z,c.width,c.layout,y,palette,gantry,instruments);
         if (landscape == Landscape.HILLS) {
             // A level building terrace surrounded by smoothly rising slopes.
             int distance = Math.max(Math.abs(u-16), Math.abs(v-16));
@@ -114,7 +121,7 @@ public final class DeepGenerator extends FlatLevelSource {
         var pos = new BlockPos.MutableBlockPos();
         for (int x=0;x<16;x++) for (int z=0;z<16;z++) {
             var col = column(random,chunk.getPos().getMinBlockX()+x,chunk.getPos().getMinBlockZ()+z);
-            for (int y=56;y<=75;y++) {
+            for (int y=56;y<=topY();y++) {
                 var state = state(col,y);
                 if (state.isAir()) continue;
                 chunk.setBlockState(pos.set(col.x,y,col.z),state,false);
@@ -129,13 +136,13 @@ public final class DeepGenerator extends FlatLevelSource {
         var col = column(random,x,z);
         var states = new BlockState[level.getHeight()];
         Arrays.fill(states, Blocks.AIR.defaultBlockState());
-        for (int y=56;y<=75;y++) if (!level.isOutsideBuildHeight(y)) states[y-level.getMinBuildHeight()] = state(col,y);
+        for (int y=56;y<=topY();y++) if (!level.isOutsideBuildHeight(y)) states[y-level.getMinBuildHeight()] = state(col,y);
         return new NoiseColumn(level.getMinBuildHeight(),states);
     }
 
     @Override public int getBaseHeight(int x,int z,Heightmap.Types type,LevelHeightAccessor level,RandomState random) {
         var col = column(random,x,z);
-        for (int y=75;y>=56;y--) if (type.isOpaque().test(material(col,y).defaultBlockState())) return y+1;
+        for (int y=topY();y>=56;y--) if (type.isOpaque().test(material(col,y).defaultBlockState())) return y+1;
         return level.getMinBuildHeight();
     }
 }

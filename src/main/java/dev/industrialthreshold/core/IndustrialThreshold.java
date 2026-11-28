@@ -123,6 +123,9 @@ public final class IndustrialThreshold {
 
     public IndustrialThreshold(IEventBus bus, net.neoforged.fml.ModContainer container) {
         dev.industrialthreshold.worldgen.StructureProtection.TYPES.register(bus);
+        bus.addListener((net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent e) ->
+                e.register(dev.industrialthreshold.expedition.OriginOperation.TICKETS));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.OriginOperation::tick);
         bus.addListener(dev.industrialthreshold.research.ResearchRegistry::register);
         bus.addListener(dev.industrialthreshold.data.ExpeditionRecipes::gather);
         bus.addListener(dev.industrialthreshold.data.MachineLoot::gather);
@@ -170,6 +173,8 @@ public final class IndustrialThreshold {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.WatcherBehaviour.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.WarehouseTravelTests.class));
         }
+        if (Boolean.getBoolean("industrial_threshold.originTest"))
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.OriginTests.class));
         if (Boolean.getBoolean("industrial_threshold.deepSurveyTest"))
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.DeepSurveyTests.class));
         if (!System.getProperty("industrial_threshold.survey", "").isEmpty()) {

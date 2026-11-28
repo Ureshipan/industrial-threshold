@@ -69,11 +69,11 @@ public final class ThresholdTravel {
 
     private static int returnHome(ServerPlayer player, boolean emergency) throws CommandSyntaxException {
         var dimension = player.level().dimension();
-        if (!emergency && DeepSurvey.of(dimension) != null) {
+        if (!emergency && (DeepSurvey.of(dimension) != null || dimension==OriginOperation.ORIGIN)) {
             if (DeepSurvey.back(player)) return 1;
             throw error("evacuation_needed");
         }
-        if (dimension != LEVEL_ZERO && !(emergency && (dimension == LEVEL_ONE || DeepSurvey.of(dimension) != null))) throw error("dimension");
+        if (dimension != LEVEL_ZERO && !(emergency && (dimension == LEVEL_ONE || dimension==OriginOperation.ORIGIN || DeepSurvey.of(dimension) != null))) throw error("dimension");
         var data = player.getPersistentData();
         if (!emergency) {
             var home = player.serverLevel().getServer().overworld();
@@ -85,6 +85,8 @@ public final class ThresholdTravel {
         }
         travel(player, false);
         if (emergency) {
+            var journal=ExpeditionJournal.data(player);
+            for (String key : java.util.List.of("OriginMode","BeyondSurveyed","DeepArrival","DeepBase")) journal.remove(key);
             data.putLong(NEXT_ENTRY, player.serverLevel().getGameTime() + 6000);
             dev.industrialthreshold.research.DiscoveryClaims.get(player.serverLevel()).onEvacuation(player.getUUID());
         }
@@ -101,7 +103,7 @@ public final class ThresholdTravel {
         if (data.contains(LAST_TRAVEL, Tag.TAG_LONG) && data.getLong(LAST_TRAVEL) == now) throw error("cooldown");
         if (player.isPassenger() || player.isVehicle()) throw error("dismount");
         var originDimension = player.level().dimension();
-        if (entering ? originDimension != Level.OVERWORLD : originDimension != LEVEL_ZERO && originDimension != LEVEL_ONE && DeepSurvey.of(originDimension) == null) throw error("dimension");
+        if (entering ? originDimension != Level.OVERWORLD : originDimension != LEVEL_ZERO && originDimension != LEVEL_ONE && originDimension != OriginOperation.ORIGIN && DeepSurvey.of(originDimension) == null) throw error("dimension");
         var target = player.serverLevel().getServer().getLevel(entering ? LEVEL_ZERO : Level.OVERWORLD);
         if (target == null) throw error("dimension");
         BlockPos origin = player.blockPosition();

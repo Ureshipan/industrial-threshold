@@ -23,7 +23,7 @@ public final class StabilityService {
     private final Map<Long, Field> fields = new HashMap<>();
 
     public static boolean hasField(net.minecraft.world.level.Level level) {
-        return level.dimension() == ThresholdTravel.LEVEL_ZERO || level.dimension() == ThresholdTravel.LEVEL_ONE || dev.industrialthreshold.expedition.DeepSurvey.of(level.dimension()) != null;
+        return level.dimension()==dev.industrialthreshold.expedition.OriginOperation.ORIGIN || level.dimension() == ThresholdTravel.LEVEL_ZERO || level.dimension() == ThresholdTravel.LEVEL_ONE || dev.industrialthreshold.expedition.DeepSurvey.of(level.dimension()) != null;
     }
 
     private static long fieldSeed(ServerLevel level) {
@@ -94,13 +94,14 @@ public final class StabilityService {
     }
 
     public static boolean researchAllowed(ServerLevel level, BlockPos pos) {
-        if (!hasField(level)) return true;
+        if (!hasField(level) || dev.industrialthreshold.expedition.OriginJourney.pocket(level,pos)) return true;
         if (level.getGameTime() % AnchorFieldSample.PERIOD == 0) forLevel(level).occupied.add(ChunkPos.asLong(pos));
         var field = forLevel(level).fields.get(ChunkPos.asLong(pos));
         return field != null && field.safe();
     }
 
     public static Field at(ServerLevel level, BlockPos pos) {
+        if (dev.industrialthreshold.expedition.OriginJourney.pocket(level,pos)) return new Field(1,true,0);
         long chunk = ChunkPos.asLong(pos);
         return forLevel(level).fields.getOrDefault(chunk, new Field(baseline(fieldSeed(level), chunk), false, 0));
     }

@@ -25,7 +25,7 @@ public final class StructureProtection {
                     .serialize(Codec.LONG.listOf()).build());
 
     private static boolean generated(ServerLevel level, BlockPos pos) {
-        if (pos.getY() < 56 || pos.getY() > 75) return false;
+        if (pos.getY() < 56 || pos.getY() > (level.dimension()==dev.industrialthreshold.expedition.OriginOperation.ORIGIN ? 92 : 75)) return false;
         var source = level.getChunkSource();
         var generator = source.getGenerator();
         if (!(generator instanceof LevelZeroGenerator || generator instanceof WarehouseGenerator || generator instanceof DeepGenerator)) return false;

@@ -66,13 +66,14 @@ public final class ExpeditionJournal extends Item {
                 (player.getInventory().items.stream().anyMatch(stack -> dev.industrialthreshold.research.AnomalySample.labeled(stack,required))
                 || dev.industrialthreshold.research.AnomalySample.labeled(player.getOffhandItem(),required));
         var deep = DeepSurvey.of(player.level().dimension());
+        if (player.level().dimension()==OriginOperation.ORIGIN) return OriginJourney.objective(player);
         if (deep != null) return deep.objective(player);
         if (sample && player.level().dimension() == ThresholdTravel.LEVEL_ZERO) {
             var pos = net.minecraft.core.BlockPos.of(player.getPersistentData().getLong(ThresholdTravel.ARRIVAL));
             return Component.translatable("mission.it.return",pos.getX(),pos.getZ());
         }
         if (player.level().dimension() == ThresholdTravel.LEVEL_ONE && claims.unlocked("industrial_threshold:warehouse_communications")) {
-            if (claims.unlocked("industrial_threshold:signature_94")) return Component.translatable("deep.it.complete");
+            if (claims.unlocked("industrial_threshold:signature_94")) return claims.unlocked(OriginOperation.VICTORY) ? Component.translatable("origin.it.after") : OriginOperation.get(player.serverLevel()).status();
             if (claims.unlocked("industrial_threshold:signature_37") && !claims.unlocked("industrial_threshold:deep_cartography"))
                 return Component.translatable("deep.it.analyze");
             var next = DeepSurvey.PIPES;

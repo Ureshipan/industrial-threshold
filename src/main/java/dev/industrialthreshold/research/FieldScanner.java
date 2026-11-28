@@ -28,6 +28,7 @@ public final class FieldScanner extends Item {
 
     private static Component scan(ServerPlayer player) {
         var level = player.serverLevel();
+        if (level.dimension()==dev.industrialthreshold.expedition.OriginOperation.ORIGIN) return dev.industrialthreshold.expedition.OriginJourney.scan(player);
         var deep = dev.industrialthreshold.expedition.DeepSurvey.of(level.dimension());
         if (deep != null) return deep.scan(player);
         if (level.dimension() == ThresholdTravel.LEVEL_ONE) return dev.industrialthreshold.expedition.WarehouseSurvey.scan(player);

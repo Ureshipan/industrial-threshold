@@ -1,0 +1,3 @@
+# Full-scale expedition program. One Origin node consumes 1,000,000 FE per tick.
+profile = "STANDARD"
+energyScale = 1.0

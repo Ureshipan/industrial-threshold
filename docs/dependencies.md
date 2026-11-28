@@ -40,3 +40,16 @@ SHA-256 wrapper JAR из MDK — `7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99
 Комплект занимает площадку 3×3×3. В описании конструкции указаны отдельные порты ввода предметов и вывода энергии. В исходных значениях без карт улучшения указано 720 FE/т, буфер 4096 FE и лимит выходного порта 4096 FE/т. Генератор использует время горения топлива плавильной печи с коэффициентом 50%. При заполненном выходе он приостанавливает расход топлива. Контроллер предлагает FE соседям выходного порта через стандартную capability NeoForge. [Конструкция](https://github.com/SideQuestServer/SQ-Nuclear/blob/b2f7138693fe1db3acea0ebd29ee8a911e587759/src/main/resources/data/nuclearsq/multiblocks/coal_generator.json) · [Параметры машин](https://github.com/SideQuestServer/SQ-Nuclear/blob/b2f7138693fe1db3acea0ebd29ee8a911e587759/src/main/resources/data/nuclearsq/cooling_values.json) · [Обработка топлива](https://github.com/SideQuestServer/SQ-Nuclear/blob/b2f7138693fe1db3acea0ebd29ee8a911e587759/src/main/java/com/sqc/nuclearsq/machine/big/BigCrafter.java)
 
 При непрерывной подаче номинальных 720 FE/т расчётное время накопления 5 млн FE для профиля RTG составляет 6945 тиков. Удержание прохода стоит 5000 FE/т, поэтому для одиночного угольного генератора нужен запас сверх цены открытия. Эти числа рассчитаны по исходникам. Измерения RTG выше относятся к другому устройству.
+
+## Профиль Expedition 1.0.0
+
+Манифест CurseForge закрепляет NeoForge 21.1.267 и четыре внешних файла. В overrides включены собственный JAR и серверный пресет STANDARD. Лаунчер получает сторонние артефакты у издателей.
+
+| Мод | Версия | CurseForge project/file | SHA-256 фактически загруженного JAR |
+|---|---|---|---|
+| SQ Nuclear | 0.99.6.2 | 1803929 / 9845443 | `90822c3f47a1e052c81685dd324c2d3274c895c7d51cca12760ae43a5ac14779` |
+| GeckoLib | 4.9.3 | 388172 / 8893490 | `20a1995e4074f387ff549e2c57ea79dd7d41ee83c6afb9dd6a6e840e592d1c47` |
+| Just Enough Items | 19.76.1.483 | 238222 / 9863867 | `84d497eb971c0cc27421dfa98cd4f64a6b8a5d2d9de958efc12b56ce36449762` |
+| MezzConfig | 0.7.1 | 1689768 / 9527937 | `c42510938584eda0aae134003e367d745fd32ceac1836221cecac4cbc7bfa3a1` |
+
+Прямая загрузка JEI с CurseForge дала тот же SHA-512, что и запись релиза на Modrinth. Манифест этого JEI требует mezz_config в диапазоне [0.6.10, 1.0.0). Первичная попытка старта без него дала ошибку обязательной зависимости. Используется standalone-поставка MezzConfig с вложенным модом. JEI и MezzConfig содержат уведомления MIT. [JEI](https://modrinth.com/mod/jei/version/bePda9En) · [MezzConfig](https://modrinth.com/mod/mezzconfig/version/V6oWFnxW) · [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib/files/8893490) · [SQ Nuclear](https://www.curseforge.com/minecraft/mc-mods/sq-nuclear/files/9845443)
