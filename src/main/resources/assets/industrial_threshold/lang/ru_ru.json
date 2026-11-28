@@ -1,4 +1,7 @@
 {
+  "research.industrial_threshold.communications_node": "Складской узел связи",
+  "lab.industrial_threshold.infrastructure": "Для работы этой лаборатории на складах нужны полностью запитанные якоря в зоне покрытия: %s.",
+  "screen.industrial_threshold.power.lab_no_anchors": "Требуются якоря складов",
   "block.industrial_threshold.anchor_i": "Стабилизационный якорь I",
   "block.industrial_threshold.debug_source": "Отладочный источник FE",
   "block.industrial_threshold.debug_sink": "Отладочный приёмник FE",

@@ -12,7 +12,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @PrefixGameTestTemplate(false)
 public final class WarehouseTravelTests {
-    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 800)
+    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 1800)
     public static void warehousePower(GameTestHelper test) {
         var home = test.getLevel();
         var server = home.getServer();
@@ -42,6 +42,12 @@ public final class WarehouseTravelTests {
         test.assertTrue(ThresholdTravel.LEVEL_ONE.location().toString().equals(saved.getString("RemoteDimension")), "warehouse address not persisted");
         sender.loadCustomOnly(saved, home.registryAccess());
         test.assertTrue(sender.receiveEnergy(10000, false) == 10000, "home gateway rejected test charge");
+        var labPos = receiver.north();
+        var archive = DiscoveryClaims.get(warehouse);
+        var registry = warehouse.registryAccess().registryOrThrow(dev.industrialthreshold.research.ResearchRegistry.KEY);
+        var node = registry.get(net.minecraft.resources.ResourceLocation.parse("industrial_threshold:communications_node"));
+        test.assertTrue(node != null && node.warehouseAnchors() == 2, "missing two-anchor research");
+        int[] paused = new int[1];
         test.startSequence().thenWaitUntil(() -> test.assertTrue(
                 ((dev.industrialthreshold.machine.GatewayEntity)warehouse.getBlockEntity(receiver)).getEnergyStored() == 9000,
                 "warehouse missing delivered FE"))
@@ -55,16 +61,46 @@ public final class WarehouseTravelTests {
                         warehouse.setBlockAndUpdate(anchor, IndustrialThreshold.ANCHOR.get().defaultBlockState());
                 }).thenExecuteFor(210, () -> sender.receiveEnergy(200000, false))
                 .thenExecute(() -> {
+                    test.assertTrue(dev.industrialthreshold.reality.StabilityService.at(warehouse, receiver).poweredAnchors() == 2,
+                            "warehouse must see two fully powered anchors");
                     for (var anchor : java.util.List.of(receiver.east(), receiver.west())) {
                         var device = (dev.industrialthreshold.machine.AnchorEntity)warehouse.getBlockEntity(anchor);
                         test.assertTrue(device.controller().paid() == device.controller().requiredPower(), "anchor underpaid");
-                        warehouse.removeBlock(anchor, false);
+
                     }
                     test.assertTrue(dev.industrialthreshold.reality.StabilityService.researchAllowed(warehouse, receiver),
                             "two powered warehouse anchors did not stabilize sector");
+                    warehouse.setBlockAndUpdate(labPos, IndustrialThreshold.LAB.get().defaultBlockState());
+                    for (String prerequisite : node.prerequisites()) archive.complete(prerequisite, "industrial_threshold:phase_suppressor");
+                    player.setShiftKeyDown(false);
+                    pairing.use(warehouse, labPos);
+                    var savedLab = warehouse.getBlockEntity(labPos).saveWithoutMetadata(warehouse.registryAccess());
+                    test.assertTrue(savedLab.getString("Research").equals(node.id()) && savedLab.getInt("WarehouseAnchors") == 2,
+                            "empty-hand interaction did not start communications research");
+                    warehouse.removeBlock(receiver.east(), false);
+                }).thenExecuteFor(45, () -> sender.receiveEnergy(200000, false))
+                .thenExecute(() -> {
+                    var lab = warehouse.getBlockEntity(labPos);
+                    var snapshot = lab.saveWithoutMetadata(warehouse.registryAccess());
+                    paused[0] = snapshot.getInt("Remaining");
+                    test.assertTrue(paused[0] > 0, "lost pending work");
+                    lab.loadCustomOnly(snapshot, warehouse.registryAccess());
+                }).thenExecuteFor(30, () -> sender.receiveEnergy(200000, false))
+                .thenExecute(() -> {
+                    var snapshot = warehouse.getBlockEntity(labPos).saveWithoutMetadata(warehouse.registryAccess());
+                    test.assertTrue(snapshot.getInt("Remaining") == paused[0], "one anchor advanced research");
+                    warehouse.setBlockAndUpdate(receiver.east(), IndustrialThreshold.ANCHOR.get().defaultBlockState());
+                }).thenExecuteFor(node.durationTicks() + 70, () -> sender.receiveEnergy(200000, false))
+                .thenExecute(() -> {
+                    test.assertTrue(archive.finished(node.id()) && archive.unlocked(node.unlock()), "communications research failed to resume");
+                    LogUtils.getLogger().info("M4_COMMUNICATIONS_NODE_VERIFIED");
+                    warehouse.removeBlock(receiver.east(), false);
+                    warehouse.removeBlock(receiver.west(), false);
                 }).thenWaitUntil(() -> test.assertTrue(!dev.industrialthreshold.reality.StabilityService.researchAllowed(warehouse, receiver),
                         "warehouse remained safe after removal"))
                 .thenExecute(() -> {
+                    test.assertTrue(dev.industrialthreshold.reality.StabilityService.at(warehouse, receiver).poweredAnchors() == 0,
+                            "warehouse retained disconnected anchors");
                     server.getPlayerList().remove(player);
                     LogUtils.getLogger().info("M4_WAREHOUSE_ANCHORS_VERIFIED anchors=2 safeAfterRemoval=false");
                     LogUtils.getLogger().info("M4_WAREHOUSE_POWER_VERIFIED sent=10000 received=9000");

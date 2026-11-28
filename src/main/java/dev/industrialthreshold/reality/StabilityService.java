@@ -15,9 +15,10 @@ import java.util.WeakHashMap;
 
 /** Server-thread field sampled at chunk centres. No block entities or chunk tickets are retained. */
 public final class StabilityService {
-    public record Field(double value, boolean safe) {}
+    public record Field(double value, boolean safe, int poweredAnchors) {}
     private static final Map<ServerLevel, StabilityService> LEVELS = new WeakHashMap<>();
     private final Map<Long, double[]> contributions = new HashMap<>();
+    private final Map<Long, Integer> poweredAnchors = new HashMap<>();
     private final Set<Long> occupied = new HashSet<>();
     private final Map<Long, Field> fields = new HashMap<>();
 
@@ -45,7 +46,9 @@ public final class StabilityService {
                 double distance = Math.hypot(x * 16 + 8 - pos.getX(), z * 16 + 8 - pos.getZ());
                 double contribution = StabilitySolver.contribution(distance, radius, paidFraction);
                 if (contribution <= 0) continue;
-                var strongest = contributions.computeIfAbsent(ChunkPos.asLong(x,z), ignored -> new double[8]);
+                long chunk = ChunkPos.asLong(x, z);
+                if (paidFraction >= 1) poweredAnchors.merge(chunk, 1, Integer::sum);
+                var strongest = contributions.computeIfAbsent(chunk, ignored -> new double[8]);
                 if (contribution > strongest[0]) {
                     strongest[0] = contribution;
                     Arrays.sort(strongest);
@@ -70,10 +73,11 @@ public final class StabilityService {
             double target = nearby == null ? baseline : StabilitySolver.target(baseline, nearby);
             var old = fields.get(chunk);
             double value = old == null ? target : StabilitySolver.step(old.value(), target);
-            fields.put(chunk, new Field(value, StabilitySolver.safe(old != null && old.safe(), value)));
+            fields.put(chunk, new Field(value, StabilitySolver.safe(old != null && old.safe(), value), poweredAnchors.getOrDefault(chunk, 0)));
         }
         occupied.clear();
         contributions.clear();
+        poweredAnchors.clear();
     }
 
     public static void onChunkUnload(net.neoforged.neoforge.event.level.ChunkEvent.Unload event) {
@@ -98,6 +102,6 @@ public final class StabilityService {
 
     public static Field at(ServerLevel level, BlockPos pos) {
         long chunk = ChunkPos.asLong(pos);
-        return forLevel(level).fields.getOrDefault(chunk, new Field(baseline(fieldSeed(level), chunk), false));
+        return forLevel(level).fields.getOrDefault(chunk, new Field(baseline(fieldSeed(level), chunk), false, 0));
     }
 }

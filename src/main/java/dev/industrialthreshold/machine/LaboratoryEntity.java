@@ -25,6 +25,7 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
     private int stored;
     private String research = "", unlock = "";
     private int remaining, total, price;
+    private int warehouseAnchors;
     private UUID operator;
     private long evacuationCount;
 
@@ -67,12 +68,16 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
             if (held.isEmpty() ? !definition.samples().isEmpty() : !inputs.contains(held)) continue;
             double factor = EnergyConfig.factor();
             if (definition.energyPerTick() * factor > CAPACITY) continue;
+            if (!hasInfrastructure(server, definition.warehouseAnchors())) {
+                return Component.translatable("lab.industrial_threshold.infrastructure", definition.warehouseAnchors());
+            }
             if (!archive.reserve(definition, addresses)) continue;
             inputs.forEach(stack -> stack.shrink(1));
             operator = player.getUUID();
             evacuationCount = archive.evacuationCount(operator);
             research = definition.id();
             unlock = definition.unlock();
+            warehouseAnchors = definition.warehouseAnchors();
             remaining = total = definition.durationTicks();
             price = EnergyPrices.scaled(definition.energyPerTick(), factor);
             setChanged();
@@ -81,12 +86,18 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
         return held.isEmpty() ? status() : Component.translatable("lab.industrial_threshold.rejected");
     }
 
-    public enum State { IDLE, WORKING, NO_POWER, UNSTABLE, INVALID }
+    public enum State { IDLE, WORKING, NO_POWER, UNSTABLE, INVALID, NO_ANCHORS }
+
+    private boolean hasInfrastructure(ServerLevel server, int required) {
+        return required == 0 || server.dimension() == ThresholdTravel.LEVEL_ONE
+                && dev.industrialthreshold.reality.StabilityService.at(server, worldPosition).poweredAnchors() >= required;
+    }
 
     State state() {
         if (unreadable != null || level instanceof ServerLevel server && !DiscoveryClaims.get(server).available()) return State.INVALID;
         if (remaining == 0) return State.IDLE;
         if (level instanceof ServerLevel server && !dev.industrialthreshold.reality.StabilityService.researchAllowed(server, worldPosition)) return State.UNSTABLE;
+        if (level instanceof ServerLevel server && !hasInfrastructure(server, warehouseAnchors)) return State.NO_ANCHORS;
         return stored < price ? State.NO_POWER : State.WORKING;
     }
 
@@ -96,6 +107,7 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
     int inputLastTick() { return input.lastTick(level.getGameTime()); }
 
     private Component status() {
+        if (state() == State.NO_ANCHORS) return Component.translatable("lab.industrial_threshold.infrastructure", warehouseAnchors);
         if (state() == State.UNSTABLE)
             return Component.translatable("lab.industrial_threshold.unstable", total - remaining, total);
         return remaining == 0 ? Component.translatable("lab.industrial_threshold.idle", stored, CAPACITY)
@@ -113,7 +125,7 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
             setChanged();
             return;
         }
-        if (!dev.industrialthreshold.reality.StabilityService.researchAllowed(server, worldPosition) || stored < price) return;
+        if (!dev.industrialthreshold.reality.StabilityService.researchAllowed(server, worldPosition) || !hasInfrastructure(server, warehouseAnchors) || stored < price) return;
         stored -= price;
         if (--remaining == 0) {
             if (archive.complete(research, unlock)) {
@@ -156,6 +168,7 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
             tag.putString("Research", research);
             tag.putString("Unlock", unlock);
             tag.putInt("Price", price);
+            tag.putInt("WarehouseAnchors", warehouseAnchors);
             tag.putInt("Total", total);
             tag.putInt("Remaining", remaining);
         }
@@ -173,7 +186,8 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
         total = tag.getInt("Total");
         remaining = tag.getInt("Remaining");
         price = tag.getInt("Price");
-        if ((tag.contains("LabVersion") && tag.getInt("LabVersion") != 1) || (remaining != 0 && (operator == null || evacuationCount < 0 || remaining < 0 || remaining > total || price <= 0 || price > CAPACITY
+        warehouseAnchors = tag.getInt("WarehouseAnchors");
+        if ((tag.contains("LabVersion") && tag.getInt("LabVersion") != 1) || (remaining != 0 && (operator == null || warehouseAnchors < 0 || evacuationCount < 0 || remaining < 0 || remaining > total || price <= 0 || price > CAPACITY
                 || research.isEmpty() || unlock.isEmpty()))) {
             unreadable = tag.copy();
             com.mojang.logging.LogUtils.getLogger().error("Unsupported or invalid laboratory save at {}. Work suspended.", worldPosition);

@@ -1,4 +1,7 @@
 {
+  "research.industrial_threshold.communications_node": "Warehouse communications",
+  "lab.industrial_threshold.infrastructure": "Requires %s fully powered anchors covering this laboratory in Level 1.",
+  "screen.industrial_threshold.power.lab_no_anchors": "Warehouse anchors required",
   "block.industrial_threshold.anchor_i": "Stabilization Anchor I",
   "block.industrial_threshold.debug_source": "Debug FE Source",
   "block.industrial_threshold.debug_sink": "Debug FE Sink",

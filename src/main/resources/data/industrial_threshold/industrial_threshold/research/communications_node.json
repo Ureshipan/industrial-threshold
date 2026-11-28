@@ -1,0 +1,11 @@
+{
+  "id": "industrial_threshold:communications_node",
+  "prerequisites": [
+    "industrial_threshold:phase_analysis"
+  ],
+  "energy_per_tick": 25000,
+  "duration_ticks": 600,
+  "samples": {},
+  "warehouse_anchors": 2,
+  "unlock": "industrial_threshold:warehouse_communications"
+}
