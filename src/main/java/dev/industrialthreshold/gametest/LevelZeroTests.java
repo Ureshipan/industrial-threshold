@@ -136,7 +136,7 @@ public final class LevelZeroTests {
         });
     }
 
-    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 520)
+    @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench", timeoutTicks = 700)
     public static void poweredFieldDecay(GameTestHelper test) {
         var level = test.getLevel().getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
         var pos = new BlockPos(104, 90, 104);
@@ -160,20 +160,22 @@ public final class LevelZeroTests {
         lab.loadCustomOnly(job, level.registryAccess());
         double baseline = StabilityService.at(level, pos).value();
         var anchor = (dev.industrialthreshold.machine.AnchorEntity) level.getBlockEntity(pos);
-        test.startSequence().thenExecuteFor(60, () -> {
-            if (level.getGameTime() % 20 == 0) {
-                int demand = anchor.controller().requiredPower();
-                test.assertTrue(anchor.receiveEnergy(demand, false) == demand, "anchor rejected pulse");
-            }
-        }).thenExecute(() -> {
+        Runnable pulse = () -> {
+            int demand = anchor.controller().requiredPower();
+            test.assertTrue(anchor.getEnergyStored() == 0, "previous pulse was not consumed");
+            test.assertTrue(anchor.receiveEnergy(demand, false) == demand, "anchor rejected pulse");
+        };
+        test.startSequence().thenWaitUntil(() -> test.assertTrue(level.isPositionEntityTicking(pos)
+                        && level.getGameTime() % 20 == 5, "waiting for ticking sector and field window"))
+                .thenExecute(pulse).thenExecuteAfter(20, pulse).thenExecuteAfter(20, pulse)
+                .thenExecuteAfter(20, () -> {
             test.assertTrue(lab.getEnergyStored() == 100000, "unstable field allowed research");
             double expected = baseline + (1 - baseline) / 20;
             double actual = StabilityService.at(level, pos).value();
             test.assertTrue(Math.abs(actual - expected) < 1e-9, "pulsed field: expected " + expected + " got " + actual);
             LogUtils.getLogger().info("M2_FIELD_PULSE base={} measured={}", baseline, actual);
             level.setBlockAndUpdate(pos.west(), IndustrialThreshold.SOURCE.get().defaultBlockState());
-        });
-        test.runAfterDelay(285, () -> {
+        }).thenExecuteAfter(225, () -> {
             var before = StabilityService.at(level, pos);
             test.assertTrue(before.value() > .35, "anchor did not raise stability above the base range");
             test.assertTrue(lab.getEnergyStored() < 100000, "stabilized laboratory did not progress");
