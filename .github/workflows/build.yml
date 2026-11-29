@@ -9,8 +9,27 @@ jobs:
     env:
       MINECRAFT_EULA: ${{ vars.MINECRAFT_EULA || (github.repository == 'Ureshipan/industrial-threshold' && 'true' || 'false') }}
     timeout-minutes: 45
+    outputs:
+      release_version: ${{ steps.version.outputs.release_version }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Detect a mod version change on main
+        id: version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          if [[ "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+            previous=$(git show "$BEFORE:gradle.properties" | sed -n 's/^mod_version=//p')
+            if [[ "$previous" == "$version" ]]; then exit 0; fi
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?$ ]]
+          python3 scripts/release-notes.py "$version" > /dev/null
+          echo "release_version=$version" >> "$GITHUB_OUTPUT"
+        shell: bash
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -58,3 +77,49 @@ jobs:
             build/libs/industrial_threshold-*.jar
             build/distributions/industrial-threshold-expedition-*.zip
           if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: needs.verify.outputs.release_version != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: release-${{ needs.verify.outputs.release_version }}
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ needs.verify.outputs.release_version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish the verified JAR and changelog
+        shell: bash
+        run: |
+          tag="v$VERSION"
+          jar="libs/industrial_threshold-$VERSION.jar"
+          gh run download "$GITHUB_RUN_ID" --name industrial-threshold --dir "$RUNNER_TEMP/mod"
+          cd "$GITHUB_WORKSPACE"
+          test -s "$RUNNER_TEMP/mod/$jar"
+          python3 scripts/release-notes.py "$VERSION" > "$RUNNER_TEMP/notes.md"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-list -1 "$tag")" = "$GITHUB_SHA" || { echo "Version tag already belongs to another commit"; exit 1; }
+          fi
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == false ]]; then
+              gh release download "$tag" --pattern "${jar##*/}" --dir "$RUNNER_TEMP/published"
+              cmp "$RUNNER_TEMP/mod/$jar" "$RUNNER_TEMP/published/${jar##*/}"
+              exit 0
+            fi
+            test "$(gh release view "$tag" --json targetCommitish --jq .targetCommitish)" = "$GITHUB_SHA"
+          else
+            flags=()
+            if [[ "${VERSION%%+*}" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$tag" --draft "${flags[@]}" --target "$GITHUB_SHA" \
+              --title "Industrial Threshold $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          gh release upload "$tag" "$RUNNER_TEMP/mod/$jar" --clobber
+          gh release edit "$tag" --draft=false --notes-file "$RUNNER_TEMP/notes.md"
