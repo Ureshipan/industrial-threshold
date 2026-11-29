@@ -142,6 +142,26 @@ public final class ExpeditionJournal extends Item {
         }
     }
 
+    @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+        var level = context.getLevel();
+        var player = context.getPlayer();
+        if (level.dimension() != Level.OVERWORLD || player == null || !player.isShiftKeyDown()
+                || !player.getOffhandItem().is(net.minecraft.world.item.Items.COMPASS)
+                || context.getHand() != InteractionHand.MAIN_HAND) return super.useOn(context);
+        if (player instanceof ServerPlayer explorer) {
+            var pos = context.getClickedPos();
+            var data = explorer.getPersistentData();
+            if (data.contains(HomePowerChunks.POWER_SITE, Tag.TAG_LONG) && data.getLong(HomePowerChunks.POWER_SITE) == pos.asLong()) {
+                data.remove(HomePowerChunks.POWER_SITE);
+                explorer.sendSystemMessage(Component.translatable("field.it.power_site_removed"));
+            } else {
+                data.putLong(HomePowerChunks.POWER_SITE, pos.asLong());
+                explorer.sendSystemMessage(Component.translatable("field.it.power_site_bound",pos.getX(),pos.getY(),pos.getZ()));
+            }
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
     @Override public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
         var journal = user.getItemInHand(hand);
         if (user instanceof ServerPlayer player) {

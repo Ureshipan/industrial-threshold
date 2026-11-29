@@ -28,7 +28,7 @@ public final class ThresholdTravel {
             ResourceLocation.fromNamespaceAndPath(IndustrialThreshold.ID, "level_1"));
     private static final String RETURN_POS = "industrial_threshold:debug_return_v1";
 
-    private static final String HOME_GATE = "industrial_threshold:home_gate_v1";
+    static final String HOME_GATE = "industrial_threshold:home_gate_v1";
     static final String ARRIVAL = "industrial_threshold:arrival_v1";
     private static final String NEXT_ENTRY = "industrial_threshold:next_entry_tick";
     static final String LAST_TRAVEL = "industrial_threshold:last_travel_tick";
@@ -55,6 +55,7 @@ public final class ThresholdTravel {
         travel(player, true);
         player.getPersistentData().putLong(HOME_GATE, gate.getBlockPos().asLong());
         player.getPersistentData().putLong(ARRIVAL, player.blockPosition().asLong());
+        HomePowerChunks.refresh(player.getServer());
         ExpeditionJournal.remind(player);
     }
 

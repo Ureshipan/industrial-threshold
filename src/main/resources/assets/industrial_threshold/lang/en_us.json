@@ -255,5 +255,7 @@
   "guide.industrial_threshold.discharge_head": "Closes each column above a drill or winding.",
   "block.industrial_threshold.sample_strainer": "Sampler cartridge",
   "guide.industrial_threshold.sample_strainer": "Filters water samples above a powered relay in the pools.",
-  "block.industrial_threshold.origin_console": "Origin switchboard"
+  "block.industrial_threshold.origin_console": "Origin switchboard",
+  "field.it.power_site_bound": "Expedition power site: X %s Y %s Z %s. Its 3×3 chunks keep ticking while you are in the Backrooms.",
+  "field.it.power_site_removed": "Additional power site unbound."
 }

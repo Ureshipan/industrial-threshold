@@ -133,8 +133,11 @@ public final class IndustrialThreshold {
 
     public IndustrialThreshold(IEventBus bus, net.neoforged.fml.ModContainer container) {
         dev.industrialthreshold.worldgen.StructureProtection.TYPES.register(bus);
-        bus.addListener((net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent e) ->
-                e.register(dev.industrialthreshold.expedition.OriginOperation.TICKETS));
+        bus.addListener((net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent e) -> {
+            e.register(dev.industrialthreshold.expedition.OriginOperation.TICKETS);
+            e.register(dev.industrialthreshold.expedition.HomePowerChunks.TICKETS);
+        });
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.HomePowerChunks::tick);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(dev.industrialthreshold.expedition.OriginOperation::tick);
         bus.addListener(dev.industrialthreshold.research.ResearchRegistry::register);
         bus.addListener(dev.industrialthreshold.data.ExpeditionRecipes::gather);
@@ -183,6 +186,7 @@ public final class IndustrialThreshold {
         bus.addListener(IndustrialThreshold::capabilities);
         bus.addListener(IndustrialThreshold::creativeItems);
         if (!Boolean.getBoolean("neoforge.gameTestServer")) {
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.HomePowerTest.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.LevelZeroTests.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.WatcherBehaviour.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.WarehouseTravelTests.class));

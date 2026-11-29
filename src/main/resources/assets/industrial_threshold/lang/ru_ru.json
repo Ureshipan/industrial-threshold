@@ -255,5 +255,7 @@
   "guide.industrial_threshold.discharge_head": "Замыкает колонну над буром или обмоткой.",
   "block.industrial_threshold.sample_strainer": "Кассета пробоотборника",
   "guide.industrial_threshold.sample_strainer": "Фильтрует пробу над питаемым ретранслятором в бассейне.",
-  "block.industrial_threshold.origin_console": "Диспетчерский пульт Origin"
+  "block.industrial_threshold.origin_console": "Диспетчерский пульт Origin",
+  "field.it.power_site_bound": "Энергоузел экспедиции: X %s Y %s Z %s. В Закулисье здесь продолжают работать 3×3 чанка.",
+  "field.it.power_site_removed": "Дополнительный энергоузел отвязан."
 }

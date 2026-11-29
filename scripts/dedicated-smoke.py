@@ -90,7 +90,11 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                             send("setworldspawn 0 200 0\nforceload add 0 0\nsetblock 0 200 0 industrial_threshold:debug_sink\nsetblock 1 200 0 industrial_threshold:debug_source")
                         send("execute positioned 32 160 0 run test runall")
                     else:
-                        send("execute positioned 32 160 0 run test run negativesectorseam")
+                        send("execute positioned 16 160 0 run test run homepowerduringexpedition")
+                if "homepowerduringexpedition failed" in line.lower():
+                    raise RuntimeError(line.strip())
+                if "HOME_POWER_VERIFIED" in line and not args.sq:
+                    send("execute positioned 32 160 0 run test run negativesectorseam")
                 if args.warehouse and "enabled" in line and "file/warehouse-research-test" in line:
                     research_pack_loaded = True
                 if args.deep and "M5_SURVEY_STARTED" in line:
