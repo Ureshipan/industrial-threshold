@@ -20,13 +20,33 @@ public final class LampAmbience {
         var client = Minecraft.getInstance();
         var player = client.player;
         var level = client.level;
-        if (player == null || level == null || client.isPaused() || level.dimension() != ThresholdTravel.LEVEL_ZERO) return;
-        if (player.tickCount % 240 != 0 || player.getY() < 64 || player.getY() >= 69) return;
+        if (player == null || level == null || client.isPaused() || ExpeditionSettings.VOLUME.get() == 0) return;
+        float volume = ExpeditionSettings.VOLUME.get().floatValue();
+        var dimension = level.dimension();
+        int cadence = 20 * ExpeditionSettings.INTERVAL.get();
+        if (player.tickCount % cadence == 0 && level.random.nextFloat() < .7f) {
+            var site = dev.industrialthreshold.expedition.DeepSurvey.of(dimension);
+            var sound = site != null ? switch (site) {
+                case PIPES -> ExpeditionSounds.PIPE_VENT;
+                case STATION -> ExpeditionSounds.CONTACT_ARC;
+                case POOLS -> ExpeditionSounds.TILE_DRIP;
+                case HILLS -> ExpeditionSounds.HILL_WIND;
+            } : dimension == ThresholdTravel.LEVEL_ZERO ? ExpeditionSounds.DUCT_ECHO
+                    : dimension == ThresholdTravel.LEVEL_ONE ? ExpeditionSounds.RACK_CREAK
+                    : dimension == dev.industrialthreshold.expedition.OriginOperation.ORIGIN ? ExpeditionSounds.ORIGIN_CHORD : null;
+            if (sound != null) {
+                double angle = level.random.nextDouble() * Math.PI * 2;
+                level.playLocalSound(player.getX() + 6 * Math.cos(angle), player.getEyeY(),
+                        player.getZ() + 6 * Math.sin(angle), sound.get(), SoundSource.AMBIENT,
+                        .48f * volume, .85f + level.random.nextFloat() * .25f, false);
+            }
+        }
+        if (dimension != ThresholdTravel.LEVEL_ZERO || player.tickCount % 240 != 0 || player.getY() < 64 || player.getY() >= 69) return;
 
         int x = Math.floorDiv(player.getBlockX(), 8) * 8 + 4;
         int z = Math.floorDiv(player.getBlockZ(), 8) * 8 + 4;
         var lamp = new BlockPos(x, 69, z);
         if (!level.hasChunkAt(lamp) || level.getBlockState(lamp).getLightEmission(level, lamp) == 0) return;
-        level.playLocalSound(x + .5, 69.5, z + .5, ExpeditionSounds.LAMP.get(), SoundSource.AMBIENT, .32f, 1f, false);
+        level.playLocalSound(x + .5, 69.5, z + .5, ExpeditionSounds.LAMP.get(), SoundSource.AMBIENT, .32f * volume, 1f, false);
     }
 }

@@ -72,7 +72,7 @@ public final class GatewayRestartTest {
         home.setBlockAndUpdate(portalPos, IndustrialThreshold.THRESHOLD.get().defaultBlockState());
         var portal = (dev.industrialthreshold.machine.ThresholdEntity) home.getBlockEntity(portalPos);
         var prepaid = new CompoundTag();
-        prepaid.putLong("Stored", 7_507_500L);
+        prepaid.putLong("Stored", 3_753_750L);
         portal.loadCustomOnly(prepaid, home.registryAccess());
         var inspector = test.makeMockServerPlayerInLevel();
         try {
@@ -81,13 +81,13 @@ public final class GatewayRestartTest {
             var hit = new net.minecraft.world.phys.BlockHitResult(portalPos.getCenter(), net.minecraft.core.Direction.NORTH, portalPos, false);
             inspector.gameMode.useItemOn(inspector, home, inspector.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
             var menu = (dev.industrialthreshold.machine.PowerMenu) inspector.containerMenu;
-            test.assertTrue(menu.get(dev.industrialthreshold.machine.PowerMenu.Meter.OPENING_COST) == 7_500_000
-                    && menu.get(dev.industrialthreshold.machine.PowerMenu.Meter.HOLDING_COST) == 7500,
+            test.assertTrue(menu.get(dev.industrialthreshold.machine.PowerMenu.Meter.OPENING_COST) == 3_750_000
+                    && menu.get(dev.industrialthreshold.machine.PowerMenu.Meter.HOLDING_COST) == 3750,
                     "server menu reported the wrong energy profile");
         } finally {
             home.getServer().getPlayerList().remove(inspector);
         }
-        test.assertTrue(portal.open() && portal.getEnergyStored() == 7500, "scaled opening debit incorrect");
+        test.assertTrue(portal.open() && portal.getEnergyStored() == 3750, "scaled opening debit incorrect");
         var combat = new WatcherCombat(test, remote);
         // Drain the saved remote charge using the normal rate-limited extraction port.
         test.startSequence().thenWaitUntil(() -> test.assertTrue(portal.getEnergyStored() == 0
@@ -120,7 +120,7 @@ public final class GatewayRestartTest {
           .thenExecute(() -> SuppressorChecks.remove(test, remote, combat))
           .thenExecute(() -> {
               remote.setChunkForced(24, 24, false);
-              LogUtils.getLogger().info("M2_RESTART_RECOVERED profile=RTG scale=1.5 open=7500000 hold=7500 anchor=1172");
+              LogUtils.getLogger().info("M2_RESTART_RECOVERED profile=RTG scale=1.5 gate=0.5 open=3750000 hold=3750 anchor=1172");
           })
           .thenSucceed();
     }

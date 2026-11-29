@@ -290,5 +290,5 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
         config = server / "config" / "industrial_threshold-server.toml"
         if not config.is_file():
             raise RuntimeError("Server did not generate its energy configuration")
-        config.write_text('profile = "RTG"\nenergyScale = 1.5\n')
+        config.write_text('profile = "RTG"\nenergyScale = 1.5\n[machines]\ngate = 0.5\n')
         boot(server, "dedicated-restart.log", gateway_restart="resume")

@@ -52,6 +52,16 @@ jobs:
       - run: |
           ./gradlew --no-daemon runGameTestServer
           grep -Eq 'All [1-9][0-9]* required tests passed' run/gametest/logs/latest.log
+      - name: GameTests on the pinned Expedition loader
+        run: |
+          work=$(mktemp -d)
+          git archive HEAD | tar -x -C "$work"
+          cd "$work"
+          mkdir -p run/gametest
+          echo eula=true > run/gametest/eula.txt
+          printf 'level-seed=175001\nserver-ip=127.0.0.1\nserver-port=0\n' > run/gametest/server.properties
+          ./gradlew --no-daemon --no-configuration-cache -Pneo_version=21.1.268 --update-locks net.neoforged:neoforge runGameTestServer
+          grep -Eq 'All [1-9][0-9]* required tests passed' run/gametest/logs/latest.log
       - name: Dedicated server smoke
         run: python3 scripts/dedicated-smoke.py
       - name: Warehouse expedition on a dedicated server

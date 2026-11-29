@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public final class ThresholdEntity extends BlockEntity implements IEnergyStorage {
-    private final ThresholdController gate = new ThresholdController(dev.industrialthreshold.core.EnergyConfig::factor);
+    private final ThresholdController gate = new ThresholdController(dev.industrialthreshold.core.EnergyConfig.Device.GATE::factor);
     private final PortBudget input = new PortBudget();
     public static final int INPUT_LIMIT = 200_000;
 
@@ -28,6 +28,7 @@ public final class ThresholdEntity extends BlockEntity implements IEnergyStorage
 
     public boolean open() {
         if (!(level instanceof ServerLevel) || isRemoved() || !gate.open()) return false;
+        level.playSound(null, worldPosition, dev.industrialthreshold.core.ExpeditionSounds.GATE_LATCH.get(), net.minecraft.sounds.SoundSource.BLOCKS, .52f, 1f);
         setChanged();
         return true;
     }

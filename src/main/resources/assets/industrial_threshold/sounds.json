@@ -22,5 +22,107 @@
     "sounds": [
       "industrial_threshold:lamp_hum"
     ]
+  },
+  "duct_echo": {
+    "subtitle": "subtitles.industrial_threshold.duct_echo",
+    "sounds": [
+      "industrial_threshold:duct_echo"
+    ]
+  },
+  "rack_creak": {
+    "subtitle": "subtitles.industrial_threshold.rack_creak",
+    "sounds": [
+      "industrial_threshold:rack_creak"
+    ]
+  },
+  "pipe_vent": {
+    "subtitle": "subtitles.industrial_threshold.pipe_vent",
+    "sounds": [
+      "industrial_threshold:pipe_vent"
+    ]
+  },
+  "contact_arc": {
+    "subtitle": "subtitles.industrial_threshold.contact_arc",
+    "sounds": [
+      "industrial_threshold:contact_arc"
+    ]
+  },
+  "tile_drip": {
+    "subtitle": "subtitles.industrial_threshold.tile_drip",
+    "sounds": [
+      "industrial_threshold:tile_drip"
+    ]
+  },
+  "hill_wind": {
+    "subtitle": "subtitles.industrial_threshold.hill_wind",
+    "sounds": [
+      "industrial_threshold:hill_wind"
+    ]
+  },
+  "origin_chord": {
+    "subtitle": "subtitles.industrial_threshold.origin_chord",
+    "sounds": [
+      "industrial_threshold:origin_chord"
+    ]
+  },
+  "watcher_tell": {
+    "subtitle": "subtitles.industrial_threshold.watcher_tell",
+    "sounds": [
+      "industrial_threshold:watcher_tell"
+    ]
+  },
+  "architect_tell": {
+    "subtitle": "subtitles.industrial_threshold.architect_tell",
+    "sounds": [
+      "industrial_threshold:architect_tell"
+    ]
+  },
+  "talon_tell": {
+    "subtitle": "subtitles.industrial_threshold.talon_tell",
+    "sounds": [
+      "industrial_threshold:talon_tell"
+    ]
+  },
+  "gate_latch": {
+    "subtitle": "subtitles.industrial_threshold.gate_latch",
+    "sounds": [
+      "industrial_threshold:gate_latch"
+    ]
+  },
+  "field_pulse": {
+    "subtitle": "subtitles.industrial_threshold.field_pulse",
+    "sounds": [
+      "industrial_threshold:field_pulse"
+    ]
+  },
+  "lab_motor": {
+    "subtitle": "subtitles.industrial_threshold.lab_motor",
+    "sounds": [
+      "industrial_threshold:lab_motor"
+    ]
+  },
+  "drive_strike": {
+    "subtitle": "subtitles.industrial_threshold.drive_strike",
+    "sounds": [
+      "industrial_threshold:drive_strike"
+    ]
+  },
+  "watcher_breath": {
+    "subtitle": "subtitles.industrial_threshold.watcher_breath",
+    "sounds": [
+      "industrial_threshold:watcher_breath"
+    ]
+  },
+  "architect_joint": {
+    "subtitle": "subtitles.industrial_threshold.architect_joint",
+    "sounds": [
+      "industrial_threshold:architect_joint"
+    ]
+  },
+  "hollow_call": {
+    "subtitle": "subtitles.industrial_threshold.hollow_call",
+    "sounds": [
+      "industrial_threshold:hollow_call"
+    ]
   }
 }

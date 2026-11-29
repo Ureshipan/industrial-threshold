@@ -31,7 +31,7 @@ public final class SurveyDrill extends Block implements EntityBlock {
         private int selection;
         private long reserve;
         public Drive(BlockPos pos,BlockState state) { super(IndustrialThreshold.DRIVE.get(),pos,state); }
-        private int cost() { return EnergyPrices.scaled(600_000_000,EnergyConfig.factor()); }
+        private int cost() { return EnergyPrices.scaled(600_000_000,EnergyConfig.Device.DRILL.factor()); }
         void use(ServerPlayer p) {
             var sites = DeepSurvey.values();
             if (OriginOperation.socket(p.level()) && OriginOperation.ready(p)) {
@@ -47,6 +47,7 @@ public final class SurveyDrill extends Block implements EntityBlock {
             if (selection>=sites.length) {
                 int mode=selection-sites.length;
                 if (!p.isShiftKeyDown() && energy>=cost() && OriginJourney.enter(p,worldPosition,mode)) {
+                level.playSound(null, worldPosition, dev.industrialthreshold.core.ExpeditionSounds.DRIVE_STRIKE.get(), net.minecraft.sounds.SoundSource.BLOCKS, .52f, 1f);
                     energy-=cost();setChanged();return;
                 }
                 p.displayClientMessage(Component.translatable("origin.it.drive"+mode,energy,cost()),true);
@@ -54,6 +55,7 @@ public final class SurveyDrill extends Block implements EntityBlock {
             }
             var site = sites[selection];
             if (!p.isShiftKeyDown() && energy >= cost() && site.depart(p,worldPosition)) {
+                level.playSound(null, worldPosition, dev.industrialthreshold.core.ExpeditionSounds.DRIVE_STRIKE.get(), net.minecraft.sounds.SoundSource.BLOCKS, .52f, 1f);
                 energy -= cost(); setChanged(); return;
             }
             p.displayClientMessage(Component.translatable(site.available(p) ? "deep.it.drive" : "deep.it.drive_locked",
@@ -76,7 +78,7 @@ public final class SurveyDrill extends Block implements EntityBlock {
             int pairs = headroom > 0 ? OriginOperation.coilPairs(server, worldPosition) : 0;
             int rate = deep ? 1_000_000 + pairs * 500_000 : 500_000;
             int accepted=input.transfer(server.getGameTime(),offer,
-                    EnergyPrices.scaled(rate,EnergyConfig.factor()),simulate);
+                    EnergyPrices.scaled(rate,(deep ? EnergyConfig.Device.ORIGIN : EnergyConfig.Device.DRILL).factor()),simulate);
             if (!simulate && accepted>0) {
                 int banked=(int)Math.min(accepted,headroom);
                 reserve+=banked;

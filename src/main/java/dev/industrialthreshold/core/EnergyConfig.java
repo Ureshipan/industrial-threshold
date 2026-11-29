@@ -17,6 +17,22 @@ public final class EnergyConfig {
     private static final ModConfigSpec.DoubleValue SCALE = BUILDER
             .comment("Positive cost multiplier. At 2 the STANDARD opening cost fills the entire Threshold I buffer.")
             .worldRestart().defineInRange("energyScale", 1.0, Double.MIN_NORMAL, dev.industrialthreshold.energy.EnergyPrices.MAX_SCALE);
+    public enum Device {
+        GATE, ANCHOR, SUPPRESSOR, LABORATORY, RELAY, DRILL, ORIGIN;
+
+        public double factor() {
+            return Math.min(dev.industrialthreshold.energy.EnergyPrices.MAX_SCALE, EnergyConfig.factor() * SCALES.get(this).get());
+        }
+    }
+
+    private static final java.util.EnumMap<Device, ModConfigSpec.DoubleValue> SCALES = new java.util.EnumMap<>(Device.class);
+    static {
+        BUILDER.push("machines");
+        for (Device device : Device.values()) {
+            SCALES.put(device, BUILDER.worldRestart().defineInRange(device.name().toLowerCase(java.util.Locale.ROOT), 1.0, 0.01, 2.0));
+        }
+        BUILDER.pop();
+    }
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private EnergyConfig() {}

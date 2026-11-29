@@ -3,7 +3,7 @@ package dev.industrialthreshold.entity;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import dev.industrialthreshold.core.ExpeditionSounds;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
@@ -52,6 +52,14 @@ public abstract class EncounterMonster extends Monster {
     public Move move() { return Move.values()[entityData.get(MOVE)]; }
     public float moveAge(float partial) { return level().getGameTime() - entityData.get(START) + partial; }
 
+    @Override protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        if (this instanceof PhaseWatcher) return ExpeditionSounds.WATCHER_BREATH.get();
+        return getType() == dev.industrialthreshold.core.IndustrialThreshold.ARCHITECT.get()
+                ? ExpeditionSounds.ARCHITECT_JOINT.get() : ExpeditionSounds.HOLLOW_CALL.get();
+    }
+
+    @Override public int getAmbientSoundInterval() { return 180; }
+
     protected void approach(ServerPlayer player, Move near, Move far, double speed) {
         double distance = distanceTo(player);
         Move choice = distance > near.reach ? far : alternate ? far : near;
@@ -65,9 +73,9 @@ public abstract class EncounterMonster extends Monster {
             entityData.set(START,level().getGameTime());
             entityData.set(MOVE,choice.ordinal());
             playSound(switch (choice) {
-                case GROUND, HAMMER -> SoundEvents.IRON_GOLEM_REPAIR;
-                case TALONS, SWOOP -> SoundEvents.PHANTOM_FLAP;
-                default -> SoundEvents.ENDERMAN_STARE;
+                case GROUND, HAMMER -> ExpeditionSounds.ARCHITECT_TELL.get();
+                case TALONS, SWOOP -> ExpeditionSounds.TALON_TELL.get();
+                default -> ExpeditionSounds.WATCHER_TELL.get();
             },.65f, choice == far ? .8f : 1.25f);
         } else getNavigation().moveTo(player,speed);
     }

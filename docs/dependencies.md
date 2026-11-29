@@ -53,3 +53,7 @@ SHA-256 wrapper JAR из MDK — `7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99
 | MezzConfig | 0.7.1 | 1689768 / 9527937 | `c42510938584eda0aae134003e367d745fd32ceac1836221cecac4cbc7bfa3a1` |
 
 Прямая загрузка JEI с CurseForge дала тот же SHA-512, что и запись релиза на Modrinth. Манифест этого JEI требует mezz_config в диапазоне [0.6.10, 1.0.0). Первичная попытка старта без него дала ошибку обязательной зависимости. Используется standalone-поставка MezzConfig с вложенным модом. JEI и MezzConfig содержат уведомления MIT. [JEI](https://modrinth.com/mod/jei/version/bePda9En) · [MezzConfig](https://modrinth.com/mod/mezzconfig/version/V6oWFnxW) · [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib/files/8893490) · [SQ Nuclear](https://www.curseforge.com/minecraft/mc-mods/sq-nuclear/files/9845443)
+
+## Совместимость с NeoForge в версии 1.0.3
+
+Минимальная версия для Minecraft 1.21.1 — NeoForge 21.1.267. По ней закреплены компиляция и lockfile. Метаданные мода допускают обновления в пределах ветки 21.1. Профиль Expedition 1.0.3 устанавливает 21.1.268. Выделенный сервер на 21.1.268 загрузил поставляемый JAR вместе с SQ Nuclear, GeckoLib, JEI и MezzConfig, создал мир и сохранил его при остановке. [Официальные версии NeoForge](https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge)

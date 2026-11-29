@@ -90,7 +90,7 @@ public final class SurveyRelay extends Block implements EntityBlock {
         private static int fieldCost(ServerLevel level,int base) {
             double factor = level.getChunkSource().getGenerator() instanceof dev.industrialthreshold.worldgen.DeepGenerator g
                     ? g.profile().equipmentFactor() : 1;
-            return EnergyPrices.scaled(base*factor,EnergyConfig.factor());
+            return EnergyPrices.scaled(base*factor,EnergyConfig.Device.RELAY.factor());
         }
 
         public boolean sampleWater(ServerLevel level) {

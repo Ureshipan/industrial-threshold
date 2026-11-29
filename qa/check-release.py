@@ -14,7 +14,7 @@ args = parser.parse_args()
 with ZipFile(args.pack) as pack:
     manifest = json.loads(pack.read("manifest.json"))
     assert manifest["minecraft"]["version"] == "1.21.1"
-    assert manifest["minecraft"]["modLoaders"] == [{"id": "neoforge-21.1.267", "primary": True}]
+    assert manifest["minecraft"]["modLoaders"] == [{"id": "neoforge-21.1.268", "primary": True}]
     assert all(f["required"] for f in manifest["files"])
     expected = {(1803929, 9845443), (388172, 8893490), (238222, 9863867), (1689768, 9527937)}
     assert {(f["projectID"], f["fileID"]) for f in manifest["files"]} == expected
@@ -23,6 +23,10 @@ with ZipFile(args.pack) as pack:
     payload = pack.read(bundled[0])
     assert payload == args.jar.read_bytes()
 with ZipFile(io.BytesIO(payload)) as jar:
+    meta = jar.read("META-INF/neoforge.mods.toml").decode()
+    logo = re.search(r'^logoFile="([^"]+)"', meta, re.MULTILINE).group(1)
+    assert jar.read(logo).startswith(b"\x89PNG\r\n\x1a\n")
+    assert 'versionRange="[21.1.267,21.2)"' in meta
     prefix = "assets/industrial_threshold/"
     english, russian = [json.loads(jar.read(f"{prefix}lang/{locale}.json")) for locale in ("en_us", "ru_ru")]
     assert english.keys() == russian.keys()

@@ -67,7 +67,7 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
             }
             if (!needed.isEmpty()) continue;
             if (held.isEmpty() ? !definition.samples().isEmpty() : !inputs.contains(held)) continue;
-            double factor = EnergyConfig.factor();
+            double factor = EnergyConfig.Device.LABORATORY.factor();
             if (definition.energyPerTick() * factor > CAPACITY) continue;
             if (!hasInfrastructure(server, definition.warehouseAnchors())) {
                 int required = definition.warehouseAnchors();
@@ -131,6 +131,7 @@ public final class LaboratoryEntity extends BlockEntity implements IEnergyStorag
         }
         if (!dev.industrialthreshold.reality.StabilityService.researchAllowed(server, worldPosition) || !hasInfrastructure(server, warehouseAnchors) || stored < price) return;
         stored -= price;
+        if ((total - remaining) % 100 == 0) level.playSound(null, worldPosition, dev.industrialthreshold.core.ExpeditionSounds.LAB_MOTOR.get(), net.minecraft.sounds.SoundSource.BLOCKS, .52f, 1f);
         if (--remaining == 0) {
             if (archive.complete(research, unlock)) {
                 var explorer = server.getServer().getPlayerList().getPlayer(operator);

@@ -45,7 +45,7 @@ public final class OriginOperation extends SavedData {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(
                 new Factory<>(OriginOperation::new,OriginOperation::load),"industrial_threshold_origin");
     }
-    public static int cost() { return EnergyPrices.scaled(1_000_000,EnergyConfig.factor()); }
+    public static int cost() { return EnergyPrices.scaled(1_000_000,EnergyConfig.Device.ORIGIN.factor()); }
     public static boolean socket(Level level) { var site=DeepSurvey.of(level.dimension()); return site!=null && SITES.contains(site); }
     public static boolean ready(ServerPlayer player) { return DiscoveryClaims.get(player.serverLevel()).unlocked("industrial_threshold:signature_94"); }
 

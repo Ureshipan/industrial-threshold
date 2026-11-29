@@ -13,6 +13,21 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 public final class BenchTests {
     @GameTest(template = "bench")
+    public static void creativeCatalogMatchesItemRegistry(GameTestHelper test) {
+        var level = test.getLevel();
+        var registries = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        var tab = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(IndustrialThreshold.ID, "expedition"));
+        tab.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(
+                level.enabledFeatures(), false, level.registryAccess()));
+        var expected = registries.stream().filter(item -> registries.getKey(item).getNamespace().equals(IndustrialThreshold.ID)).toList();
+        var actual = tab.getDisplayItems().stream().map(net.minecraft.world.item.ItemStack::getItem).toList();
+        test.assertTrue(actual.size() == expected.size() && actual.containsAll(expected), "creative catalog differs from item registry");
+        test.assertTrue(tab.getIconItem().is(IndustrialThreshold.SCANNER.get()), "missing scanner tab icon");
+        test.succeed();
+    }
+
+    @GameTest(template = "bench")
     public static void verticalPortLineStopsAndDrains(GameTestHelper h) {
         var world = h.getLevel();
         var base = h.absolutePos(new BlockPos(1, 0, 1));

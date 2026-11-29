@@ -26,6 +26,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -41,6 +42,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class IndustrialThreshold {
     public static final String ID = "industrial_threshold";
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
     public static final DeferredBlock<net.minecraft.world.level.block.Block> WALLPAPER = BLOCKS.registerSimpleBlock("office_wallpaper", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.YELLOW_TERRACOTTA));
@@ -156,6 +158,9 @@ public final class IndustrialThreshold {
         generators.register("deep_v1", () -> dev.industrialthreshold.worldgen.DeepGenerator.TYPE);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);
+        for (var block : java.util.List.of(WALLPAPER, CARPET, TILE, TUBE, CABINET, PIPE, CONSOLE)) {
+            ITEMS.registerSimpleBlockItem(block);
+        }
         ITEMS.registerSimpleBlockItem(STRAINER);
         ITEMS.registerSimpleBlockItem(BUS);
         ITEMS.registerSimpleBlockItem(COIL);
@@ -174,6 +179,12 @@ public final class IndustrialThreshold {
         ExpeditionSounds.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        TABS.register("expedition", () -> CreativeModeTab.builder()
+                .title(net.minecraft.network.chat.Component.translatable("itemGroup.industrial_threshold.expedition"))
+                .icon(SCANNER::toStack)
+                .displayItems((parameters, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
+                .build());
+        TABS.register(bus);
         MOBS.register(bus);
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
                 event.put(WATCHER.get(), dev.industrialthreshold.entity.PhaseWatcher.attributes().build()));

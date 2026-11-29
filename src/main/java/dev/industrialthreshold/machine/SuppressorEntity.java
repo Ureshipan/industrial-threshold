@@ -34,7 +34,7 @@ public final class SuppressorEntity extends BlockEntity implements IEnergyStorag
         super(IndustrialThreshold.SUPPRESSOR_ENTITY.get(), pos, state);
     }
 
-    public static int demand() { return EnergyPrices.scaled(100_000, EnergyConfig.factor()); }
+    public static int demand() { return EnergyPrices.scaled(100_000, EnergyConfig.Device.SUPPRESSOR.factor()); }
 
     public enum State { LOCKED, WAIT_SIGNAL, NO_POWER, READY, ACTIVE }
 
@@ -60,6 +60,7 @@ public final class SuppressorEntity extends BlockEntity implements IEnergyStorag
 
     void serverTick(ServerLevel server) {
         if (pay(server)) {
+            if (Math.floorMod(server.getGameTime() + worldPosition.asLong(), 100) == 0) level.playSound(null, worldPosition, dev.industrialthreshold.core.ExpeditionSounds.FIELD_PULSE.get(), net.minecraft.sounds.SoundSource.BLOCKS, .52f, 1f);
             if (!indexed) {
                 ACTIVE.computeIfAbsent(server, ignored -> new HashMap<>())
                         .computeIfAbsent(ChunkPos.asLong(worldPosition), ignored -> new HashSet<>()).add(worldPosition);
