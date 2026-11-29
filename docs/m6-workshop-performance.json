@@ -1,0 +1,92 @@
+{
+  "baseline": {
+    "steady_mspt": {
+      "p50": 2.532,
+      "p95": 7.368,
+      "p99": 13.112
+    },
+    "movement_mspt": {
+      "p50": 1.963,
+      "p95": 7.384,
+      "p99": 49.91
+    },
+    "steady_tps": 20.036,
+    "overall_tps": 19.796,
+    "new_chunk_request_ms": {
+      "p50": 124.531,
+      "p95": 509.179,
+      "p99": 5958.54
+    },
+    "return_chunk_request_ms": {
+      "p50": 0.073,
+      "p95": 0.346,
+      "p99": 3.308
+    },
+    "peak_loaded_chunks_in_test_dimension": 1789,
+    "seconds": 1879.09,
+    "heap_after_gc_mib": 177.9,
+    "save_mib": 137.16,
+    "players_and_charged_anchors_at_1100_and_37200": [
+      [
+        1100,
+        2,
+        0
+      ],
+      [
+        37200,
+        2,
+        0
+      ]
+    ],
+    "after_logout": {
+      "players": 0,
+      "loaded_chunks": 841,
+      "mod_forced": false
+    }
+  },
+  "industrial_threshold_1_0_1": {
+    "steady_mspt": {
+      "p50": 3.396,
+      "p95": 7.512,
+      "p99": 11.817
+    },
+    "movement_mspt": {
+      "p50": 1.613,
+      "p95": 13.415,
+      "p99": 49.961
+    },
+    "steady_tps": 20.004,
+    "overall_tps": 19.685,
+    "new_chunk_request_ms": {
+      "p50": 67.418,
+      "p95": 642.895,
+      "p99": 1936.257
+    },
+    "return_chunk_request_ms": {
+      "p50": 0.127,
+      "p95": 0.464,
+      "p99": 2.112
+    },
+    "peak_loaded_chunks_in_test_dimension": 1754,
+    "seconds": 1889.73,
+    "heap_after_gc_mib": 193.3,
+    "save_mib": 139.94,
+    "players_and_charged_anchors_at_1100_and_37200": [
+      [
+        1100,
+        2,
+        20
+      ],
+      [
+        37200,
+        2,
+        20
+      ]
+    ],
+    "after_logout": {
+      "players": 0,
+      "loaded_chunks": 0,
+      "mod_forced": false
+    }
+  }
+}
