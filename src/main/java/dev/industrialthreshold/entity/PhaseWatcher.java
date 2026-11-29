@@ -75,7 +75,7 @@ public final class PhaseWatcher extends EncounterMonster {
         }
         if (phase() == Phase.IDLE || phase() == Phase.RETREAT) enter(Phase.STALK);
         if (phase() == Phase.STALK) {
-            if (connected) {
+            if (connected && (phaseTicks < 80 || ThresholdTravel.nearOpenEntrance(player))) {
                 if (distance < 9 * 9) moveAway(server, player);
                 else if (distance > 15 * 15) getNavigation().moveTo(player, .70);
                 else getNavigation().stop();
@@ -85,11 +85,11 @@ public final class PhaseWatcher extends EncounterMonster {
             if (phaseTicks >= 40 && distance <= 12 * 12 && hasLineOfSight(player)) enter(Phase.MANIFEST);
             return;
         }
-        if (connected || phaseTicks >= 180) { enter(Phase.RETREAT); return; }
+        if (ThresholdTravel.nearOpenEntrance(player) || phaseTicks >= 180) { enter(Phase.RETREAT); return; }
         approach(player, Move.RAKE, Move.THREAD, 1.05);
     }
 
-    @Override protected boolean canContinue(ServerPlayer target) { return !ThresholdTravel.hasOpenLink(target); }
+    @Override protected boolean canContinue(ServerPlayer target) { return !ThresholdTravel.nearOpenEntrance(target); }
     @Override protected void afterStrike() { enter(Phase.RETREAT); }
 
     private void moveAway(ServerLevel server, ServerPlayer player) {

@@ -20,7 +20,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public final class SurveyRelay extends Block implements EntityBlock {
-    public SurveyRelay() { super(Properties.of().strength(4)); }
+    public SurveyRelay() { super(Properties.of().noOcclusion().strength(4)); }
     @Override public BlockEntity newBlockEntity(BlockPos pos,BlockState state) { return new Node(pos,state); }
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,BlockState state,BlockEntityType<T> type) {
         return !level.isClientSide && type == IndustrialThreshold.NODE.get() ? (l,p,s,b) -> ((Node)b).route() : null;
@@ -95,7 +95,8 @@ public final class SurveyRelay extends Block implements EntityBlock {
 
         public boolean sampleWater(ServerLevel level) {
             int cost = fieldCost(level,20_000);
-            if (this.level != level || energy < cost || !level.getBlockState(worldPosition.above()).is(net.minecraft.world.level.block.Blocks.WET_SPONGE)
+            var filter = level.getBlockState(worldPosition.above());
+            if (this.level != level || energy < cost || !(filter.is(IndustrialThreshold.STRAINER.get()) || filter.is(net.minecraft.world.level.block.Blocks.WET_SPONGE))
                     || !level.getFluidState(worldPosition.below()).is(net.minecraft.tags.FluidTags.WATER)) return false;
             energy -= cost;
             setChanged();

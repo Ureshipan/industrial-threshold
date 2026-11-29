@@ -78,7 +78,8 @@ public final class DeepSurveyTests {
                 var start = new BlockPos(4,65,4);
                 if (level.dimension() == DeepSurvey.HILLS.dimension) start = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,start);
                 move(level,start);
-                test.assertTrue(DeepSurvey.back(player) && player.level()==home,"return route missing");
+                player.setItemInHand(InteractionHand.MAIN_HAND, IndustrialThreshold.JOURNAL.toStack());
+                test.assertTrue(new dev.industrialthreshold.expedition.JournalRecall(false).activate(player) && player.level()==home,"return route missing");
             }
             void walkMainPassage() {
                 var start = player.position();
@@ -130,11 +131,16 @@ public final class DeepSurveyTests {
                 test.assertTrue(contacts.size()==1,"station contact missing");
                 var mob = contacts.getFirst();
                 mob.setPos(player.position().add(1,0,0));
+                player.setHealth(player.getMaxHealth());
+            }).thenWaitUntil(() -> test.assertTrue(player.getHealth() <= player.getMaxHealth()-3, "architect did not land its telegraphed attack"))
+            .thenExecute(() -> {
+                var mob = station.getEntitiesOfClass(dev.industrialthreshold.entity.SurveyContact.class,player.getBoundingBox().inflate(16)).getFirst();
+                com.mojang.logging.LogUtils.getLogger().info("ARCHITECT_SURVIVAL_HIT health={}",player.getHealth());
                 mob.hurt(station.damageSources().playerAttack(player),100);
                 test.assertTrue(DeepSurvey.POOLS.available(player),"combat did not open pools");
                 kit.back();kit.launch(DeepSurvey.POOLS);kit.move(pool,pump.below().east());
                 pool.setBlockAndUpdate(pump,IndustrialThreshold.RELAY.get().defaultBlockState());
-                pool.setBlockAndUpdate(pump.above(),Blocks.WET_SPONGE.defaultBlockState());
+                pool.setBlockAndUpdate(pump.above(),IndustrialThreshold.STRAINER.get().defaultBlockState());
                 kit.power(pool,pump.west());
             }).thenWaitUntil(() -> test.assertTrue(pool.getFluidState(player.blockPosition()).is(net.minecraft.tags.FluidTags.WATER) && ((SurveyRelay.Node)pool.getBlockEntity(pump)).getEnergyStored() >= 20000,"sampler not ready"))
             .thenExecute(() -> {
@@ -161,6 +167,13 @@ public final class DeepSurveyTests {
             }).thenWaitUntil(() -> test.assertTrue(!player.serverLevel().getEntitiesOfClass(dev.industrialthreshold.entity.SurveyContact.class,
                     player.getBoundingBox().inflate(32)).isEmpty(), "waiting for a natural dusk contact"))
             .thenExecute(() -> {
+                player.setHealth(player.getMaxHealth());
+                var mob = player.serverLevel().getEntitiesOfClass(dev.industrialthreshold.entity.SurveyContact.class,
+                        player.getBoundingBox().inflate(32)).getFirst();
+                mob.setPos(player.position().add(1,0,0));
+            }).thenWaitUntil(() -> test.assertTrue(player.getHealth() <= player.getMaxHealth()-2, "dusk figure did not strike at night"))
+            .thenExecute(() -> {
+                com.mojang.logging.LogUtils.getLogger().info("DUSK_SURVIVAL_HIT health={}",player.getHealth());
                 home.getServer().overworld().setDayTime(1000);
                 kit.scan();test.assertTrue(archive.unlocked("industrial_threshold:signature_94"),"hill survey failed");
                 kit.back();

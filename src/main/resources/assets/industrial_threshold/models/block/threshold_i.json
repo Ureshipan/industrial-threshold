@@ -1,8 +1,25 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "industrial_threshold:block/threshold_i_panel",
-    "side": "industrial_threshold:block/enclosure",
-    "front": "industrial_threshold:block/threshold_i_panel"
-  }
+    "particle": "industrial_threshold:block/enclosure",
+    "case": "industrial_threshold:block/enclosure",
+    "steel": "industrial_threshold:block/machined_steel",
+    "copper": "industrial_threshold:block/wound_copper",
+    "ceramic": "industrial_threshold:block/insulator",
+    "glass": "industrial_threshold:block/phase_glass",
+    "face": "industrial_threshold:block/threshold_i_panel"
+  },
+  "elements": [
+    {"name": "core","from": [0.0,0,0.0],"to": [16.0,2,16.0],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "core","from": [1.0,2,1.0],"to": [15.0,3,15.0],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "core","from": [2.0,3,2.0],"to": [14.0,11,14.0],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "tie rod","from": [1,2,1],"to": [3,14,3],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "tie rod","from": [1,2,13],"to": [3,14,15],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "tie rod","from": [13,2,1],"to": [15,14,3],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "tie rod","from": [13,2,13],"to": [15,14,15],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "core","from": [0.0,11,0.0],"to": [16.0,12,16.0],"faces": {"north": {"texture": "#copper"},"south": {"texture": "#copper"},"east": {"texture": "#copper"},"west": {"texture": "#copper"},"up": {"texture": "#copper"},"down": {"texture": "#copper"}}},
+    {"name": "core","from": [2.0,12,2.0],"to": [14.0,15,14.0],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "instrument face","from": [3.0,3,1],"to": [13.0,10,3],"faces": {"north": {"texture": "#face","uv": [0,0,16,16]},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "walk plate","from": [0,15,0],"to": [16,16,16],"faces": {"north": {"texture": "#face"},"south": {"texture": "#face"},"east": {"texture": "#face"},"west": {"texture": "#face"},"up": {"texture": "#face"},"down": {"texture": "#face"}}}
+  ]
 }

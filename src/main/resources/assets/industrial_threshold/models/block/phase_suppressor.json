@@ -1,8 +1,23 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "industrial_threshold:block/enclosure",
-    "side": "industrial_threshold:block/enclosure",
-    "front": "industrial_threshold:block/phase_suppressor_panel"
-  }
+    "particle": "industrial_threshold:block/enclosure",
+    "case": "industrial_threshold:block/enclosure",
+    "steel": "industrial_threshold:block/machined_steel",
+    "copper": "industrial_threshold:block/wound_copper",
+    "ceramic": "industrial_threshold:block/insulator",
+    "glass": "industrial_threshold:block/phase_glass",
+    "face": "industrial_threshold:block/phase_suppressor_panel"
+  },
+  "elements": [
+    {"name": "core","from": [0.0,0,0.0],"to": [16.0,2,16.0],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "core","from": [1.0,2,1.0],"to": [15.0,3,15.0],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "core","from": [5.5,3,5.5],"to": [10.5,14,10.5],"faces": {"north": {"texture": "#glass"},"south": {"texture": "#glass"},"east": {"texture": "#glass"},"west": {"texture": "#glass"},"up": {"texture": "#glass"},"down": {"texture": "#glass"}}},
+    {"name": "inductor","from": [1,3,5],"to": [4,14,11],"faces": {"north": {"texture": "#copper"},"south": {"texture": "#copper"},"east": {"texture": "#copper"},"west": {"texture": "#copper"},"up": {"texture": "#copper"},"down": {"texture": "#copper"}}},
+    {"name": "pole shoe","from": [0,13,5],"to": [5,15,11],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "inductor","from": [12,3,5],"to": [15,14,11],"faces": {"north": {"texture": "#copper"},"south": {"texture": "#copper"},"east": {"texture": "#copper"},"west": {"texture": "#copper"},"up": {"texture": "#copper"},"down": {"texture": "#copper"}}},
+    {"name": "pole shoe","from": [11,13,5],"to": [16,15,11],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "instrument face","from": [4.5,3,1],"to": [11.5,9,3],"faces": {"north": {"texture": "#face","uv": [0,0,16,16]},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "core","from": [4.0,10,4.0],"to": [12.0,11,12.0],"faces": {"north": {"texture": "#ceramic"},"south": {"texture": "#ceramic"},"east": {"texture": "#ceramic"},"west": {"texture": "#ceramic"},"up": {"texture": "#ceramic"},"down": {"texture": "#ceramic"}}}
+  ]
 }

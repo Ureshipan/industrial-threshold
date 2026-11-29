@@ -46,13 +46,26 @@ public final class WatcherBehaviour {
                 .thenExecuteAfter(50, () -> {
                     test.assertTrue(ThresholdTravel.hasOpenLink(player) && watcher.phase() == PhaseWatcher.Phase.STALK
                             && watcher.distanceTo(player) >= 9 && player.getHealth() == health, "watcher attacked connected explorer");
-                    home.removeBlock(portalPos,false);
+                    // Keep the gate open. The explorer is far beyond its local protection.
                 })
                 .thenWaitUntil(() -> test.assertTrue(watcher.phase() == PhaseWatcher.Phase.MANIFEST, "waiting for manifestation"))
                 .thenWaitUntil(() -> test.assertTrue(watcher.phase() == PhaseWatcher.Phase.RETREAT && player.getHealth() < health,
                         "watcher failed to approach, strike and retreat: phase=" + watcher.phase()
                                 + " range=" + watcher.distanceTo(player) + " health=" + player.getHealth()))
                 .thenExecute(() -> {
+                    test.assertTrue(ThresholdTravel.hasOpenLink(player), "gate closed before the remote strike");
+                    var anchor = player.blockPosition().below();
+                    remote.setBlockAndUpdate(anchor, IndustrialThreshold.ANCHOR.get().defaultBlockState());
+                    var bank = new CompoundTag();
+                    bank.putLong("Stored", 10_000_000L);
+                    remote.getBlockEntity(anchor).loadCustomOnly(bank, remote.registryAccess());
+                })
+                .thenWaitUntil(() -> test.assertTrue(dev.industrialthreshold.reality.StabilityService.at(remote,player.blockPosition()).safe(),
+                        "powered shelter did not establish a safe field"))
+                .thenExecute(() -> player.setHealth(player.getMaxHealth()))
+                .thenExecuteAfter(130, () -> {
+                    test.assertTrue(watcher.phase() == PhaseWatcher.Phase.RETREAT && player.getHealth() == player.getMaxHealth(),
+                            "powered shelter failed to protect the explorer");
                     watcher.discard();
                     home.getServer().getPlayerList().remove(player);
                     remote.setChunkForced(62,62,false);

@@ -9,6 +9,8 @@ final class OriginHall {
     static Block material(int worldX,int worldZ,int variant,int layout,int y,WarehousePalette palette,
                           boolean gantry,boolean instruments) {
         int x=worldX & 63, z=worldZ & 63;
+        if (y==65 && (worldZ==3 && (worldX==4 || worldX==12) || worldX==4 && worldZ==11))
+            return dev.industrialthreshold.core.IndustrialThreshold.CONSOLE.get();
         if (y<64) return palette.floor();
         if (y==64) {
             if (worldX==12 && worldZ==4 || worldX==4 && worldZ==12) return Blocks.OCHRE_FROGLIGHT;

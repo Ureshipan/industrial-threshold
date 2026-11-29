@@ -73,7 +73,9 @@ public final class OriginTests {
             world.setBlockAndUpdate(pos,IndustrialThreshold.ANCHOR.get().defaultBlockState());
             sources(world,pos.east());
         }
-        void back() { test.assertTrue(DeepSurvey.back(player) && player.level()==base,"return did not land in warehouse"); }
+        void back() {
+            player.setItemInHand(InteractionHand.MAIN_HAND, IndustrialThreshold.JOURNAL.toStack());
+            test.assertTrue(new JournalRecall(false).activate(player) && player.level()==base,"return did not land in warehouse"); }
         void finish(String marker) {
             player.getServer().getPlayerList().remove(player);
             com.mojang.logging.LogUtils.getLogger().info(marker);
@@ -100,10 +102,32 @@ public final class OriginTests {
             world.setBlockAndUpdate(NODE,IndustrialThreshold.DRILL.get().defaultBlockState());
             k.use(NODE);
             test.assertTrue(k.op.count()==SITES.indexOf(site),"incomplete frame bound");
-            world.setBlockAndUpdate(NODE.below(),Blocks.WAXED_CUT_COPPER.defaultBlockState());
-            world.setBlockAndUpdate(NODE.above(),Blocks.LIGHTNING_ROD.defaultBlockState());
+            world.setBlockAndUpdate(NODE.below(),IndustrialThreshold.BUS.get().defaultBlockState());
+            world.setBlockAndUpdate(NODE.above(),IndustrialThreshold.CROWN.get().defaultBlockState());
+                for (var side : List.of(Direction.NORTH, Direction.SOUTH)) {
+                    var coil = NODE.relative(side);
+                    world.setBlockAndUpdate(coil.below(), IndustrialThreshold.BUS.get().defaultBlockState());
+                    world.setBlockAndUpdate(coil, IndustrialThreshold.COIL.get().defaultBlockState());
+                    world.setBlockAndUpdate(coil.above(), IndustrialThreshold.CROWN.get().defaultBlockState());
+                }
             if (site==DeepSurvey.STATION) {
                 var winding=(SurveyDrill.Drive)world.getBlockEntity(NODE);
+                test.assertTrue(winding.receiveEnergy(2_000_000,true)==1_500_000, "paired windings did not boost input");
+                world.removeBlock(NODE.north().above(),false);
+                test.assertTrue(winding.receiveEnergy(2_000_000,true)==1_000_000, "broken winding kept boost");
+                world.setBlockAndUpdate(NODE.north().above(),IndustrialThreshold.CROWN.get().defaultBlockState());
+                for (int distance : List.of(2,3)) {
+                    for (var direction : List.of(Direction.NORTH,Direction.SOUTH)) {
+                        var column=NODE.relative(direction,distance);
+                        world.setBlockAndUpdate(column.below(),IndustrialThreshold.BUS.get().defaultBlockState());
+                        world.setBlockAndUpdate(column,IndustrialThreshold.COIL.get().defaultBlockState());
+                        world.setBlockAndUpdate(column.above(),IndustrialThreshold.CROWN.get().defaultBlockState());
+                    }
+                }
+                test.assertTrue(winding.receiveEnergy(3_000_000,true)==2_500_000,"full array throughput");
+                world.removeBlock(NODE.north(2),false);
+                test.assertTrue(winding.receiveEnergy(3_000_000,true)==1_500_000,"outer winding bypassed a gap");
+                world.setBlockAndUpdate(NODE.north(2),IndustrialThreshold.COIL.get().defaultBlockState());
                 var loaded=new CompoundTag();
                 loaded.putLong("OriginReserve",2_147_300_000L);
                 winding.loadCustomOnly(loaded,world.registryAccess());
@@ -119,9 +143,10 @@ public final class OriginTests {
             }
             k.sources(world,NODE.west());
             k.anchor(world,NODE.east(2));
+            k.move(world,NODE.east().south());
             k.use(NODE);
         }
-        k.launch(4);k.scan();
+        k.launch(4);k.use(HUB.north());
         test.assertTrue(k.op.active() && k.op.count()==3,"origin not armed");
         var pool=k.player.getServer().getLevel(DeepSurvey.POOLS.dimension);
         test.startSequence().thenWaitUntil(()->test.assertTrue(k.op.progress()>=450,"waiting for three stable nodes"))
@@ -146,7 +171,7 @@ public final class OriginTests {
             seq.thenWaitUntil(()->test.assertTrue(k.op.interference(),"waiting for local echo"))
                 .thenExecuteAfter(5,()->{
                     k.move(k.origin,HUB);k.scan();test.assertTrue(k.op.interference(),"wrong panel accepted");
-                    k.move(k.origin,panel);k.scan();test.assertFalse(k.op.interference(),"panel failed");
+                    k.move(k.origin,panel);k.use(panel.north());test.assertFalse(k.op.interference(),"panel failed");
                 });
         }
         seq.thenWaitUntil(()->test.assertTrue(DiscoveryClaims.get(k.origin).unlocked(OriginOperation.VICTORY),"waiting for synchronized operation"))

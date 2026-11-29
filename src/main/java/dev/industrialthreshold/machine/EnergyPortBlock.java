@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public final class EnergyPortBlock extends Block implements EntityBlock {
     public EnergyPortBlock() {
-        super(Properties.of().strength(3));
+        super(Properties.of().noOcclusion().strength(3));
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH));
     }
 

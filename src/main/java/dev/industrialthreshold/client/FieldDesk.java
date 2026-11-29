@@ -14,6 +14,8 @@ final class FieldDesk extends Screen {
     private final List<Component> notes;
     private int page = 4;
     private int diagram;
+    private Button recall;
+    private Button evacuate;
     private Button diagrams;
     private Button objectiveButton;
     FieldDesk(List<Component> notes) {
@@ -29,6 +31,14 @@ final class FieldDesk extends Screen {
             if (page == 3) diagram = (diagram+1)%4;
             page = 3;
         }).bounds(left+158,height/2-81,108,18).build());
+        recall = addRenderableWidget(Button.builder(Component.translatable("field.it.recall"), b -> requestReturn(false))
+                .bounds(left+8, height/2+37, 124, 20).build());
+        evacuate = addRenderableWidget(Button.builder(Component.translatable("field.it.evacuate"), b ->
+                minecraft.setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(confirmed -> {
+                    if (confirmed) requestReturn(true);
+                    else minecraft.setScreen(this);
+                }, Component.translatable("field.it.evacuate"), Component.translatable("field.it.evac_cost"))))
+                .bounds(left+140, height/2+37, 124, 20).build());
         for (int i=0;i<3;i++) {
             int index=i;
             addRenderableWidget(Button.builder(Component.translatable("field.it.tab"+i), b -> page=index)
@@ -36,6 +46,11 @@ final class FieldDesk extends Screen {
         }
         addRenderableWidget(Button.builder(Component.translatable("field.it.notes"), b ->
                 minecraft.setScreen(new BookViewScreen(new BookViewScreen.BookAccess(notes)))).bounds(left+207,y,65,20).build());
+    }
+
+    private void requestReturn(boolean emergency) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new dev.industrialthreshold.expedition.JournalRecall(emergency));
+        onClose();
     }
 
     @Override public void render(GuiGraphics g,int mouseX,int mouseY,float partial) {
@@ -77,6 +92,12 @@ final class FieldDesk extends Screen {
                 g.drawWordWrap(font,Component.translatable("field.it."+key),l+34,y,228,0xffe6e7d3);
             }
         }
+        var dimension = minecraft.player.level().dimension();
+        boolean inField = dimension == ThresholdTravel.LEVEL_ZERO || dimension == ThresholdTravel.LEVEL_ONE
+                || dimension == dev.industrialthreshold.expedition.OriginOperation.ORIGIN
+                || dev.industrialthreshold.expedition.DeepSurvey.of(dimension) != null;
+        recall.visible = page == 4 && inField && dimension != ThresholdTravel.LEVEL_ONE;
+        evacuate.visible = page == 4 && inField;
         objectiveButton.visible = page == 0 || page == 2;
         diagrams.visible = page == 1 || page == 3;
         diagrams.setMessage(Component.translatable(page == 3 ? "field.it.next_plan" : "field.it.assembly"));
@@ -87,24 +108,26 @@ final class FieldDesk extends Screen {
         g.drawString(font, Component.translatable(diagram == 3 ? "origin.it.plan" : diagram == 2 ? "deep.it.pump" : diagram == 1 ? "field.it.bench" : "field.it.arch"),
                 left+10, top+28, 0xffffdc82, false);
         if (diagram == 3) {
-            g.renderItem(new ItemStack(net.minecraft.world.item.Items.LIGHTNING_ROD),x+18,y);
-            g.renderItem(IndustrialThreshold.DRILL.toStack(),x+18,y+18);
-            g.renderItem(new ItemStack(net.minecraft.world.item.Items.WAXED_CUT_COPPER),x+18,y+36);
-            g.renderItem(IndustrialThreshold.ANCHOR.toStack(),x+48,y+36);
+            for (int col = 0; col < 3; col++) {
+                int xx = x + col*18;
+                g.renderItem(IndustrialThreshold.CROWN.toStack(),xx,y);
+                g.renderItem((col == 1 ? IndustrialThreshold.DRILL.toStack() : IndustrialThreshold.COIL.toStack()),xx,y+18);
+                g.renderItem(IndustrialThreshold.BUS.toStack(),xx,y+36);
+            }
         } else if (diagram == 2) {
-            g.renderItem(new ItemStack(net.minecraft.world.item.Items.WET_SPONGE),x+18,y);
+            g.renderItem(IndustrialThreshold.STRAINER.toStack(),x+18,y);
             g.renderItem(IndustrialThreshold.RELAY.toStack(),x+18,y+18);
             g.renderItem(new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET),x+18,y+36);
         } else if (diagram == 1) {
             g.renderItem(IndustrialThreshold.LAB.toStack(), x, y);
             g.renderItem(IndustrialThreshold.SAMPLE_BENCH.toStack(), x+18, y);
         } else {
-            var iron = new ItemStack(net.minecraft.world.item.Items.IRON_BLOCK);
+            var support = IndustrialThreshold.BUS.toStack();
             for (int row = 0; row < 3; row++) {
-                g.renderItem(iron, x, y+row*18);
-                g.renderItem(iron, x+36, y+row*18);
+                g.renderItem(support, x, y+row*18);
+                g.renderItem(support, x+36, y+row*18);
             }
-            g.renderItem(new ItemStack(net.minecraft.world.item.Items.COPPER_BLOCK), x+18, y);
+            g.renderItem(IndustrialThreshold.COIL.toStack(), x+18, y);
             g.renderItem(IndustrialThreshold.THRESHOLD.toStack(), x+18, y+54);
         }
         g.drawWordWrap(font, Component.translatable(diagram == 3 ? "origin.it.plan_help" : diagram == 2 ? "deep.it.pump_help" : diagram == 1 ? "field.it.bench_help_plan" : "field.it.arch_help"),

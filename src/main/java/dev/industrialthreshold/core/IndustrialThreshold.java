@@ -19,6 +19,7 @@ import dev.industrialthreshold.machine.ThresholdBlock;
 import dev.industrialthreshold.machine.ThresholdEntity;
 import dev.industrialthreshold.machine.BenchEntity;
 import dev.industrialthreshold.machine.SurveyDrill;
+import dev.industrialthreshold.machine.OriginConsole;
 import dev.industrialthreshold.machine.SurveyRelay;
 import dev.industrialthreshold.entity.SurveyContact;
 import net.minecraft.world.entity.EntityType;
@@ -54,6 +55,15 @@ public final class IndustrialThreshold {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BenchEntity>> BENCH =
             ENTITIES.register("debug_port", () -> BlockEntityType.Builder.of(BenchEntity::new, SOURCE.get(), SINK.get()).build(null));
 
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> STRAINER = BLOCKS.registerSimpleBlock("sample_strainer",
+            net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(3).noOcclusion());
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> BUS = BLOCKS.registerSimpleBlock("power_plinth",
+            net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(4).noOcclusion());
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> COIL = BLOCKS.registerSimpleBlock("induction_winding",
+            net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(4).noOcclusion());
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> CROWN = BLOCKS.registerSimpleBlock("discharge_head",
+            net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().strength(4).noOcclusion());
+    public static final DeferredBlock<OriginConsole> CONSOLE = BLOCKS.register("origin_console", OriginConsole::new);
     public static final DeferredBlock<SurveyRelay> RELAY =
             BLOCKS.register("survey_relay", SurveyRelay::new);
     public static final DeferredHolder<BlockEntityType<?>,BlockEntityType<SurveyRelay.Node>> NODE =
@@ -143,6 +153,10 @@ public final class IndustrialThreshold {
         generators.register("deep_v1", () -> dev.industrialthreshold.worldgen.DeepGenerator.TYPE);
         generators.register("level_0_v1", () -> dev.industrialthreshold.worldgen.LevelZeroGenerator.TYPE);
         generators.register(bus);
+        ITEMS.registerSimpleBlockItem(STRAINER);
+        ITEMS.registerSimpleBlockItem(BUS);
+        ITEMS.registerSimpleBlockItem(COIL);
+        ITEMS.registerSimpleBlockItem(CROWN);
         ITEMS.registerSimpleBlockItem(RELAY);
         ITEMS.registerSimpleBlockItem(DRILL);
         ITEMS.registerSimpleBlockItem(SUPPRESSOR);
@@ -161,8 +175,8 @@ public final class IndustrialThreshold {
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent event) ->
                 event.put(WATCHER.get(), dev.industrialthreshold.entity.PhaseWatcher.attributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> {
-            e.put(ARCHITECT.get(), net.minecraft.world.entity.monster.Zombie.createAttributes().build());
-            e.put(DUSK.get(), net.minecraft.world.entity.monster.Zombie.createAttributes().build());
+            e.put(ARCHITECT.get(), SurveyContact.attributes(true).build());
+            e.put(DUSK.get(), SurveyContact.attributes(false).build());
         });
         MENUS.register(bus);
         ENTITIES.register(bus);
@@ -221,6 +235,10 @@ public final class IndustrialThreshold {
             event.accept(SCANNER.get());
             event.accept(THRESHOLD.get());
             event.accept(ANCHOR.get());
+            event.accept(STRAINER.get());
+            event.accept(BUS.get());
+            event.accept(COIL.get());
+            event.accept(CROWN.get());
             event.accept(RELAY.get());
             event.accept(DRILL.get());
             event.accept(LAB.get());

@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class SuppressorBlock extends Block implements EntityBlock {
-    public SuppressorBlock() { super(Properties.of().strength(4)); }
+    public SuppressorBlock() { super(Properties.of().noOcclusion().strength(4)); }
     @Override protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
         if (player instanceof net.minecraft.server.level.ServerPlayer viewer && level.getBlockEntity(pos) instanceof SuppressorEntity device)

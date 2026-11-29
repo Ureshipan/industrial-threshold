@@ -227,7 +227,8 @@ public final class LevelZeroTests {
                     test.runAfterDelay(5, () -> {
                         test.assertTrue(lab.getEnergyStored() == stopped, "unstable laboratory charged a work tick");
                         operator.teleportTo(level, 104.5, 65, 104.5, 0, 0);
-                        operator.getServer().getCommands().performPrefixedCommand(operator.createCommandSourceStack(), "industrial_threshold evacuate");
+                        operator.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, IndustrialThreshold.JOURNAL.toStack());
+                        test.assertTrue(new dev.industrialthreshold.expedition.JournalRecall(true).activate(operator), "journal evacuation refused");
                         test.assertTrue(operator.serverLevel() == level.getServer().overworld(), "operator evacuation failed");
                         test.runAfterDelay(2, () -> {
                             test.assertTrue(!lab.saveWithoutMetadata(level.registryAccess()).contains("Research"),

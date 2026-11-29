@@ -58,6 +58,12 @@ public final class ThresholdTravel {
         ExpeditionJournal.remind(player);
     }
 
+    public static boolean nearOpenEntrance(ServerPlayer player) {
+        var data = player.getPersistentData();
+        return data.contains(ARRIVAL, Tag.TAG_LONG) && player.blockPosition().closerThan(BlockPos.of(data.getLong(ARRIVAL)), 16)
+                && hasOpenLink(player);
+    }
+
     public static boolean hasOpenLink(ServerPlayer player) {
         var data = player.getPersistentData();
         if (player.level().dimension() != LEVEL_ZERO || !data.contains(HOME_GATE, Tag.TAG_LONG)) return false;
@@ -67,7 +73,7 @@ public final class ThresholdTravel {
                 && gate.state() == ThresholdController.State.OPEN;
     }
 
-    private static int returnHome(ServerPlayer player, boolean emergency) throws CommandSyntaxException {
+    static int returnHome(ServerPlayer player, boolean emergency) throws CommandSyntaxException {
         var dimension = player.level().dimension();
         if (!emergency && (DeepSurvey.of(dimension) != null || dimension==OriginOperation.ORIGIN)) {
             if (DeepSurvey.back(player)) return 1;

@@ -22,14 +22,16 @@ public final class ThresholdFrame {
     private ThresholdFrame() {}
 
     public static boolean assembled(Level level, BlockPos base) {
-        if (!level.getBlockState(base).is(IndustrialThreshold.THRESHOLD.get())
-                || !level.getBlockState(base.above(3)).is(Blocks.COPPER_BLOCK)) return false;
+        if (!level.getBlockState(base).is(IndustrialThreshold.THRESHOLD.get())) return false;
+        boolean modular = level.getBlockState(base.above(3)).is(IndustrialThreshold.COIL.get());
+        if (!modular && !level.getBlockState(base.above(3)).is(Blocks.COPPER_BLOCK)) return false;
         for (var side : new Direction[]{Direction.EAST, Direction.SOUTH}) {
             boolean complete = true;
             for (int y=1; y<=3; y++) {
                 var row=base.above(y);
-                if (!level.getBlockState(row.relative(side)).is(Blocks.IRON_BLOCK)
-                        || !level.getBlockState(row.relative(side.getOpposite())).is(Blocks.IRON_BLOCK)) { complete=false; break; }
+                var support = modular ? IndustrialThreshold.BUS.get() : Blocks.IRON_BLOCK;
+                if (!level.getBlockState(row.relative(side)).is(support)
+                        || !level.getBlockState(row.relative(side.getOpposite())).is(support)) { complete=false; break; }
             }
             if (complete && level.isEmptyBlock(base.above()) && level.isEmptyBlock(base.above(2))) return true;
         }

@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 public final class LaboratoryBlock extends Block implements EntityBlock {
-    public LaboratoryBlock() { super(Properties.of().strength(4)); }
+    public LaboratoryBlock() { super(Properties.of().noOcclusion().strength(4)); }
 
     @Override protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {

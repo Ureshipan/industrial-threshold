@@ -17,7 +17,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public final class SurveyDrill extends Block implements EntityBlock {
-    public SurveyDrill() { super(Properties.of().strength(4)); }
+    public SurveyDrill() { super(Properties.of().noOcclusion().strength(4)); }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new Drive(pos,state); }
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player instanceof ServerPlayer p && level.getBlockEntity(pos) instanceof Drive drive
@@ -37,6 +37,7 @@ public final class SurveyDrill extends Block implements EntityBlock {
             if (OriginOperation.socket(p.level()) && OriginOperation.ready(p)) {
                 var status=OriginOperation.get(p.serverLevel()).bind(p,worldPosition);
                 p.sendSystemMessage(status);
+                p.sendSystemMessage(Component.translatable("origin.it.windings",OriginOperation.coilPairs(p.serverLevel(),worldPosition)));
                 p.displayClientMessage(Component.translatable("origin.it.charge",originEnergy(),reserveCapacity()+cost()),true);
                 return;
             }
@@ -72,8 +73,10 @@ public final class SurveyDrill extends Block implements EntityBlock {
             boolean deep=OriginOperation.socket(server);
             long headroom=deep && OriginOperation.frame(server,worldPosition) ? Math.max(0,reserveCapacity()-reserve) : 0;
             int offer=(int)Math.min(request,Math.max(0,cost()-energy)+headroom);
+            int pairs = headroom > 0 ? OriginOperation.coilPairs(server, worldPosition) : 0;
+            int rate = deep ? 1_000_000 + pairs * 500_000 : 500_000;
             int accepted=input.transfer(server.getGameTime(),offer,
-                    EnergyPrices.scaled(deep?1_000_000:500_000,EnergyConfig.factor()),simulate);
+                    EnergyPrices.scaled(rate,EnergyConfig.factor()),simulate);
             if (!simulate && accepted>0) {
                 int banked=(int)Math.min(accepted,headroom);
                 reserve+=banked;

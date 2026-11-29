@@ -19,6 +19,20 @@ public final class ExpeditionRecipes extends RecipeProvider {
     }
 
     @Override protected void buildRecipes(RecipeOutput output) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.STRAINER.get())
+                .pattern("IBI").pattern("CGC").define('I',Items.IRON_INGOT).define('B',Items.IRON_BARS)
+                .define('C',Items.COPPER_INGOT).define('G',Items.GLASS_BOTTLE)
+                .unlockedBy("has_bottle",has(Items.GLASS_BOTTLE)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.BUS.get(), 2)
+                .pattern("III").pattern("CPC").define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
+                .define('P', IndustrialThreshold.PORT.get()).unlockedBy("has_port", has(IndustrialThreshold.PORT.get())).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.COIL.get(), 2)
+                .pattern("CIC").pattern("CRC").pattern("CIC").define('I', Items.IRON_INGOT)
+                .define('C', Items.COPPER_INGOT).define('R', Items.REDSTONE).unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.CROWN.get(), 2)
+                .pattern(" A ").pattern("CRC").pattern(" I ").define('A', Items.AMETHYST_SHARD)
+                .define('C', Items.COPPER_INGOT).define('R', Items.LIGHTNING_ROD).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_amethyst", has(Items.AMETHYST_SHARD)).save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, IndustrialThreshold.RELAY.get())
                 .pattern(" L ").pattern("CPC").pattern("IRI").define('L', Items.LIGHTNING_ROD)
                 .define('C', Items.COPPER_INGOT).define('P', IndustrialThreshold.PORT.get())

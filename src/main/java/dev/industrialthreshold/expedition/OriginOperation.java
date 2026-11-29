@@ -30,6 +30,7 @@ public final class OriginOperation extends SavedData {
     public static final TicketController TICKETS=new TicketController(ResourceLocation.parse("industrial_threshold:origin_operation"),
             (level,helper)->List.copyOf(helper.getBlockTickets().keySet()).forEach(helper::removeAllTickets));
     private final BlockPos[] nodes=new BlockPos[3];
+    private int legacyMask;
     private OriginCycle cycle=new OriginCycle(0,0,0);
     private boolean running;
     private int missing;
@@ -53,14 +54,43 @@ public final class OriginOperation extends SavedData {
         int slot=SITES.indexOf(DeepSurvey.of(player.level().dimension()));
         if (running || !ready(player) || slot<0) return Component.translatable("origin.it.locked");
         if (!frame(player.serverLevel(),pos)) return Component.translatable("origin.it.frame");
+        if (industrialCore(player.serverLevel(),pos)) legacyMask &= ~(1 << slot);
         nodes[slot]=pos.immutable();
         setDirty();
         return Component.translatable("origin.it.bound",SITES.get(slot).number,count(),cost());
     }
     public static boolean frame(ServerLevel level,BlockPos pos) {
-        return (level.getBlockState(pos.below()).is(Blocks.WAXED_CUT_COPPER) || level.getBlockState(pos.below()).is(Blocks.CUT_COPPER))
+        if (industrialCore(level,pos)) return coilPairs(level,pos) > 0;
+        int slot = SITES.indexOf(DeepSurvey.of(level.dimension()));
+        if (slot < 0) return false;
+        var archive = get(level);
+        return (archive.legacyMask & (1 << slot)) != 0 && pos.equals(archive.nodes[slot])
+                && (level.getBlockState(pos.below()).is(Blocks.WAXED_CUT_COPPER) || level.getBlockState(pos.below()).is(Blocks.CUT_COPPER))
                 && level.getBlockState(pos.above()).is(Blocks.LIGHTNING_ROD);
     }
+
+    private static boolean industrialCore(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos.below()).is(IndustrialThreshold.BUS.get())
+                && level.getBlockState(pos.above()).is(IndustrialThreshold.CROWN.get());
+    }
+
+    public static int coilPairs(ServerLevel level, BlockPos drill) {
+        int best = 0;
+        for (var axis : List.of(Direction.EAST, Direction.SOUTH)) {
+            int pairs = 0;
+            for (int i = 1; i <= 3; i++) {
+                if (!coil(level,drill.relative(axis,i)) || !coil(level,drill.relative(axis.getOpposite(),i))) break;
+                pairs++;
+            }
+            best = Math.max(best,pairs);
+        }
+        return best;
+    }
+
+    private static boolean coil(ServerLevel level, BlockPos pos) {
+        return level.hasChunkAt(pos) && industrialCore(level,pos) && level.getBlockState(pos).is(IndustrialThreshold.COIL.get());
+    }
+
     public int count() { int n=0; for (var pos:nodes) if (pos!=null) n++; return n; }
     public int progress() { return cycle.ticks(); }
     public boolean active() { return running; }
@@ -73,6 +103,13 @@ public final class OriginOperation extends SavedData {
         if (cycle.interference()) return Component.translatable("origin.it.fault",cycle.switches()+1);
         if (missing!=0) return Component.translatable("origin.it.missing",missing,Component.translatable("origin.it."+reason),progress()/20);
         return Component.translatable("origin.it.progress",progress()/20);
+    }
+
+    public Component useConsole(ServerPlayer player, BlockPos console) {
+        var flight = ExpeditionJournal.data(player);
+        if (!flight.contains("OriginMode") || flight.getInt("OriginMode") != 0) return status();
+        BlockPos selected = !running ? HUB : cycle.switches()==0 ? HUB.east(8) : HUB.south(8);
+        return selected.north().equals(console) ? operate(player) : status();
     }
 
     public Component operate(ServerPlayer player) {
@@ -196,12 +233,14 @@ public final class OriginOperation extends SavedData {
             return op;
         }
         for (int i=0;i<3;i++) if (tag.contains("Node"+i,Tag.TAG_LONG)) op.nodes[i]=BlockPos.of(tag.getLong("Node"+i));
+        op.legacyMask = tag.contains("LegacyNodes",Tag.TAG_INT) ? tag.getInt("LegacyNodes") & 7 : 7;
         op.cycle=new OriginCycle(tag.getInt("Ticks"),tag.getInt("Switches"),tag.getInt("Outage"));
         return op;
     }
     @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider lookup) {
         if (unsupported!=null) return unsupported.copy();
         tag.putInt("SchemaVersion",1);
+        tag.putInt("LegacyNodes",legacyMask);
         for (int i=0;i<3;i++) if (nodes[i]!=null) tag.putLong("Node"+i,nodes[i].asLong());
         tag.putInt("Ticks",progress());tag.putInt("Switches",cycle.switches());tag.putInt("Outage",cycle.outage());
         return tag;

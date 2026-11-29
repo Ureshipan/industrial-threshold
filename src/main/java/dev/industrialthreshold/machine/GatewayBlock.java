@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class GatewayBlock extends Block implements EntityBlock {
     public GatewayBlock() {
-        super(Properties.of().strength(4));
+        super(Properties.of().noOcclusion().strength(4));
     }
 
     @Override

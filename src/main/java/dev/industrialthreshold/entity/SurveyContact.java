@@ -17,6 +17,14 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 @EventBusSubscriber(modid = IndustrialThreshold.ID)
 public final class SurveyContact extends EncounterMonster {
     public SurveyContact(EntityType<? extends EncounterMonster> type, Level level) { super(type,level); }
+    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder attributes(boolean architect) {
+        return net.minecraft.world.entity.monster.Monster.createMonsterAttributes()
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, architect ? 32 : 18)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, architect ? 7 : 5)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, architect ? .21 : .28)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE, 32);
+    }
+
     private boolean architect() { return getType() == IndustrialThreshold.ARCHITECT.get(); }
     @SubscribeEvent public static void join(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof SurveyContact mob && event.getLevel() instanceof ServerLevel level

@@ -1,8 +1,24 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "industrial_threshold:block/enclosure",
-    "side": "industrial_threshold:block/enclosure",
-    "front": "industrial_threshold:block/laboratory_panel"
-  }
+    "particle": "industrial_threshold:block/enclosure",
+    "case": "industrial_threshold:block/enclosure",
+    "steel": "industrial_threshold:block/machined_steel",
+    "copper": "industrial_threshold:block/wound_copper",
+    "ceramic": "industrial_threshold:block/insulator",
+    "glass": "industrial_threshold:block/phase_glass",
+    "face": "industrial_threshold:block/laboratory_panel"
+  },
+  "elements": [
+    {"name": "core","from": [0.0,0,0.0],"to": [16.0,2,16.0],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "core","from": [1.0,2,1.0],"to": [15.0,3,15.0],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "core","from": [1.0,3,1.0],"to": [15.0,8,15.0],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "counter","from": [0.0,8,1],"to": [16.0,10,15],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "instrument face","from": [3.0,3,1],"to": [13.0,8,3],"faces": {"north": {"texture": "#face","uv": [0,0,16,16]},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "analyser hood","from": [1,10,9],"to": [15,15,14],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "analyser screen","from": [2,10,8],"to": [13,14,9],"faces": {"north": {"texture": "#face","uv": [0,0,16,16]},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "sample vial","from": [3,10,3],"to": [5,13,5],"faces": {"north": {"texture": "#glass"},"south": {"texture": "#glass"},"east": {"texture": "#glass"},"west": {"texture": "#glass"},"up": {"texture": "#glass"},"down": {"texture": "#glass"}}},
+    {"name": "sample vial","from": [8,10,3],"to": [10,13,5],"faces": {"north": {"texture": "#glass"},"south": {"texture": "#glass"},"east": {"texture": "#glass"},"west": {"texture": "#glass"},"up": {"texture": "#glass"},"down": {"texture": "#glass"}}},
+    {"name": "sample vial","from": [12,10,3],"to": [14,13,5],"faces": {"north": {"texture": "#glass"},"south": {"texture": "#glass"},"east": {"texture": "#glass"},"west": {"texture": "#glass"},"up": {"texture": "#glass"},"down": {"texture": "#glass"}}}
+  ]
 }

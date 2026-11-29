@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class BenchBlock extends Block implements EntityBlock {
     public BenchBlock() {
-        super(Properties.of().strength(-1, 3600000).noLootTable());
+        super(Properties.of().noOcclusion().strength(-1, 3600000).noLootTable());
     }
 
     @Override

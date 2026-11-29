@@ -1,8 +1,21 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "industrial_threshold:block/enclosure",
-    "side": "industrial_threshold:block/enclosure",
-    "front": "industrial_threshold:block/debug_source_panel"
-  }
+    "particle": "industrial_threshold:block/enclosure",
+    "case": "industrial_threshold:block/enclosure",
+    "steel": "industrial_threshold:block/machined_steel",
+    "copper": "industrial_threshold:block/wound_copper",
+    "ceramic": "industrial_threshold:block/insulator",
+    "glass": "industrial_threshold:block/phase_glass",
+    "face": "industrial_threshold:block/debug_source_panel"
+  },
+  "elements": [
+    {"name": "core","from": [0.0,0,0.0],"to": [16.0,2,16.0],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "core","from": [1.0,2,1.0],"to": [15.0,3,15.0],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "core","from": [2.0,3,2.0],"to": [14.0,14,14.0],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "instrument face","from": [3.0,3,1],"to": [13.0,12,3],"faces": {"north": {"texture": "#face","uv": [0,0,16,16]},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
+    {"name": "core","from": [1.0,13,1.0],"to": [15.0,14,15.0],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
+    {"name": "binding post","from": [3,14,5],"to": [6,16,10],"faces": {"north": {"texture": "#copper"},"south": {"texture": "#copper"},"east": {"texture": "#copper"},"west": {"texture": "#copper"},"up": {"texture": "#copper"},"down": {"texture": "#copper"}}},
+    {"name": "binding post","from": [10,14,5],"to": [13,16,10],"faces": {"north": {"texture": "#copper"},"south": {"texture": "#copper"},"east": {"texture": "#copper"},"west": {"texture": "#copper"},"up": {"texture": "#copper"},"down": {"texture": "#copper"}}}
+  ]
 }

@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class ThresholdBlock extends Block implements EntityBlock {
     public ThresholdBlock() {
-        super(Properties.of().strength(4));
+        super(Properties.of().noOcclusion().strength(4));
     }
 
     @Override
