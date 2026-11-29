@@ -71,6 +71,7 @@ public final class DeepSurveyTests {
                 device.loadCustomOnly(nbt,home.registryAccess());
                 player.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
                 use(drill);
+                player.hasChangedDimension(); // Acknowledge the teleport as a connected client would.
                 test.assertTrue(player.level().dimension() == site.dimension && device.getEnergyStored() == 0,"drill did not charge exactly once for "+site+" destination="+player.level().dimension()+" remaining="+device.getEnergyStored());
             }
             void back() {
@@ -99,6 +100,7 @@ public final class DeepSurveyTests {
             }
         }
         var kit = new Kit();
+        var contact = new dev.industrialthreshold.entity.SurveyContact[1];
         for (var floor : BlockPos.betweenClosed(drill.offset(-1,-1,-1),lab.offset(2,-1,2)))
             home.setBlockAndUpdate(floor,Blocks.STONE.defaultBlockState());
         home.setBlockAndUpdate(drill,IndustrialThreshold.DRILL.get().defaultBlockState());
@@ -130,9 +132,10 @@ public final class DeepSurveyTests {
                 var contacts = station.getEntitiesOfClass(dev.industrialthreshold.entity.SurveyContact.class,player.getBoundingBox().inflate(32));
                 test.assertTrue(contacts.size()==1,"station contact missing");
                 var mob = contacts.getFirst();
+                contact[0]=mob;
                 mob.setPos(player.position().add(1,0,0));
                 player.setHealth(player.getMaxHealth());
-            }).thenWaitUntil(() -> test.assertTrue(player.getHealth() <= player.getMaxHealth()-3, "architect did not land its telegraphed attack"))
+            }).thenWaitUntil(() -> test.assertTrue(player.getHealth() <= player.getMaxHealth()-3, "architect strike: health="+player.getHealth()+" range="+contact[0].distanceTo(player)+" move="+contact[0].move()+" age="+contact[0].tickCount+" protected="+player.isChangingDimension()+" safe="+dev.industrialthreshold.reality.StabilityService.at(station,player.blockPosition()).safe()))
             .thenExecute(() -> {
                 var mob = station.getEntitiesOfClass(dev.industrialthreshold.entity.SurveyContact.class,player.getBoundingBox().inflate(16)).getFirst();
                 com.mojang.logging.LogUtils.getLogger().info("ARCHITECT_SURVIVAL_HIT health={}",player.getHealth());
@@ -170,6 +173,7 @@ public final class DeepSurveyTests {
                 player.setHealth(player.getMaxHealth());
                 var mob = player.serverLevel().getEntitiesOfClass(dev.industrialthreshold.entity.SurveyContact.class,
                         player.getBoundingBox().inflate(32)).getFirst();
+                contact[0]=mob;
                 mob.setPos(player.position().add(1,0,0));
             }).thenWaitUntil(() -> test.assertTrue(player.getHealth() <= player.getMaxHealth()-2, "dusk figure did not strike at night"))
             .thenExecute(() -> {
