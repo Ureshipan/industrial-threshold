@@ -13,6 +13,22 @@ import net.minecraft.world.level.GameType;
 final class SurvivalPlayers {
     private SurvivalPlayers() {}
 
+    static boolean useStarterJournal(ServerPlayer player, boolean emergency) {
+        var inventory = player.getInventory();
+        int slot = inventory.findSlotMatchingItem(dev.industrialthreshold.core.IndustrialThreshold.JOURNAL.toStack());
+        if (slot < 0) return false;
+        int previous = inventory.selected;
+        boolean inHotbar = net.minecraft.world.entity.player.Inventory.isHotbarSlot(slot);
+        if (inHotbar) inventory.selected = slot;
+        else inventory.pickSlot(slot);
+        try {
+            return new dev.industrialthreshold.expedition.JournalRecall(emergency).activate(player);
+        } finally {
+            if (!inHotbar) inventory.pickSlot(slot);
+            inventory.selected = previous;
+        }
+    }
+
     static ServerPlayer join(GameTestHelper test) {
         return join(test, UUID.randomUUID());
     }

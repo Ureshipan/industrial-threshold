@@ -74,8 +74,7 @@ public final class OriginTests {
             sources(world,pos.east());
         }
         void back() {
-            player.setItemInHand(InteractionHand.MAIN_HAND, IndustrialThreshold.JOURNAL.toStack());
-            test.assertTrue(new JournalRecall(false).activate(player) && player.level()==base,"return did not land in warehouse"); }
+            test.assertTrue(SurvivalPlayers.useStarterJournal(player,false) && player.level()==base,"return did not land in warehouse"); }
         void finish(String marker) {
             player.getServer().getPlayerList().remove(player);
             com.mojang.logging.LogUtils.getLogger().info(marker);

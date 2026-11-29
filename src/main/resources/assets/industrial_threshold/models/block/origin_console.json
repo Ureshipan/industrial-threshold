@@ -6,15 +6,23 @@
     "steel": "industrial_threshold:block/machined_steel",
     "copper": "industrial_threshold:block/wound_copper",
     "ceramic": "industrial_threshold:block/insulator",
-    "glass": "industrial_threshold:block/phase_glass"
+    "glass": "industrial_threshold:block/phase_glass",
+    "scope": "industrial_threshold:block/survey_relay",
+    "contact": "industrial_threshold:block/debug_sink_panel"
   },
   "elements": [
     {"name": "core","from": [0.0,0,0.0],"to": [16.0,2,16.0],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
     {"name": "core","from": [1.0,2,1.0],"to": [15.0,3,15.0],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
     {"name": "core","from": [3.0,3,3.0],"to": [13.0,9,13.0],"faces": {"north": {"texture": "#case"},"south": {"texture": "#case"},"east": {"texture": "#case"},"west": {"texture": "#case"},"up": {"texture": "#case"},"down": {"texture": "#case"}}},
     {"name": "keyboard deck","from": [0.0,8,1],"to": [16.0,10,14],"faces": {"north": {"texture": "#steel"},"south": {"texture": "#steel"},"east": {"texture": "#steel"},"west": {"texture": "#steel"},"up": {"texture": "#steel"},"down": {"texture": "#steel"}}},
-    {"name": "screen","from": [2,10,6],"to": [14,16,10],"faces": {"north": {"texture": "#glass"},"south": {"texture": "#glass"},"east": {"texture": "#glass"},"west": {"texture": "#glass"},"up": {"texture": "#glass"},"down": {"texture": "#glass"}}},
-    {"name": "control keys","from": [2,10,2],"to": [14,11,4],"faces": {"north": {"texture": "#copper"},"south": {"texture": "#copper"},"east": {"texture": "#copper"},"west": {"texture": "#copper"},"up": {"texture": "#copper"},"down": {"texture": "#copper"}}},
-    {"name": "rear control keys","from": [2,10,12],"to": [14,11,14],"faces": {"north": {"texture": "#copper"},"south": {"texture": "#copper"},"east": {"texture": "#copper"},"west": {"texture": "#copper"},"up": {"texture": "#copper"},"down": {"texture": "#copper"}}}
+    {"name": "screen","from": [2,10,6],"to": [14,16,10],"faces": {"north": {"texture": "#scope","uv": [0,0,16,16]},"south": {"texture": "#scope","uv": [0,0,16,16]},"east": {"texture": "#glass"},"west": {"texture": "#glass"},"up": {"texture": "#glass"},"down": {"texture": "#glass"}}},
+    {"name": "control keys","from": [2,10,2],"to": [14,11,4],"faces": {"north": {"texture": "#copper"},"south": {"texture": "#copper"},"east": {"texture": "#copper"},"west": {"texture": "#copper"},"up": {"texture": "#contact","uv": [1,2,15,10]},"down": {"texture": "#copper"}}},
+    {"name": "rear control keys","from": [2,10,12],"to": [14,11,14],"faces": {"north": {"texture": "#copper"},"south": {"texture": "#copper"},"east": {"texture": "#copper"},"west": {"texture": "#copper"},"up": {"texture": "#contact","uv": [1,2,15,10]},"down": {"texture": "#copper"}}},
+    {"name": "selector switch","from": [4,11,2],"to": [5,12,3],"faces": {"north": {"texture": "#ceramic"},"south": {"texture": "#ceramic"},"east": {"texture": "#ceramic"},"west": {"texture": "#ceramic"},"up": {"texture": "#ceramic"},"down": {"texture": "#ceramic"}}},
+    {"name": "selector switch","from": [7,11,2],"to": [8,12,3],"faces": {"north": {"texture": "#ceramic"},"south": {"texture": "#ceramic"},"east": {"texture": "#ceramic"},"west": {"texture": "#ceramic"},"up": {"texture": "#ceramic"},"down": {"texture": "#ceramic"}}},
+    {"name": "selector switch","from": [10,11,2],"to": [11,12,3],"faces": {"north": {"texture": "#ceramic"},"south": {"texture": "#ceramic"},"east": {"texture": "#ceramic"},"west": {"texture": "#ceramic"},"up": {"texture": "#ceramic"},"down": {"texture": "#ceramic"}}},
+    {"name": "selector switch","from": [4,11,12],"to": [5,12,13],"faces": {"north": {"texture": "#ceramic"},"south": {"texture": "#ceramic"},"east": {"texture": "#ceramic"},"west": {"texture": "#ceramic"},"up": {"texture": "#ceramic"},"down": {"texture": "#ceramic"}}},
+    {"name": "selector switch","from": [7,11,12],"to": [8,12,13],"faces": {"north": {"texture": "#ceramic"},"south": {"texture": "#ceramic"},"east": {"texture": "#ceramic"},"west": {"texture": "#ceramic"},"up": {"texture": "#ceramic"},"down": {"texture": "#ceramic"}}},
+    {"name": "selector switch","from": [10,11,12],"to": [11,12,13],"faces": {"north": {"texture": "#ceramic"},"south": {"texture": "#ceramic"},"east": {"texture": "#ceramic"},"west": {"texture": "#ceramic"},"up": {"texture": "#ceramic"},"down": {"texture": "#ceramic"}}}
   ]
 }

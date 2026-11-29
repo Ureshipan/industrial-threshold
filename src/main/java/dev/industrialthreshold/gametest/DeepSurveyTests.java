@@ -79,8 +79,7 @@ public final class DeepSurveyTests {
                 var start = new BlockPos(4,65,4);
                 if (level.dimension() == DeepSurvey.HILLS.dimension) start = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,start);
                 move(level,start);
-                player.setItemInHand(InteractionHand.MAIN_HAND, IndustrialThreshold.JOURNAL.toStack());
-                test.assertTrue(new dev.industrialthreshold.expedition.JournalRecall(false).activate(player) && player.level()==home,"return route missing");
+                test.assertTrue(SurvivalPlayers.useStarterJournal(player,false) && player.level()==home,"return route missing");
             }
             void walkMainPassage() {
                 var start = player.position();
