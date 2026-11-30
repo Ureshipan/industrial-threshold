@@ -38,14 +38,48 @@ public final class DeepAtmosphere {
         };
     }
 
+    private static float brightness(ClientLevel level, Air air) {
+        return air == Air.HILLS ? .20f + .80f * net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.cos(level.getTimeOfDay(1) * 6.283185f) * 1.5f + .35f, 0, 1) : 1f;
+    }
+
     @SubscribeEvent public static void airColour(ViewportEvent.ComputeFogColor event) {
         var level = Minecraft.getInstance().level;
         var air = air(level);
         if (air == null || event.getCamera().getFluidInCamera() != FogType.NONE) return;
-        float light = air == Air.HILLS ? .20f + .80f * net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.cos(level.getTimeOfDay(1) * 6.283185f) * 1.5f + .35f, 0, 1) : 1f;
+        float light = brightness(level, air);
         event.setRed((air.rgb >> 16) * light / 255);
         event.setGreen(((air.rgb >> 8) & 255) * light / 255);
         event.setBlue((air.rgb & 255) * light / 255);
+    }
+
+    // Some shader packs reconstruct the sky for every pixel at the clear depth.
+    // Give only the distant background a world-space surface, behind the chunk render limit.
+    @SubscribeEvent public static void backdrop(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES) return;
+        var mc = Minecraft.getInstance();
+        var profile = air(mc.level);
+        if (profile == null || !net.neoforged.fml.ModList.get().isLoaded("iris")
+                || event.getCamera().getFluidInCamera() != FogType.NONE) return;
+        var buffers = mc.renderBuffers().bufferSource();
+        var layer = net.minecraft.client.renderer.RenderType.debugQuads();
+        var vertices = buffers.getBuffer(layer);
+        float radius = mc.gameRenderer.getDepthFar() * .48f;
+        int color = profile.rgb;
+        float light = brightness(mc.level, profile);
+        for (var face : net.minecraft.core.Direction.values()) {
+            for (int corner = 0; corner < 4; corner++) {
+                float a = corner < 2 ? -radius : radius;
+                float b = corner == 0 || corner == 3 ? -radius : radius;
+                switch (face.getAxis()) {
+                    case X -> vertices.addVertex(radius*face.getStepX(), a, b);
+                    case Y -> vertices.addVertex(a, radius*face.getStepY(), b);
+                    case Z -> vertices.addVertex(a, b, radius*face.getStepZ());
+                }
+                vertices.setColor((int)((color >> 16)*light), (int)(((color >> 8) & 255)*light),
+                        (int)((color & 255)*light), 255);
+            }
+        }
+        buffers.endBatch(layer);
     }
 
     @SubscribeEvent public static void fog(ViewportEvent.RenderFog event) {
