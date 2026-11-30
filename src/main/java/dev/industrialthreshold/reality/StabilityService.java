@@ -100,6 +100,16 @@ public final class StabilityService {
         return field != null && field.safe();
     }
 
+    public static boolean permitsShift(ServerLevel level, long chunk) {
+        return forLevel(level).permitsShift(chunk);
+    }
+
+    boolean permitsShift(long chunk) {
+        var field = fields.get(chunk);
+        return field != null && !field.safe() && field.poweredAnchors() == 0
+                && !contributions.containsKey(chunk);
+    }
+
     public static Field at(ServerLevel level, BlockPos pos) {
         if (dev.industrialthreshold.expedition.OriginJourney.pocket(level,pos)) return new Field(1,true,0);
         long chunk = ChunkPos.asLong(pos);

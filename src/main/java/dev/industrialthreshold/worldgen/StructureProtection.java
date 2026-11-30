@@ -24,6 +24,9 @@ public final class StructureProtection {
             TYPES.register("rebuilt_positions", () -> AttachmentType.builder(() -> List.<Long>of())
                     .serialize(Codec.LONG.listOf()).build());
 
+    static final java.util.function.Supplier<AttachmentType<Long>> LAST_SHIFT =
+            TYPES.register("last_office_shift", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG).build());
+
     private static boolean generated(ServerLevel level, BlockPos pos) {
         if (pos.getY() < 56 || pos.getY() > (level.dimension()==dev.industrialthreshold.expedition.OriginOperation.ORIGIN ? 92 : 75)) return false;
         var source = level.getChunkSource();

@@ -1,7 +1,23 @@
 {
   "variants": {
-    "": {
+    "offset=0": {
       "model": "industrial_threshold:block/office_wallpaper"
+    },
+    "offset=1": {
+      "model": "industrial_threshold:block/office_wallpaper_inset",
+      "y": 0
+    },
+    "offset=2": {
+      "model": "industrial_threshold:block/office_wallpaper_inset",
+      "y": 90
+    },
+    "offset=3": {
+      "model": "industrial_threshold:block/office_wallpaper_inset",
+      "y": 180
+    },
+    "offset=4": {
+      "model": "industrial_threshold:block/office_wallpaper_inset",
+      "y": 270
     }
   }
 }

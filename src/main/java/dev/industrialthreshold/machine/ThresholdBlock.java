@@ -9,8 +9,15 @@ import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class ThresholdBlock extends Block implements EntityBlock {
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty OPEN =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("open");
+    @Override protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(OPEN);
+    }
+
     public ThresholdBlock() {
-        super(Properties.of().noOcclusion().strength(4));
+        super(Properties.of().noOcclusion().strength(4).lightLevel(state -> state.getValue(OPEN) ? 13 : 0));
+        registerDefaultState(defaultBlockState().setValue(OPEN, false));
     }
 
     @Override
@@ -38,6 +45,13 @@ public final class ThresholdBlock extends Block implements EntityBlock {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(key,gate.getEnergyStored()),true);
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override public void animateTick(BlockState state, Level world, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (!state.getValue(OPEN) || !ThresholdFrame.assembled(world, pos)) return;
+        world.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                pos.getX()+random.nextDouble(), pos.getY()+1+2*random.nextDouble(), pos.getZ()+random.nextDouble(),
+                (random.nextDouble()-.5)*.035, .025, (random.nextDouble()-.5)*.035);
     }
 
     @Override public void stepOn(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.Entity entity) {

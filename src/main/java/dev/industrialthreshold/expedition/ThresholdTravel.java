@@ -111,6 +111,7 @@ public final class ThresholdTravel {
         if (data.contains(LAST_TRAVEL, Tag.TAG_LONG) && data.getLong(LAST_TRAVEL) == now) throw error("cooldown");
         if (player.isPassenger() || player.isVehicle()) throw error("dismount");
         var originDimension = player.level().dimension();
+        var sourceLevel = player.serverLevel();
         if (entering ? originDimension != Level.OVERWORLD : originDimension != LEVEL_ZERO && originDimension != LEVEL_ONE && originDimension != OriginOperation.ORIGIN && DeepSurvey.of(originDimension) == null) throw error("dimension");
         var target = player.serverLevel().getServer().getLevel(entering ? LEVEL_ZERO : Level.OVERWORLD);
         if (target == null) throw error("dimension");
@@ -131,6 +132,7 @@ public final class ThresholdTravel {
         if (player.level() != target) throw error("dimension");
         if (entering) data.putLong(RETURN_POS, origin.asLong());
         else {
+            dev.industrialthreshold.worldgen.OfficeDrift.afterDeparture(sourceLevel, origin);
             data.remove(RETURN_POS);
             data.remove(HOME_GATE);
             data.remove(ARRIVAL);

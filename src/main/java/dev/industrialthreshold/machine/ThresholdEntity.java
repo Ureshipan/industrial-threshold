@@ -41,6 +41,9 @@ public final class ThresholdEntity extends BlockEntity implements IEnergyStorage
             gate.tick();
             setChanged();
         }
+        boolean open = gate.state() == ThresholdController.State.OPEN;
+        if (getBlockState().getValue(ThresholdBlock.OPEN) != open)
+            level.setBlock(worldPosition, getBlockState().setValue(ThresholdBlock.OPEN, open), 2);
     }
 
     public int receiveEnergy(int request, boolean simulate) {

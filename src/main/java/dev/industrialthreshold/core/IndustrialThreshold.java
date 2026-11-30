@@ -45,11 +45,11 @@ public final class IndustrialThreshold {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
-    public static final DeferredBlock<net.minecraft.world.level.block.Block> WALLPAPER = BLOCKS.registerSimpleBlock("office_wallpaper", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.YELLOW_TERRACOTTA));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> WALLPAPER = BLOCKS.register("office_wallpaper", () -> new dev.industrialthreshold.worldgen.OfficeFixture(net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.YELLOW_TERRACOTTA).dynamicShape()));
     public static final DeferredBlock<net.minecraft.world.level.block.Block> CARPET = BLOCKS.registerSimpleBlock("office_carpet", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.BROWN_WOOL));
     public static final DeferredBlock<net.minecraft.world.level.block.Block> TILE = BLOCKS.registerSimpleBlock("office_ceiling", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE));
     public static final DeferredBlock<net.minecraft.world.level.block.Block> TUBE = BLOCKS.registerSimpleBlock("office_tube", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SEA_LANTERN));
-    public static final DeferredBlock<net.minecraft.world.level.block.Block> CABINET = BLOCKS.registerSimpleBlock("service_cabinet", net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK));
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> CABINET = BLOCKS.register("service_cabinet", () -> new dev.industrialthreshold.worldgen.OfficeFixture(net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK).dynamicShape()));
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> PIPE =
             BLOCKS.register("thermal_pipe", dev.industrialthreshold.worldgen.ThermalPipeBlock::new);
     public static final DeferredBlock<BenchBlock> SOURCE = BLOCKS.register("debug_source", BenchBlock::new);

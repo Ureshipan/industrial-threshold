@@ -13,6 +13,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class ExpeditionSettings {
     static final ModConfigSpec.DoubleValue VOLUME;
     static final ModConfigSpec.IntValue INTERVAL;
+    static final ModConfigSpec.DoubleValue MOTES;
+    static final ModConfigSpec.BooleanValue VHS;
 
     public ExpeditionSettings(ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, SPEC);
@@ -24,6 +26,8 @@ public final class ExpeditionSettings {
         var builder = new ModConfigSpec.Builder();
         VOLUME = builder.defineInRange("ambienceVolume", 1.0, 0.0, 1.0);
         INTERVAL = builder.defineInRange("ambienceIntervalSeconds", 24, 8, 180);
+        MOTES = builder.defineInRange("ambientMoteDensity", .60, 0.0, 1.0);
+        VHS = builder.define("entryTrackingOverlay", true);
         SPEC = builder.build();
     }
 }

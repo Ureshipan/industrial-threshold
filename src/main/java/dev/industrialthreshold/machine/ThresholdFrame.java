@@ -22,9 +22,13 @@ public final class ThresholdFrame {
     private ThresholdFrame() {}
 
     public static boolean assembled(Level level, BlockPos base) {
-        if (!level.getBlockState(base).is(IndustrialThreshold.THRESHOLD.get())) return false;
+        return width(level, base) != null;
+    }
+
+    public static Direction width(Level level, BlockPos base) {
+        if (!level.getBlockState(base).is(IndustrialThreshold.THRESHOLD.get())) return null;
         boolean modular = level.getBlockState(base.above(3)).is(IndustrialThreshold.COIL.get());
-        if (!modular && !level.getBlockState(base.above(3)).is(Blocks.COPPER_BLOCK)) return false;
+        if (!modular && !level.getBlockState(base.above(3)).is(Blocks.COPPER_BLOCK)) return null;
         for (var side : new Direction[]{Direction.EAST, Direction.SOUTH}) {
             boolean complete = true;
             for (int y=1; y<=3; y++) {
@@ -33,9 +37,9 @@ public final class ThresholdFrame {
                 if (!level.getBlockState(row.relative(side)).is(support)
                         || !level.getBlockState(row.relative(side.getOpposite())).is(support)) { complete=false; break; }
             }
-            if (complete && level.isEmptyBlock(base.above()) && level.isEmptyBlock(base.above(2))) return true;
+            if (complete && level.isEmptyBlock(base.above()) && level.isEmptyBlock(base.above(2))) return side;
         }
-        return false;
+        return null;
     }
 
     static void cross(ServerPlayer p, BlockPos base, ThresholdEntity gate) {
