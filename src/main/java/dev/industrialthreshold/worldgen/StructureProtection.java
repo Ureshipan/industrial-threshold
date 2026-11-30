@@ -20,12 +20,19 @@ import net.neoforged.neoforge.registries.*;
 public final class StructureProtection {
     public static final DeferredRegister<AttachmentType<?>> TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, IndustrialThreshold.ID);
-    private static final java.util.function.Supplier<AttachmentType<List<Long>>> REBUILT =
+    static final java.util.function.Supplier<AttachmentType<List<Long>>> REBUILT =
             TYPES.register("rebuilt_positions", () -> AttachmentType.builder(() -> List.<Long>of())
                     .serialize(Codec.LONG.listOf()).build());
 
     static final java.util.function.Supplier<AttachmentType<Long>> LAST_SHIFT =
             TYPES.register("last_office_shift", () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG).build());
+
+    static final java.util.function.Supplier<AttachmentType<Boolean>> RESERVED =
+            TYPES.register("reserved_office", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
+    static final java.util.function.Supplier<AttachmentType<Integer>> OFFICE_LAYOUT =
+            TYPES.register("office_layout", () -> AttachmentType.builder(() -> 0).serialize(Codec.intRange(0, dev.industrialthreshold.topology.OfficeBay.LAYOUT_COUNT-1)).build());
+    static final java.util.function.Supplier<AttachmentType<Boolean>> UNSTABLE_VISIT =
+            TYPES.register("unstable_office_visit", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
 
     private static boolean generated(ServerLevel level, BlockPos pos) {
         if (pos.getY() < 56 || pos.getY() > (level.dimension()==dev.industrialthreshold.expedition.OriginOperation.ORIGIN ? 92 : 75)) return false;
@@ -34,6 +41,11 @@ public final class StructureProtection {
         if (!(generator instanceof LevelZeroGenerator || generator instanceof WarehouseGenerator || generator instanceof DeepGenerator)) return false;
         var state = level.getBlockState(pos);
         if (state.isAir() || !state.getFluidState().isEmpty()) return false;
+        var chunk = level.getChunkAt(pos);
+        if (generator instanceof LevelZeroGenerator offices && chunk.hasData(OFFICE_LAYOUT)) {
+            var room = offices.room(source.randomState(),chunk.getPos(),chunk.getData(OFFICE_LAYOUT));
+            return state.is(room.state(pos.getX(),pos.getY(),pos.getZ()).getBlock());
+        }
         var original = generator.getBaseColumn(pos.getX(), pos.getZ(), level, source.randomState()).getBlock(pos.getY());
         return state.is(original.getBlock());
     }

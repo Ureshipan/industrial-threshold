@@ -24,6 +24,18 @@ public final class AnchorBlock extends Block implements EntityBlock {
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moved) {
+        super.onPlace(state,level,pos,oldState,moved);
+        if (!oldState.is(this) && level instanceof net.minecraft.server.level.ServerLevel server)
+            dev.industrialthreshold.worldgen.OfficeAnchors.update(server,pos,16);
+    }
+
+    @Override protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (!next.is(this) && level instanceof net.minecraft.server.level.ServerLevel server)
+            dev.industrialthreshold.worldgen.OfficeAnchors.update(server,pos,0);
+        super.onRemove(state,level,pos,next,moved);
+    }
+
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new AnchorEntity(pos, state);

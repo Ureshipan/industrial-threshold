@@ -251,6 +251,8 @@ with tempfile.TemporaryDirectory(prefix="dedicated-", dir=output) as directory:
             stored = boot(server, "dedicated-sq.log")
             boot(server, "dedicated-sq-restart.log", expected_saved=stored)
     elif args.warehouse:
+        (server / "config").mkdir(exist_ok=True)
+        (server / "config" / "industrial_threshold-server.toml").write_text("officeReloadChance = 1.0\n")
         # Both projects match an empty hand. The alphabetically first needs a third anchor.
         pack = server / "world" / "datapacks" / "warehouse-research-test"
         definitions = pack / "data" / "industrial_threshold" / "industrial_threshold" / "research"

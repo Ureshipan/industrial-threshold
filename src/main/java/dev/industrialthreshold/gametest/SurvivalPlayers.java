@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 
-final class SurvivalPlayers {
+public final class SurvivalPlayers {
     private SurvivalPlayers() {}
 
     static boolean useStarterJournal(ServerPlayer player, boolean emergency) {
@@ -29,7 +29,7 @@ final class SurvivalPlayers {
         }
     }
 
-    static ServerPlayer join(GameTestHelper test) {
+    public static ServerPlayer join(GameTestHelper test) {
         return join(test, UUID.randomUUID());
     }
 

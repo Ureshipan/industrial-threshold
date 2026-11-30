@@ -33,9 +33,8 @@ public final class EnergyConfig {
         }
         BUILDER.pop();
     }
-    public static final ModConfigSpec.DoubleValue SHIFT_CHANCE = BUILDER.defineInRange("departureShiftChance", .45, 0.0, 1.0);
-    public static final ModConfigSpec.IntValue SHIFT_LIMIT = BUILDER.defineInRange("departureShiftLimit", 1, 0, 4);
-    public static final ModConfigSpec.IntValue SHIFT_INTERVAL = BUILDER.defineInRange("departureShiftCooldownSeconds", 180, 0, 86400);
+    public static final ModConfigSpec.DoubleValue RELOAD_CHANCE = BUILDER.defineInRange("officeReloadChance", .12, 0.0, 1.0);
+    public static final ModConfigSpec.IntValue RELOAD_INTERVAL = BUILDER.defineInRange("officeReloadCooldownSeconds", 180, 0, 86400);
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private EnergyConfig() {}

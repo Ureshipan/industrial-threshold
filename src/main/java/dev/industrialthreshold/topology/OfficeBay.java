@@ -3,9 +3,18 @@ package dev.industrialthreshold.topology;
 /** A freestanding partition in a sixteen-block bay, with circulation around both ends. */
 public record OfficeBay(int turn, int offset, int length, int wing, RoomTemplate kind, boolean landmark) {
     public static OfficeBay at(SectorPlan sector, int x, int z, RoomWeights weights) {
-        long key = sector.detail(x >> 4, z >> 4);
+        return layout(sector, x, z, weights, 0);
+    }
+
+    public static final int LAYOUT_COUNT = 16;
+
+    public static OfficeBay layout(SectorPlan sector, int x, int z, RoomWeights weights, int variant) {
+        long original = sector.detail(x >> 4, z >> 4);
+        var interior = variant == 0 ? sector : new SectorPlan(sector.seed() ^ (0x9e3779b97f4a7c15L * variant),
+                sector.sectorX(),sector.sectorZ());
+        long key = variant == 0 ? original : interior.detail(x >> 4, z >> 4);
         return new OfficeBay((int) key & 3, 3 + (int)(key >>> 2 & 3), 7 + (int)(key >>> 4 & 3),
-                2 + (int)(key >>> 6 & 3), weights.select(key >>> 9), (key >>> 32 & 15) == 0);
+                2 + (int)(key >>> 6 & 3), weights.select(key >>> 9), (original >>> 32 & 15) == 0);
     }
 
     public boolean solid(int x, int z) {

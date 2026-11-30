@@ -79,6 +79,39 @@ public final class LevelZeroGenerator extends FlatLevelSource {
         };
     }
 
+    final class Room {
+        final SectorPlan sector;
+        final OfficeBay bay;
+        final OfficeBay original;
+        Room(SectorPlan sector, OfficeBay original, OfficeBay bay) {
+            this.sector = sector;
+            this.original = original;
+            this.bay = bay;
+        }
+
+        BlockState state(int x, int y, int z) {
+            if (y < 63 || y > 70) return Blocks.AIR.defaultBlockState();
+            int u = x & 15, v = z & 15;
+            boolean rim = u < 2 || v < 2 || u > 13 || v > 13;
+            boolean doorway = Math.abs(v-4) <= 1 && (Math.abs(u-4) <= 1 || Math.abs(u-11) <= 1);
+            var shape = rim || doorway ? original : bay;
+            return material(x, y, z, wall(sector, shape, x, z), shape).defaultBlockState();
+        }
+    }
+
+    Room room(RandomState random, net.minecraft.world.level.ChunkPos chunk, int variant) {
+        var sector = plan(random, chunk.getMinBlockX(), chunk.getMinBlockZ());
+        int x = chunk.getMinBlockX(), z = chunk.getMinBlockZ();
+        var original = OfficeBay.at(sector,x,z,weights);
+        return new Room(sector, original, variant == 0 ? original : OfficeBay.layout(sector,x,z,weights,variant));
+    }
+
+    boolean mayReplan(Room room, net.minecraft.world.level.ChunkPos chunk) {
+        var site = room.sector.site();
+        return layoutVersion == 2 && !room.bay.landmark() && (Math.abs((long)chunk.x)>1 || Math.abs((long)chunk.z)>1)
+                && (site.x() >> 4 != chunk.x || site.z() >> 4 != chunk.z);
+    }
+
     @Override public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState random, StructureManager structures, ChunkAccess chunk) {
         int originX = chunk.getPos().getMinBlockX(), originZ = chunk.getPos().getMinBlockZ();
         var plan = plan(random, originX, originZ);

@@ -22,6 +22,19 @@ public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
         super(IndustrialThreshold.ANCHOR_ENTITY.get(),pos,state);
     }
 
+    private int indexedRadius;
+
+    @Override public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel server && !isRemoved())
+            indexRadius(server);
+    }
+
+    private void indexRadius(ServerLevel server) {
+        indexedRadius = anchor.radius();
+        dev.industrialthreshold.worldgen.OfficeAnchors.update(server,worldPosition,indexedRadius);
+    }
+
     public AnchorController controller() { return anchor; }
 
     public int inputLastTick() {
@@ -31,6 +44,7 @@ public final class AnchorEntity extends BlockEntity implements IEnergyStorage {
     void serverTick() {
         anchor.tick();
         if (level instanceof ServerLevel server && StabilityService.hasField(server)) {
+            if (indexedRadius != anchor.radius()) indexRadius(server);
             long tick = server.getGameTime();
             fieldSample.record(tick, anchor.radius(), anchor.requiredPower(), anchor.paid());
             if (tick % AnchorFieldSample.PERIOD == 0)
