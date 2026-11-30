@@ -70,6 +70,7 @@ public final class GatewayRestartTest {
         }
         var portalPos = HOME.above(2);
         home.setBlockAndUpdate(portalPos, IndustrialThreshold.THRESHOLD.get().defaultBlockState());
+        ThresholdTests.frame(home,portalPos);
         var portal = (dev.industrialthreshold.machine.ThresholdEntity) home.getBlockEntity(portalPos);
         var prepaid = new CompoundTag();
         prepaid.putLong("Stored", 3_753_750L);

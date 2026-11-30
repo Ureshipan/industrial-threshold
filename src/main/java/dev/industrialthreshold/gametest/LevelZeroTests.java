@@ -96,13 +96,11 @@ public final class LevelZeroTests {
             visitor.setShiftKeyDown(false);
             useBlock(owner, portalPos);
             useBlock(visitor, portalPos);
-            for (int y = 1; y <= 3; y++) {
-                home.setBlockAndUpdate(portalPos.above(y).east(), Blocks.IRON_BLOCK.defaultBlockState());
-                home.setBlockAndUpdate(portalPos.above(y).west(), Blocks.IRON_BLOCK.defaultBlockState());
-            }
-            home.setBlockAndUpdate(portalPos.above(3), Blocks.COPPER_BLOCK.defaultBlockState());
+            test.assertTrue(visitor.level() == home && portal.getEnergyStored() == 40_000_000,"frameless controller admitted visitor");
+            ThresholdTests.frame(home,portalPos);
             useBlock(owner, portalPos);
             test.assertTrue(owner.level() == home, "assembled arch teleported before crossing");
+            ThresholdTests.cross(visitor,portalPos);
             var frameState = home.getBlockState(portalPos);
             frameState.getBlock().stepOn(home, portalPos, frameState, owner);
             test.assertTrue(visitor.level() == remote && owner.level() == remote, "two-player powered entry failed");

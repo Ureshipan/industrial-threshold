@@ -56,6 +56,7 @@ public final class SqCoalStart {
         BlockPos device = Direction.Plane.HORIZONTAL.stream().map(output::relative)
                 .filter(level::isEmptyBlock).findFirst().orElseThrow();
         level.setBlockAndUpdate(device, IndustrialThreshold.THRESHOLD.get().defaultBlockState());
+        ThresholdTests.frame(level,device);
         var portal = (ThresholdEntity)level.getBlockEntity(device);
         test.startSequence().thenWaitUntil(() -> {
             for (var port : itemPorts) {
@@ -74,7 +75,8 @@ public final class SqCoalStart {
                     player.setPos(stand.getX()+.5, stand.getY(), stand.getZ()+.5);
                     var face = new BlockHitResult(device.getCenter(), Direction.UP, device, false);
                     int before = portal.getEnergyStored();
-                    for (int i=0; i<2; i++) player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, face);
+                    player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, face);
+                    ThresholdTests.cross(player,device);
                     test.assertTrue(player.level().dimension() == ThresholdTravel.LEVEL_ZERO && before - portal.getEnergyStored() == 5_000_000, "coal-powered entry failed");
                     player.hasChangedDimension();
                     LogUtils.getLogger().info("SQ_COAL_ENTRY ticks={} reserve={}", test.getTick(), portal.getEnergyStored());

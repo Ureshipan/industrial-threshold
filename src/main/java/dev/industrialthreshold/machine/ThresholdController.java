@@ -63,6 +63,11 @@ public final class ThresholdController {
         return true;
     }
 
+    public void close() {
+        active = false;
+        missedTicks = 0;
+    }
+
     public void tick() {
         if (testing()) {
             stored -= Math.min(stored, holdingCost());

@@ -28,16 +28,12 @@ public final class ThresholdBlock extends Block implements EntityBlock {
                 PowerMenu.open(viewer, gate);
                 return net.minecraft.world.InteractionResult.CONSUME;
             }
-            if (gate.state() == ThresholdController.State.OPEN && player instanceof net.minecraft.server.level.ServerPlayer traveler) {
-                if (ThresholdFrame.assembled(level,pos)) {
-                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("field.it.walk_in"),true);
-                    return net.minecraft.world.InteractionResult.CONSUME;
-                }
-                try {
-                    dev.industrialthreshold.expedition.ThresholdTravel.enter(traveler,gate);
-                } catch (com.mojang.brigadier.exceptions.CommandSyntaxException failure) {
-                    player.displayClientMessage(net.minecraft.network.chat.ComponentUtils.fromMessage(failure.getRawMessage()),true);
-                }
+            if (!ThresholdFrame.assembled(level,pos)) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("field.it.frame_required"),true);
+                return net.minecraft.world.InteractionResult.CONSUME;
+            }
+            if (gate.state() == ThresholdController.State.OPEN) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("field.it.walk_in"),true);
                 return net.minecraft.world.InteractionResult.CONSUME;
             }
             if (level.dimension() == Level.OVERWORLD) gate.open();

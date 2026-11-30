@@ -22,6 +22,7 @@ public final class WatcherBehaviour {
         remote.setChunkForced(62,62,true);
         remote.setChunkForced(63,62,true);
         home.setBlockAndUpdate(portalPos, IndustrialThreshold.THRESHOLD.get().defaultBlockState());
+        ThresholdTests.frame(home,portalPos);
         var portal = (ThresholdEntity)home.getBlockEntity(portalPos);
         var charge = new CompoundTag();
         charge.putLong("Stored", 40_000_000);

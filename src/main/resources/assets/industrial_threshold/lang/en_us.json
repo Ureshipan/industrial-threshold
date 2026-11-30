@@ -148,6 +148,7 @@
   "field.it.safety": "The entry field holds while the home Threshold is open. To return, approach your arrival point and open the journal.",
   "field.it.unknown": "Signs of danger. No confirmed sightings yet.",
   "field.it.encountered": "Sighting: a tall figure between the partitions. It tracks movement. Retreat towards a powered anchor.",
+  "field.it.frame_required": "Build the arch with six power plinths and a winding across the top. Leave two blocks clear above the Threshold.",
   "field.it.walk_in": "Entrance open. Walk through the frame.",
   "field.it.bench_help": "Place a laboratory against one side of the bench.",
   "block.industrial_threshold.office_wallpaper": "Office Wallpaper",

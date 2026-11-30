@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 
 public final class ThresholdFrame {
     private static final String LAST_FRAME = "industrial_threshold:last_frame";
@@ -27,13 +26,12 @@ public final class ThresholdFrame {
 
     public static Direction width(Level level, BlockPos base) {
         if (!level.getBlockState(base).is(IndustrialThreshold.THRESHOLD.get())) return null;
-        boolean modular = level.getBlockState(base.above(3)).is(IndustrialThreshold.COIL.get());
-        if (!modular && !level.getBlockState(base.above(3)).is(Blocks.COPPER_BLOCK)) return null;
+        if (!level.getBlockState(base.above(3)).is(IndustrialThreshold.COIL.get())) return null;
         for (var side : new Direction[]{Direction.EAST, Direction.SOUTH}) {
             boolean complete = true;
             for (int y=1; y<=3; y++) {
                 var row=base.above(y);
-                var support = modular ? IndustrialThreshold.BUS.get() : Blocks.IRON_BLOCK;
+                var support = IndustrialThreshold.BUS.get();
                 if (!level.getBlockState(row.relative(side)).is(support)
                         || !level.getBlockState(row.relative(side.getOpposite())).is(support)) { complete=false; break; }
             }

@@ -30,7 +30,8 @@ public final class ThresholdEntity extends BlockEntity implements IEnergyStorage
     int graceRemaining() { return gate.state() == ThresholdController.State.BROWNOUT ? ThresholdController.GRACE - gate.missedTicks() : 0; }
 
     public boolean open() {
-        if (!(level instanceof ServerLevel) || isRemoved() || !gate.open()) return false;
+        if (!(level instanceof ServerLevel) || isRemoved() || level.dimension() != net.minecraft.world.level.Level.OVERWORLD
+                || !ThresholdFrame.assembled(level,worldPosition) || !gate.open()) return false;
         level.playSound(null, worldPosition, dev.industrialthreshold.core.ExpeditionSounds.GATE_LATCH.get(), net.minecraft.sounds.SoundSource.BLOCKS, .52f, 1f);
         setChanged();
         return true;
@@ -38,6 +39,7 @@ public final class ThresholdEntity extends BlockEntity implements IEnergyStorage
 
     void serverTick() {
         if (gate.active() || gate.testing()) {
+            if (gate.active() && !ThresholdFrame.assembled(level,worldPosition)) gate.close();
             gate.tick();
             setChanged();
         }

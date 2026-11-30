@@ -38,6 +38,7 @@ public final class HomePowerTest {
         player.setShiftKeyDown(false);
         home.getChunkAt(gatePos);
         home.setBlockAndUpdate(gatePos,IndustrialThreshold.THRESHOLD.get().defaultBlockState());
+        ThresholdTests.frame(home,gatePos);
         var gate = (ThresholdEntity)home.getBlockEntity(gatePos);
         var charge = new CompoundTag();
         charge.putLong("Stored",40_000_000);

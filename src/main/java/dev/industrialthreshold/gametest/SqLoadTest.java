@@ -23,10 +23,11 @@ public final class SqLoadTest {
         var home = test.getLevel();
         var remote = home.getServer().getLevel(ThresholdTravel.LEVEL_ZERO);
         var generator = new BlockPos(1, 2, 1);
-        // The lower RTG face serves the Threshold before its horizontal gateway port.
-        var gatePos = generator.below();
+        // The upper RTG face serves the Threshold before its horizontal gateway port.
+        var gatePos = generator.above();
         var senderPos = generator.east();
         test.setBlock(gatePos, IndustrialThreshold.THRESHOLD.get());
+        ThresholdTests.frame(home,test.absolutePos(gatePos));
         test.setBlock(senderPos, IndustrialThreshold.GATEWAY.get());
         SqTests.installRtg(test, generator, "plutonium_capsule_sqc");
         var portal = (ThresholdEntity) home.getBlockEntity(test.absolutePos(gatePos));
@@ -67,7 +68,7 @@ public final class SqLoadTest {
                 use.run();
                 test.assertTrue(portal.state() == ThresholdController.State.OPEN
                         && before - portal.getEnergyStored() == 5_000_000, "RTG opening cost");
-                use.run();
+                ThresholdTests.cross(explorer,pos);
                 test.assertTrue(explorer.level() == remote && ThresholdTravel.hasOpenLink(explorer), "powered entry failed");
                 explorer.hasChangedDimension();
             }

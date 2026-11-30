@@ -5,6 +5,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import dev.industrialthreshold.core.IndustrialThreshold;
 import dev.industrialthreshold.machine.ThresholdController;
 import dev.industrialthreshold.machine.ThresholdEntity;
+import dev.industrialthreshold.machine.ThresholdFrame;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -49,7 +50,7 @@ public final class ThresholdTravel {
     }
 
     public static void enter(ServerPlayer player, ThresholdEntity gate) throws CommandSyntaxException {
-        if (player.level() != gate.getLevel() || gate.isRemoved() || gate.state() != ThresholdController.State.OPEN
+        if (player.level() != gate.getLevel() || !ThresholdFrame.assembled(player.level(),gate.getBlockPos()) || gate.isRemoved() || gate.state() != ThresholdController.State.OPEN
                 || !player.canInteractWithBlock(gate.getBlockPos(), 0)) throw error("gate_closed");
         if (player.getPersistentData().getLong(NEXT_ENTRY) > player.serverLevel().getGameTime()) throw error("cooldown");
         travel(player, true);
@@ -71,7 +72,7 @@ public final class ThresholdTravel {
         var home = player.serverLevel().getServer().overworld();
         var pos = BlockPos.of(data.getLong(HOME_GATE));
         return home.isLoaded(pos) && home.getBlockEntity(pos) instanceof ThresholdEntity gate
-                && gate.state() == ThresholdController.State.OPEN;
+                && gate.state() == ThresholdController.State.OPEN && ThresholdFrame.assembled(home,pos);
     }
 
     static int returnHome(ServerPlayer player, boolean emergency) throws CommandSyntaxException {
@@ -88,7 +89,7 @@ public final class ThresholdTravel {
             if (!data.contains(HOME_GATE, Tag.TAG_LONG) || !data.contains(ARRIVAL, Tag.TAG_LONG)
                     || !player.blockPosition().closerThan(BlockPos.of(data.getLong(ARRIVAL)), 5)
                     || !home.isLoaded(pos) || !(home.getBlockEntity(pos) instanceof ThresholdEntity gate)
-                    || gate.state() != ThresholdController.State.OPEN) throw error("evacuation_needed");
+                    || gate.state() != ThresholdController.State.OPEN || !ThresholdFrame.assembled(home,pos)) throw error("evacuation_needed");
         }
         travel(player, false);
         if (emergency) {

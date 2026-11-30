@@ -32,10 +32,11 @@ public final class SqFieldExpedition {
         var table = start.south(2);
         test.setBlock(table, Blocks.CRAFTING_TABLE);
         test.setBlock(start, IndustrialThreshold.THRESHOLD.get());
+        ThresholdTests.frame(home,test.absolutePos(start));
         test.setBlock(lab, IndustrialThreshold.LAB.get());
         var gateway = start.west();
         test.setBlock(gateway, IndustrialThreshold.GATEWAY.get());
-        for (var pos : java.util.List.of(start, lab, gateway)) SqTests.installRtg(test, pos.above(), "plutonium_capsule_sqc");
+        for (var pos : java.util.List.of(start, lab, gateway)) SqTests.installRtg(test, pos.below(), "plutonium_capsule_sqc");
         var portal = (ThresholdEntity)home.getBlockEntity(test.absolutePos(start));
         var archive = DiscoveryClaims.get(home);
         class Expedition {
@@ -55,7 +56,7 @@ public final class SqFieldExpedition {
                 var pos = test.absolutePos(start.south());
                 player.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
                 use(start);
-                use(start);
+                ThresholdTests.cross(player,test.absolutePos(start));
                 test.assertTrue(player.level() == remote && ThresholdTravel.hasOpenLink(player), "failed to enter on RTG power");
                 player.hasChangedDimension();
                 player.setItemInHand(InteractionHand.MAIN_HAND, IndustrialThreshold.SCANNER.toStack());
@@ -112,7 +113,7 @@ public final class SqFieldExpedition {
                 player.setShiftKeyDown(true);
                 use(gateway);
                 player.setShiftKeyDown(false);
-                use(start);
+                ThresholdTests.cross(player,test.absolutePos(start));
                 test.assertTrue(player.level() == remote, "second entry failed");
                 player.hasChangedDimension();
                 inventory.add(IndustrialThreshold.GATEWAY.toStack());
