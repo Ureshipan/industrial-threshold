@@ -8,7 +8,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@net.neoforged.neoforge.gametest.GameTestHolder(IndustrialThreshold.ID)
 @PrefixGameTestTemplate(false)
 public final class OfficeDriftTests {
     @GameTest(templateNamespace = IndustrialThreshold.ID, template = "bench")
@@ -35,6 +34,7 @@ public final class OfficeDriftTests {
                 break;
             }
             for (int y = 0; y < 4; y++) office.setBlockAndUpdate(pos.above(y),original);
+            com.mojang.logging.LogUtils.getLogger().info("OFFICE_DRIFT_PROTECTION_VERIFIED");
             test.succeed();
             return;
         }

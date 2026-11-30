@@ -71,7 +71,7 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                     elif args.warehouse:
                         send("datapack list enabled")
                         send("execute in industrial_threshold:palette_test run forceload add 0 0")
-                        send("execute positioned 96 160 0 run test run warehousedoor")
+                        send("execute positioned 80 160 0 run test run officedriftpreservesconstruction")
                     elif args.deep:
                         scenario = "deepsurveyreload" if deep_restart else "deepfieldcircuit"
                         send(f"execute positioned 64 160 0 run test run {scenario}")
@@ -91,6 +91,10 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                         send("execute positioned 32 160 0 run test runall")
                     else:
                         send("execute positioned 16 160 0 run test run homepowerduringexpedition")
+                if args.warehouse and "officedriftpreservesconstruction failed" in line.lower():
+                    raise RuntimeError(line.strip())
+                if args.warehouse and "OFFICE_DRIFT_PROTECTION_VERIFIED" in line:
+                    send("execute positioned 96 160 0 run test run warehousedoor")
                 if "homepowerduringexpedition failed" in line.lower():
                     raise RuntimeError(line.strip())
                 if "HOME_POWER_VERIFIED" in line and not args.sq:
