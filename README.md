@@ -4,7 +4,7 @@
 
 За стенами первого офиса лежат километры пустых коридоров. Дома у вас остался открытый Порог, в руке — полевой сканер. Найдите первую аномалию и донесите пробу до лаборатории. В следующую экспедицию можно протянуть питание, поставить якорь и обустроить базу там, откуда прежде приходилось бежать.
 
-**[Скачать мод](https://github.com/Ureshipan/industrial-threshold/releases/latest) · [Вики игрока](docs/wiki/README.md) · [Галерея механизмов](docs/machinery-gallery.md) · [Список изменений](CHANGELOG.md)**
+**[Скачать мод](https://github.com/Ureshipan/industrial-threshold/releases/latest) · [Вики игрока](docs/wiki/README.md) · [Экспедиционная фотогалерея](docs/expedition-gallery.md) · [Галерея механизмов](docs/machinery-gallery.md) · [Список изменений](CHANGELOG.md)**
 
 ![Двор с остеклёнными галереями в Закулисье](docs/media/origin-hall.jpg)
 
