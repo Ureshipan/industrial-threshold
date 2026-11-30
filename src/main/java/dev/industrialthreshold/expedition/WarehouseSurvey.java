@@ -118,7 +118,7 @@ public final class WarehouseSurvey {
     }
 
     static Optional<Component> page(ServerPlayer player, CompoundTag archive) {
-        if (!DiscoveryClaims.get(player.serverLevel()).unlocked(EFFECT)) return Optional.empty();
+        if (player.level().dimension() != ThresholdTravel.LEVEL_ONE || !DiscoveryClaims.get(player.serverLevel()).unlocked(EFFECT)) return Optional.empty();
         var page = Component.translatable("survey.industrial_threshold.title").append("\n\n");
         var active = current(player, archive);
         if (active.isEmpty()) page.append(Component.translatable("survey.industrial_threshold.accept"));
@@ -126,10 +126,10 @@ public final class WarehouseSurvey {
             var survey = active.get();
             long target = survey.getLong("Target");
             if (survey.getBoolean("Scan") && !survey.getBoolean("Observed")) {
-                page.append(Component.translatable("survey.industrial_threshold.scan", scanX(target), scanZ(target)));
+                page.append(Component.translatable("survey.industrial_threshold.scan", FieldBearing.toward(player, scanX(target), scanZ(target))));
             } else page.append(Component.translatable(survey.getBoolean("Observed") ? "survey.industrial_threshold.return"
                     : survey.getBoolean("Anchor") ? "survey.industrial_threshold.stabilize" : "survey.industrial_threshold.find",
-                    ChunkPos.getX(target), ChunkPos.getZ(target)));
+                    FieldBearing.toward(player, ChunkPos.getX(target)*64+32, ChunkPos.getZ(target)*64+32)));
         }
         return Optional.of(page.append("\n\n").append(Component.translatable("survey.industrial_threshold.delivered", archive.getLong(COUNT))));
     }

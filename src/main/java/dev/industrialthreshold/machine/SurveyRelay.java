@@ -26,14 +26,35 @@ public final class SurveyRelay extends Block implements EntityBlock {
         return !level.isClientSide && type == IndustrialThreshold.NODE.get() ? (l,p,s,b) -> ((Node)b).route() : null;
     }
     @Override protected InteractionResult useWithoutItem(BlockState s,Level l,BlockPos pos,Player p,BlockHitResult hit) {
-        if (p instanceof ServerPlayer && l.getBlockEntity(pos) instanceof Node node)
-            p.displayClientMessage(Component.translatable("deep.it.relay_status",node.energy,node.delivered,node.outputs.size()),true);
+        if (p instanceof ServerPlayer && l.getBlockEntity(pos) instanceof Node node) {
+            if (p.isShiftKeyDown()) node.cyclePriority();
+            p.sendSystemMessage(Component.translatable("deep.it.relay_status",node.energy,node.delivered,
+                    Component.translatable("relay.it."+node.mode.name().toLowerCase(java.util.Locale.ROOT))));
+            node.inspect((ServerPlayer)p);
+        }
         return InteractionResult.sidedSuccess(l.isClientSide);
     }
     public static final class Node extends BlockEntity implements IEnergyStorage {
         private record Output(BlockPos pos,Direction face,int priority,boolean remote) {}
         private final PortBudget input = new PortBudget();
         private final List<Output> outputs = new ArrayList<>();
+        private enum Mode { AUTO, SHELTER, RESEARCH }
+        private Mode mode = Mode.AUTO;
+
+        void cyclePriority() {
+            mode = Mode.values()[(mode.ordinal()+1)%Mode.values().length];
+            refresh = Long.MIN_VALUE;
+            setChanged();
+        }
+
+        private int priority(BlockEntity block) {
+            if (mode == Mode.SHELTER && block instanceof AnchorEntity || mode == Mode.RESEARCH && block instanceof LaboratoryEntity) return -1;
+            if (block instanceof ThresholdEntity || block instanceof GatewayEntity) return 0;
+            if (block instanceof AnchorEntity) return 1;
+            if (block instanceof LaboratoryEntity) return 2;
+            return 3;
+        }
+
         private int energy, delivered;
         private long refresh = Long.MIN_VALUE;
         public Node(BlockPos p,BlockState state) { super(IndustrialThreshold.NODE.get(),p,state); }
@@ -44,8 +65,7 @@ public final class SurveyRelay extends Block implements EntityBlock {
                 if (!level.isLoaded(pos)) continue;
                 var block = level.getBlockEntity(pos);
                 if (block != null && !(block instanceof Node)) {
-                    int priority = block instanceof ThresholdEntity || block instanceof GatewayEntity ? 0 :
-                            block instanceof AnchorEntity ? 1 : block instanceof LaboratoryEntity ? 2 : 3;
+                    int priority = priority(block);
                     outputs.add(new Output(pos,face.getOpposite(),priority,false));
                 }
                 // Strictly increasing coordinates form a DAG, including across unloaded boundaries.
@@ -65,6 +85,24 @@ public final class SurveyRelay extends Block implements EntityBlock {
             }
             outputs.sort(Comparator.comparingInt(Output::priority));
         }
+        private void inspect(ServerPlayer viewer) {
+            var server = viewer.serverLevel();
+            discover(server);
+            long demand = 0;
+            int loads = 0;
+            Component next = Component.translatable("relay.it.none");
+            for (var out : outputs) {
+                var port = server.getCapability(Capabilities.EnergyStorage.BLOCK,out.pos,out.face);
+                if (port == null || !port.canReceive()) continue;
+                // Report the currently acceptable offer, bounded by one output's throughput.
+                int space = Math.clamp(port.receiveEnergy(100_000,true),0,100_000);
+                if (space > 0 && demand == 0) next = server.getBlockState(out.pos).getBlock().getName();
+                demand += space;
+                loads++;
+            }
+            viewer.sendSystemMessage(Component.translatable("relay.it.inspect",loads,demand,next));
+        }
+
         void route() {
             delivered = 0;
             if (!(level instanceof ServerLevel server) || energy == 0) return;
@@ -93,6 +131,14 @@ public final class SurveyRelay extends Block implements EntityBlock {
             return EnergyPrices.scaled(base*factor,EnergyConfig.Device.RELAY.factor());
         }
 
+        public boolean readPipe(ServerLevel level) {
+            int cost = fieldCost(level,1_000);
+            if (this.level != level || energy < cost) return false;
+            energy -= cost;
+            setChanged();
+            return true;
+        }
+
         public boolean sampleWater(ServerLevel level) {
             int cost = fieldCost(level,20_000);
             var filter = level.getBlockState(worldPosition.above());
@@ -115,10 +161,17 @@ public final class SurveyRelay extends Block implements EntityBlock {
         public boolean canReceive() { return true; }
         public boolean canExtract() { return false; }
         @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider r) {
-            super.saveAdditional(t,r);t.putInt("Energy",energy);t.putLong("Tick",input.tick());t.putInt("Input",input.used());
+            super.saveAdditional(t,r);t.putString("Priority",mode.name());t.putInt("Energy",energy);t.putLong("Tick",input.tick());t.putInt("Input",input.used());
         }
         @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider r) {
-            super.loadAdditional(t,r);energy=Math.clamp(t.getInt("Energy"),0,getMaxEnergyStored());input.restore(t.getLong("Tick"),t.getInt("Input"));
+            super.loadAdditional(t,r);
+            mode = switch (t.getString("Priority")) {
+                case "SHELTER" -> Mode.SHELTER;
+                case "RESEARCH" -> Mode.RESEARCH;
+                default -> Mode.AUTO;
+            };
+            refresh = Long.MIN_VALUE;
+            energy=Math.clamp(t.getInt("Energy"),0,getMaxEnergyStored());input.restore(t.getLong("Tick"),t.getInt("Input"));
         }
     }
 }

@@ -14,16 +14,17 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-public record JournalPages(List<Component> pages) implements CustomPacketPayload {
+public record JournalPages(List<Component> pages, int guideStage) implements CustomPacketPayload {
     public static final Type<JournalPages> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(IndustrialThreshold.ID, "journal_pages"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, JournalPages> CODEC = ComponentSerialization.STREAM_CODEC
-            .apply(ByteBufCodecs.list()).map(JournalPages::new, JournalPages::pages);
+    public static final StreamCodec<RegistryFriendlyByteBuf, JournalPages> CODEC = StreamCodec.composite(
+            ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list()), JournalPages::pages,
+            ByteBufCodecs.VAR_INT, JournalPages::guideStage, JournalPages::new);
     @Override public Type<JournalPages> type() { return TYPE; }
 
     @EventBusSubscriber(modid = IndustrialThreshold.ID, value = Dist.DEDICATED_SERVER)
     public static final class ServerRegistration {
         @SubscribeEvent public static void register(RegisterPayloadHandlersEvent event) {
-            event.registrar("1").playToClient(TYPE, CODEC, (payload, context) -> {
+            event.registrar("2").playToClient(TYPE, CODEC, (payload, context) -> {
                 throw new IllegalStateException("Journal pages received on a dedicated server");
             });
         }

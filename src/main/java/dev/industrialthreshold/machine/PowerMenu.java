@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Read-only server telemetry for the portal controller and both gateway endpoints. */
 public final class PowerMenu extends AbstractContainerMenu {
-    public enum Meter { KIND, STATE, STORED, CAPACITY, PORT, CHANNEL, CREDIT, GRACE, OPENING_COST, HOLDING_COST, WORK_PRICE, PAID_TICKS, DURATION }
+    public enum Meter { KIND, STATE, STORED, CAPACITY, PORT, CHANNEL, CREDIT, GRACE, OPENING_COST, HOLDING_COST, WORK_PRICE, PAID_TICKS, DURATION, MEASURED, TESTING }
     public enum Kind { THRESHOLD, HOME_GATEWAY, REMOTE_GATEWAY, LABORATORY, SUPPRESSOR, ENERGY_PORT }
     private final SimpleContainerData data = new SimpleContainerData(Meter.values().length);
     private final BlockEntity device;
@@ -43,6 +43,8 @@ public final class PowerMenu extends AbstractContainerMenu {
             set(Meter.OPENING_COST, gate.openingCost());
             set(Meter.HOLDING_COST, gate.holdingCost());
             set(Meter.GRACE, gate.graceRemaining());
+            set(Meter.MEASURED, gate.measuredInput());
+            set(Meter.TESTING, gate.testing() ? 1 : 0);
         } else if (device instanceof SuppressorEntity suppressor && device.getLevel() instanceof ServerLevel level) {
             set(Meter.KIND, Kind.SUPPRESSOR.ordinal());
             set(Meter.STATE, suppressor.state(level).ordinal());
@@ -77,6 +79,11 @@ public final class PowerMenu extends AbstractContainerMenu {
             set(Meter.CHANNEL, home == null ? 0 : home.channelFlow(level.getGameTime()));
             set(Meter.CREDIT, home == null ? 0 : home.creditedFlow(level.getGameTime()));
         }
+    }
+
+    @Override public boolean clickMenuButton(Player player, int action) {
+        if (action != 0 || player.containerMenu != this || !stillValid(player) || !(device instanceof ThresholdEntity gate)) return false;
+        return gate.startTrial();
     }
 
     private void set(Meter meter, int value) { data.set(meter.ordinal(), value); }

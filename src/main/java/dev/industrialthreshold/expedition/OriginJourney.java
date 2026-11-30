@@ -55,14 +55,14 @@ public final class OriginJourney {
             case 1 -> {
                 if (data.getBoolean("BeyondSurveyed")) {
                     var back=BlockPos.of(data.getLong("DeepArrival"));
-                    yield Component.translatable("origin.it.extract",back.getX(),back.getZ());
+                    yield Component.translatable("origin.it.extract",FieldBearing.toward(p,back.getX(),back.getZ()));
                 }
                 var pos=target(p);
-                yield Component.translatable("origin.it.task"+route(p).task(),pos.getX(),pos.getZ());
+                yield Component.translatable("origin.it.task"+route(p).task(),FieldBearing.toward(p,pos.getX(),pos.getZ()));
             }
             case 2 -> {
                 var home=FieldPockets.get(p.serverLevel()).home(p.getUUID());
-                yield Component.translatable("origin.it.pocket",home.getX(),home.getZ());
+                yield Component.translatable("origin.it.pocket",FieldBearing.toward(p,home.getX(),home.getZ()));
             }
             default -> DiscoveryClaims.get(p.serverLevel()).unlocked(OriginOperation.VICTORY)
                     ? Component.translatable("origin.it.won") : OriginOperation.get(p.serverLevel()).status();
@@ -81,7 +81,7 @@ public final class OriginJourney {
             if (!FieldPockets.get(p.serverLevel()).claim(p.getUUID(),pos))
                 return Component.translatable("origin.it.refuge_denied");
             if (!p.isCreative()) p.getOffhandItem().shrink(1);
-            return Component.translatable("origin.it.refuge_claimed",pos.getX(),pos.getZ());
+            return Component.translatable("origin.it.refuge_claimed");
         }
         if (data.getBoolean("BeyondSurveyed")) return objective(p);
         var dest=target(p);

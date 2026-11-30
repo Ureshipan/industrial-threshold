@@ -57,8 +57,11 @@ final class DoorObservations {
                 entry.putBoolean("Missing", true);
             long tick = entry.getLong("Tick");
             var page = Component.translatable(warehouse ? "journal.industrial_threshold.door_to_offices" : "journal.industrial_threshold.door_to_warehouses")
-                    .append("\n\n").append(Component.translatable("journal.industrial_threshold.door_at", door.getX(), door.getY(), door.getZ()))
-                    .append("\n").append(Component.translatable("journal.industrial_threshold.landed_at", landing.getX(), landing.getY(), landing.getZ()))
+                    .append("\n\n").append(player.level().dimension() == (warehouse ? ThresholdTravel.LEVEL_ONE : ThresholdTravel.LEVEL_ZERO)
+                            ? Component.translatable("journal.industrial_threshold.door_at", FieldBearing.toward(player, door.getX(), door.getZ()))
+                            : player.level().dimension() == (warehouse ? ThresholdTravel.LEVEL_ZERO : ThresholdTravel.LEVEL_ONE)
+                            ? Component.translatable("journal.industrial_threshold.landed_at", FieldBearing.toward(player, landing.getX(), landing.getZ()))
+                            : Component.translatable("bearing.it.offsite"))
                     .append("\n\n").append(Component.translatable("journal.industrial_threshold.tick", tick));
             if (entry.getBoolean("Obstructed"))
                 page.append("\n").append(Component.translatable("door.industrial_threshold.obstructed"));

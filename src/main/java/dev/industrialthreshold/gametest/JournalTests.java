@@ -19,6 +19,21 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class JournalTests {
     @GameTest(template = "bench")
+    public static void bearingsAndPassageLocations(GameTestHelper test) {
+        test.assertTrue(dev.industrialthreshold.expedition.FieldBearing.octant(0,-5,180) == 0,"north ahead");
+        test.assertTrue(dev.industrialthreshold.expedition.FieldBearing.octant(-5,0,0) == 2,"west on right");
+        test.assertTrue(dev.industrialthreshold.expedition.FieldBearing.octant(5,0,0) == 6,"east on left");
+        test.assertTrue(dev.industrialthreshold.expedition.FieldBearing.octant(-5,0,450) == 0,"wrapped yaw");
+        for (int shift : new int[]{-32,0,32}) {
+            var door = new net.minecraft.core.BlockPos(shift+4,65,shift+4);
+            test.assertTrue(dev.industrialthreshold.expedition.WarehouseDoor.socket(door),"local passage");
+            test.assertTrue(dev.industrialthreshold.expedition.WarehouseDoor.socket(door.east(7)),"distant passage");
+            test.assertFalse(dev.industrialthreshold.expedition.WarehouseDoor.socket(door.above()),"wrong floor");
+        }
+        test.succeed();
+    }
+
+    @GameTest(template = "bench")
     public static void personalNotesSurviveRespawn(GameTestHelper test) {
         var writer = test.makeMockServerPlayerInLevel();
         var players = writer.serverLevel().getServer().getPlayerList();

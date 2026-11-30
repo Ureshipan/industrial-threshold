@@ -42,8 +42,16 @@ public final class SurveyDrill extends Block implements EntityBlock {
                 return;
             }
             int slots=sites.length+OriginJourney.slots(p);
-            if (p.isShiftKeyDown()) { selection=(selection+1)%slots; setChanged(); }
-            if (selection>=slots) selection=0;
+            int first = Math.floorMod(selection + (p.isShiftKeyDown() ? 1 : 0), slots);
+            int choice = first;
+            while (choice < sites.length && !sites[choice].available(p)) {
+                choice = (choice+1)%slots;
+                if (choice == first) {
+                    p.displayClientMessage(Component.translatable("deep.it.no_address"),true);
+                    return;
+                }
+            }
+            if (choice != selection) { selection=choice; setChanged(); }
             if (selection>=sites.length) {
                 int mode=selection-sites.length;
                 if (!p.isShiftKeyDown() && energy>=cost() && OriginJourney.enter(p,worldPosition,mode)) {
@@ -58,7 +66,7 @@ public final class SurveyDrill extends Block implements EntityBlock {
                 level.playSound(null, worldPosition, dev.industrialthreshold.core.ExpeditionSounds.DRIVE_STRIKE.get(), net.minecraft.sounds.SoundSource.BLOCKS, .52f, 1f);
                 energy -= cost(); setChanged(); return;
             }
-            p.displayClientMessage(Component.translatable(site.available(p) ? "deep.it.drive" : "deep.it.drive_locked",
+            p.displayClientMessage(Component.translatable("deep.it.drive",
                     site.number,energy,cost()),true);
         }
         private long reserveCapacity() { return 2450L*OriginOperation.cost(); }

@@ -5,6 +5,24 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.industrialthreshold.machine.ThresholdController.State.*;
 
 class ThresholdControllerTest {
+    @Test void loadTrialSpendsRealEnergyAndIgnoresSimulations() {
+        var gate = new ThresholdController();
+        gate.receive(ThresholdController.CAPACITY,false);
+        assertTrue(gate.startTrial());
+        assertFalse(gate.startTrial());
+        assertFalse(gate.open());
+        gate.tick();
+        for (int i=0;i<20;i++) {
+            gate.receive(20_000,true);
+            gate.receive(5_000,false);
+            gate.tick();
+        }
+        assertEquals(5000,gate.measuredInput());
+        assertEquals(ThresholdController.CAPACITY-21*20_000+20*5_000,gate.stored());
+        assertTrue(gate.open());
+        assertFalse(gate.startTrial());
+    }
+
     @Test void openingAndRecoveryChargeExactlyOnce() {
         var gate = new ThresholdController();
         assertFalse(gate.open());

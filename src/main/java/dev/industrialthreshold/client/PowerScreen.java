@@ -18,7 +18,18 @@ public final class PowerScreen extends AbstractContainerScreen<PowerMenu> {
         imageHeight = 124;
     }
 
+    private net.minecraft.client.gui.components.Button testLoad;
+
+    @Override protected void init() {
+        super.init();
+        testLoad = addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("load.it.test"),
+                b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId,0)).bounds(leftPos+139,topPos+6,110,17).build());
+        testLoad.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("load.it.cost")));
+    }
+
     @Override protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        testLoad.visible = menu.get(KIND) == PowerMenu.Kind.THRESHOLD.ordinal();
+        testLoad.active = menu.get(TESTING) == 0 && menu.get(STATE) < ThresholdController.State.OPEN.ordinal() && menu.get(STORED)>=menu.get(HOLDING_COST);
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xff64695d);
         graphics.fill(leftPos + 2, topPos + 2, leftPos + imageWidth - 2, topPos + imageHeight - 2, 0xff242821);
     }
@@ -59,6 +70,14 @@ public final class PowerScreen extends AbstractContainerScreen<PowerMenu> {
             line(graphics, 78, "holding", menu.get(HOLDING_COST));
             if (menu.get(GRACE) > 0) line(graphics, 97, "closing", menu.get(GRACE));
             else if (state != ThresholdController.State.OPEN.ordinal()) line(graphics, 97, "opening", menu.get(OPENING_COST));
+            int supply = menu.get(MEASURED), deficit = menu.get(HOLDING_COST)-supply;
+            if (menu.get(TESTING) != 0) line(graphics,110,"testing");
+            else if (supply >= 0) {
+                long reserve = menu.get(STORED);
+                if (state < ThresholdController.State.OPEN.ordinal()) reserve = Math.max(0, reserve-menu.get(OPENING_COST));
+                if (deficit <= 0) line(graphics,110,"sustained",supply);
+                else line(graphics,110,"forecast",supply,reserve/deficit/20);
+            }
         } else {
             line(graphics, 78, "channel", menu.get(CHANNEL), GatewayBuffer.BANDWIDTH);
             line(graphics, 97, "credit", menu.get(CREDIT));

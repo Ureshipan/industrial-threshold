@@ -20,9 +20,18 @@ public final class LampAmbience {
         var client = Minecraft.getInstance();
         var player = client.player;
         var level = client.level;
-        if (player == null || level == null || client.isPaused() || ExpeditionSettings.VOLUME.get() == 0) return;
+        if (player == null || level == null || client.isPaused()) return;
         float volume = ExpeditionSettings.VOLUME.get().floatValue();
         var dimension = level.dimension();
+        if (player.tickCount % 50 == 0 && player.isHolding(IndustrialThreshold.PHASE_CRYSTAL.get())) {
+            var joint = dev.industrialthreshold.expedition.WarehouseDoor.echo(level,player.blockPosition(),player.isShiftKeyDown());
+            if (joint != null && joint.closerThan(player.blockPosition(),7)) {
+                double x=joint.getX()+.5, y=joint.getY()+.12, z=joint.getZ()+.5;
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.CLOUD,x,y,z,.035,.012,0);
+                if (volume > 0) level.playLocalSound(x,y,z,ExpeditionSounds.DOOR_DRAFT.get(),SoundSource.AMBIENT,.5f*volume,1f,false);
+            }
+        }
+        if (volume <= 0) return;
         int cadence = 20 * ExpeditionSettings.INTERVAL.get();
         if (player.tickCount % cadence == 0 && level.random.nextFloat() < .7f) {
             var site = dev.industrialthreshold.expedition.DeepSurvey.of(dimension);

@@ -81,8 +81,9 @@ public enum DeepSurvey {
         if (this == STATION && claims.unlocked("industrial_threshold:signature_3") && !claims.unlocked("industrial_threshold:architect"))
             return Component.translatable("deep.it.contact");
         if (claims.unlocked("industrial_threshold:signature_"+number))
-            return Component.translatable("deep.it.recorded",number,start.getX(),start.getZ());
-        return Component.translatable("deep.it.goal_"+number,start.getX(),start.getZ());
+            return Component.translatable("deep.it.recorded",number,FieldBearing.toward(p,start.getX(),start.getZ()));
+        if (this == PIPES && PipeSurvey.omitsPipes(p)) return Component.translatable("pipe.it.legacy");
+        return Component.translatable("deep.it.goal_"+number);
     }
 
     public Component scan(ServerPlayer p) {
@@ -94,7 +95,8 @@ public enum DeepSurvey {
             return objective(p);
         String result = "industrial_threshold:signature_"+number;
         if (claims.unlocked(result) && (this != STATION || claims.unlocked("industrial_threshold:architect")))
-            return Component.translatable("deep.it.recorded",number,start.getX(),start.getZ());
+            return Component.translatable("deep.it.recorded",number,FieldBearing.toward(p,start.getX(),start.getZ()));
+        if (this == PIPES && !PipeSurvey.inRange(p)) return PipeSurvey.readRelay(p);
         boolean ready = switch (this) {
             case PIPES -> p.getOffhandItem().is(Items.WATER_BUCKET);
             case STATION -> dev.industrialthreshold.machine.SuppressorEntity.covers(p.serverLevel(),p.position());

@@ -124,5 +124,23 @@
     "sounds": [
       "industrial_threshold:hollow_call"
     ]
+  },
+  "door_echo": {
+    "subtitle": "subtitles.industrial_threshold.door_echo",
+    "sounds": [
+      "industrial_threshold:door_echo"
+    ]
+  },
+  "door_double_echo": {
+    "subtitle": "subtitles.industrial_threshold.door_double_echo",
+    "sounds": [
+      "industrial_threshold:door_double_echo"
+    ]
+  },
+  "door_draft": {
+    "subtitle": "subtitles.industrial_threshold.door_draft",
+    "sounds": [
+      "industrial_threshold:door_draft"
+    ]
   }
 }

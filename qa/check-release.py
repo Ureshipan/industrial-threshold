@@ -34,8 +34,19 @@ with ZipFile(io.BytesIO(payload)) as jar:
         assert english[key].strip() and russian[key].strip(), key
         pattern = r"%(?:\d+\$)?[sd%]"
         assert sorted(re.findall(pattern, english[key])) == sorted(re.findall(pattern, russian[key])), key
+    items = {Path(name).stem for name in jar.namelist()
+             if name.startswith(prefix + "models/item/") and name.endswith(".json")}
+    articles = {match.group(1) for key in english
+                if (match := re.fullmatch(r"manual\.it\.(\w+)\.use", key))}
+    assert articles == items, f"Missing or stale manual entries: {articles ^ items}"
+    for item in items:
+        assert f"manual.it.{item}.check" in english and f"guide.industrial_threshold.{item}" in english, item
+    sounds = json.loads(jar.read(prefix + "sounds.json"))
+    for event in ("door_echo", "door_double_echo", "door_draft"):
+        assert sounds[event]["subtitle"] in english
+        assert jar.read(f"{prefix}sounds/{event}.ogg").startswith(b"OggS")
     textures = [n for n in jar.namelist() if n.startswith(prefix + "textures/") and n.endswith(".png")]
     for name in textures:
         assert struct.unpack(">II", jar.read(name)[16:24]) == (16, 16), name
     assert "data/industrial_threshold/dimension/origin.json" in jar.namelist()
-print(f"{len(english)} paired translation keys, {len(textures)} pixel textures, four pinned companions, identical core JAR")
+print(f"{len(english)} paired translation keys, {len(articles)} equipment entries, {len(textures)} pixel textures, four pinned companions, identical core JAR")

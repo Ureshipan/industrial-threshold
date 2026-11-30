@@ -69,8 +69,7 @@ public final class ExpeditionJournal extends Item {
         if (player.level().dimension()==OriginOperation.ORIGIN) return OriginJourney.objective(player);
         if (deep != null) return deep.objective(player);
         if (sample && player.level().dimension() == ThresholdTravel.LEVEL_ZERO) {
-            var pos = net.minecraft.core.BlockPos.of(player.getPersistentData().getLong(ThresholdTravel.ARRIVAL));
-            return Component.translatable("mission.it.return",pos.getX(),pos.getZ());
+            return Component.translatable("mission.it.return");
         }
         if (player.level().dimension() == ThresholdTravel.LEVEL_ONE && claims.unlocked("industrial_threshold:warehouse_communications")) {
             if (claims.unlocked("industrial_threshold:signature_94")) return claims.unlocked(OriginOperation.VICTORY) ? Component.translatable("origin.it.after") : OriginOperation.get(player.serverLevel()).status();
@@ -90,13 +89,19 @@ public final class ExpeditionJournal extends Item {
         if (step.equals("door")) {
             if (player.level().dimension() != ThresholdTravel.LEVEL_ZERO)
                 return Component.translatable("mission.it.crystal");
-            int x = (player.getBlockX() & ~15)+4, z = (player.getBlockZ() & ~15)+4;
-            return Component.translatable("mission.it.door",x,z);
+            return Component.translatable("mission.it.door");
         }
         return Component.translatable("mission.it."+step,type);
     }
 
     public static void afterTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer explorer) {
+            if (explorer.level().dimension() == DeepSurvey.PIPES.dimension) PipeSurvey.pulse(explorer);
+            if (explorer.tickCount % 10 == 0 && explorer.isShiftKeyDown() && explorer.getMainHandItem().is(IndustrialThreshold.JOURNAL.get())) {
+                var back = returnBearing(explorer);
+                if (back != null) explorer.displayClientMessage(back,true);
+            }
+        }
         if (event.getEntity() instanceof ServerPlayer player && inExpedition(player.level())
                 && player.tickCount % 20 == 0) {
             visit(player);
@@ -106,6 +111,17 @@ public final class ExpeditionJournal extends Item {
                             w.getEyePosition().subtract(player.getEyePosition()).normalize()) > .6).isEmpty())
                 archive.putBoolean("WatcherSeen", true);
         }
+    }
+
+    private static Component returnBearing(ServerPlayer player) {
+        var field = player.level().dimension();
+        boolean office = field == ThresholdTravel.LEVEL_ZERO;
+        if (!office && DeepSurvey.of(field) == null && field != OriginOperation.ORIGIN) return null;
+        var storage = office ? player.getPersistentData() : data(player);
+        var key = office ? ThresholdTravel.ARRIVAL : "DeepArrival";
+        if (!storage.contains(key, Tag.TAG_LONG)) return null;
+        var back = net.minecraft.core.BlockPos.of(storage.getLong(key));
+        return Component.translatable("bearing.it.entry", FieldBearing.toward(player, back.getX(), back.getZ()));
     }
 
     private static boolean inExpedition(Level level) {
@@ -145,18 +161,27 @@ public final class ExpeditionJournal extends Item {
     @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
         var level = context.getLevel();
         var player = context.getPlayer();
-        if (level.dimension() != Level.OVERWORLD || player == null || !player.isShiftKeyDown()
+        if (level.dimension() != Level.OVERWORLD || player == null
                 || !player.getOffhandItem().is(net.minecraft.world.item.Items.COMPASS)
                 || context.getHand() != InteractionHand.MAIN_HAND) return super.useOn(context);
         if (player instanceof ServerPlayer explorer) {
             var pos = context.getClickedPos();
             var data = explorer.getPersistentData();
-            if (data.contains(HomePowerChunks.POWER_SITE, Tag.TAG_LONG) && data.getLong(HomePowerChunks.POWER_SITE) == pos.asLong()) {
+            if (!player.isShiftKeyDown()) {
+                if (!data.contains(HomePowerChunks.POWER_SITE, Tag.TAG_LONG)) {
+                    explorer.displayClientMessage(Component.translatable("power.it.unmarked"),true);
+                    return net.minecraft.world.InteractionResult.CONSUME;
+                }
+                var centre = net.minecraft.core.BlockPos.of(data.getLong(HomePowerChunks.POWER_SITE));
+                boolean inside = Math.abs((centre.getX() >> 4) - (pos.getX() >> 4)) <= 1
+                        && Math.abs((centre.getZ() >> 4) - (pos.getZ() >> 4)) <= 1;
+                explorer.displayClientMessage(Component.translatable(inside ? "power.it.inside" : "power.it.outside"),true);
+            } else if (data.contains(HomePowerChunks.POWER_SITE, Tag.TAG_LONG) && data.getLong(HomePowerChunks.POWER_SITE) == pos.asLong()) {
                 data.remove(HomePowerChunks.POWER_SITE);
                 explorer.sendSystemMessage(Component.translatable("field.it.power_site_removed"));
             } else {
                 data.putLong(HomePowerChunks.POWER_SITE, pos.asLong());
-                explorer.sendSystemMessage(Component.translatable("field.it.power_site_bound",pos.getX(),pos.getY(),pos.getZ()));
+                explorer.sendSystemMessage(Component.translatable("field.it.power_site_bound"));
             }
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
@@ -175,10 +200,20 @@ public final class ExpeditionJournal extends Item {
             } else {
                 if (player.isShiftKeyDown() && world.dimension() == ThresholdTravel.LEVEL_ONE) WarehouseSurvey.accept(player);
                 if (inExpedition(world)) visit(player);
-                PacketDistributor.sendToPlayer(player, new JournalPages(pages(player)));
+                PacketDistributor.sendToPlayer(player, new JournalPages(pages(player), guideStage(player)));
             }
         }
         return InteractionResultHolder.sidedSuccess(journal, world.isClientSide);
+    }
+
+    public static int guideStage(ServerPlayer player) {
+        var claims = DiscoveryClaims.get(player.serverLevel());
+        if (claims.unlocked("industrial_threshold:signature_94")) return 5;
+        if (claims.unlocked("industrial_threshold:architect")) return 4;
+        if (claims.unlocked("industrial_threshold:warehouse_communications")) return 3;
+        if (claims.unlocked(dev.industrialthreshold.machine.SuppressorEntity.EFFECT)) return 2;
+        if (!data(player).getCompound("Discoveries").isEmpty() || claims.finished("industrial_threshold:signal_analysis")) return 1;
+        return 0;
     }
 
     public static List<Component> pages(ServerPlayer player) {
@@ -224,11 +259,18 @@ public final class ExpeditionJournal extends Item {
         var notes = archive.getList("Notes", Tag.TAG_STRING);
         for (int i = 0; i < notes.size(); i++) pages.add(Component.literal(notes.getString(i)));
         if (archive.getBoolean("WatcherSeen")) pages.add(Component.translatable("field.it.encountered"));
-        pages.add(objective(player));
+        var mission = objective(player).copy();
+        var back = returnBearing(player);
+        if (back != null) mission.append("\n").append(back);
+        pages.add(mission);
         return List.copyOf(pages);
     }
 
+    public static String sectorCode(long address) {
+        return Long.toUnsignedString(address * 0x9e3779b97f4a7c15L, 36).toUpperCase(java.util.Locale.ROOT);
+    }
+
     private static Component sector(long address, boolean warehouse) {
-        return Component.translatable(warehouse ? "journal.industrial_threshold.warehouse" : "journal.industrial_threshold.sector", ChunkPos.getX(address), ChunkPos.getZ(address));
+        return Component.translatable(warehouse ? "journal.industrial_threshold.warehouse" : "journal.industrial_threshold.sector", sectorCode(address));
     }
 }

@@ -165,7 +165,7 @@ public final class WarehouseTravelTests {
                     test.assertTrue(labels.stream().map(label -> label.getKey()).toList().equals(java.util.List.of(
                             "journal.industrial_threshold.sector", "journal.industrial_threshold.warehouse",
                             "journal.industrial_threshold.sector")), "lost route across levels");
-                    test.assertTrue(labels.stream().allMatch(label -> java.util.Arrays.equals(label.getArgs(), new Object[]{-1, 0})),
+                    test.assertTrue(labels.stream().allMatch(label -> java.util.Arrays.equals(label.getArgs(), new Object[]{dev.industrialthreshold.expedition.ExpeditionJournal.sectorCode(net.minecraft.world.level.ChunkPos.asLong(-1,0))})),
                             "wrong coordinates in warehouse route");
                     var pages = dev.industrialthreshold.expedition.ExpeditionJournal.pages(player);
                     for (String direction : java.util.List.of("door_to_warehouses", "door_to_offices")) {

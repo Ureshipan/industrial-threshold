@@ -34,18 +34,41 @@ public final class ThresholdController {
 
     public long receive(long request, boolean simulate) {
         long amount = Math.clamp(request,0,CAPACITY-stored);
-        if (!simulate) stored += amount;
+        if (!simulate) {
+            stored += amount;
+            if (trialTicks > 0 && trialTicks <= 20) trialInput += amount;
+        }
         return amount;
     }
 
+    private int trialTicks;
+    private long trialInput;
+    private int measuredInput = -1;
+
+    public boolean startTrial() {
+        if (active || trialTicks > 0 || stored < holdingCost()) return false;
+        trialTicks = 21; // The first draw makes room even in a full buffer.
+        trialInput = 0;
+        measuredInput = -1;
+        return true;
+    }
+
+    public boolean testing() { return trialTicks > 0; }
+    public int measuredInput() { return measuredInput; }
+
     public boolean open() {
-        if (state() != State.READY) return false;
+        if (testing() || state() != State.READY) return false;
         stored -= openingCost();
         active = true;
         return true;
     }
 
     public void tick() {
+        if (testing()) {
+            stored -= Math.min(stored, holdingCost());
+            if (--trialTicks == 0) measuredInput = (int)(trialInput / 20);
+            return;
+        }
         if (!active) return;
         int demand = holdingCost();
         if (stored >= demand) {
@@ -64,6 +87,8 @@ public final class ThresholdController {
     public void restore(long energy, boolean running, int missed) {
         if (energy < 0 || energy > CAPACITY || missed < 0 || missed >= GRACE || (!running && missed != 0))
             throw new IllegalArgumentException("Invalid saved Threshold I state");
+        trialTicks = 0;
+        measuredInput = -1;
         stored = energy;
         active = running;
         missedTicks = missed;

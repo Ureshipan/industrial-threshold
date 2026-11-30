@@ -33,6 +33,57 @@ public final class WarehouseDoor extends Item {
 
     public WarehouseDoor(Properties properties) { super(properties); }
 
+    public static boolean direct(BlockPos pos) { return Math.floorMod(pos.getX(), 16) == 4; }
+
+    public static boolean socket(BlockPos pos) {
+        return pos.getY() == 65 && Math.floorMod(pos.getZ(), 16) == 4
+                && (direct(pos) || Math.floorMod(pos.getX(), 16) == 11);
+    }
+
+    /** Search only loaded neighbouring chunks for a usable frame location. */
+    public static BlockPos echo(Level level, BlockPos origin, boolean distant) {
+        if (level.dimension() != ThresholdTravel.LEVEL_ZERO && level.dimension() != ThresholdTravel.LEVEL_ONE) return null;
+        BlockPos nearest = null;
+        double best = 24 * 24;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                var pos = new BlockPos((origin.getX() & ~15) + dx*16 + (distant ? 11 : 4), 65,
+                        (origin.getZ() & ~15) + dz*16 + 4);
+                double distance = origin.distSqr(pos);
+                if (distance >= best || !level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)) continue;
+                var state = level.getBlockState(pos);
+                if (!state.is(Blocks.IRON_DOOR) && !(state.canBeReplaced() && level.getBlockState(pos.above()).canBeReplaced()
+                        && Blocks.IRON_DOOR.defaultBlockState().canSurvive(level, pos))) continue;
+                nearest = pos;
+                best = distance;
+            }
+        }
+        return nearest;
+    }
+
+    @Override public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(
+            Level level, net.minecraft.world.entity.player.Player user, InteractionHand hand) {
+        if (level.dimension() != ThresholdTravel.LEVEL_ZERO && level.dimension() != ThresholdTravel.LEVEL_ONE)
+            return super.use(level,user,hand);
+        if (user instanceof ServerPlayer player && !player.getCooldowns().isOnCooldown(this)) {
+            boolean distant = player.isShiftKeyDown();
+            var pos = echo(level, player.blockPosition(), distant);
+            player.getCooldowns().addCooldown(this, 16);
+            if (pos == null) message(player,"quiet");
+            else {
+                var sound = distant ? dev.industrialthreshold.core.ExpeditionSounds.DOUBLE_ECHO : dev.industrialthreshold.core.ExpeditionSounds.DOOR_ECHO;
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                        sound, net.minecraft.sounds.SoundSource.BLOCKS, pos.getX()+.5, pos.getY()+.4, pos.getZ()+.5,
+                        1.5f, 1f, level.random.nextLong()));
+                player.serverLevel().sendParticles(player, net.minecraft.core.particles.ParticleTypes.END_ROD, true,
+                        pos.getX()+.5,pos.getY()+.25,pos.getZ()+.5,distant ? 6 : 3,.12,.08,.12,.012);
+                player.displayClientMessage(Component.translatable(distant ? "door.it.far_echo" : "door.it.echo",
+                        FieldBearing.toward(player,pos.getX(),pos.getZ())),true);
+            }
+        }
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(user.getItemInHand(hand),level.isClientSide);
+    }
+
     @Override public InteractionResult useOn(UseOnContext context) {
         var level = context.getLevel();
         var pos = context.getClickedPos();
@@ -41,15 +92,14 @@ public final class WarehouseDoor extends Item {
             return InteractionResult.PASS;
         if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER) pos = pos.below();
         if (!(context.getPlayer() instanceof ServerPlayer player)) return InteractionResult.SUCCESS;
-        int localX = Math.floorMod(pos.getX(), 16);
-        if (pos.getY() != 65 || (localX != 4 && localX != 11) || Math.floorMod(pos.getZ(), 16) != 4) {
+        if (!socket(pos)) {
             message(player, "position");
             return InteractionResult.FAIL;
         }
         var server = player.serverLevel().getServer();
         var target = level.dimension() == ThresholdTravel.LEVEL_ZERO ? ThresholdTravel.LEVEL_ONE : ThresholdTravel.LEVEL_ZERO;
         var destination = server.getLevel(target);
-        var endpoint = localX == 4 ? pos : new BlockPos(pos.getX() ^ 128, pos.getY(), pos.getZ());
+        var endpoint = direct(pos) ? pos : new BlockPos(pos.getX() ^ 128, pos.getY(), pos.getZ());
         if (destination == null || !destination.getWorldBorder().isWithinBounds(endpoint)
                 || !eligible(player, pos, context.getHand())) return InteractionResult.FAIL;
         var pending = PENDING.computeIfAbsent(server, ignored -> new HashMap<>());

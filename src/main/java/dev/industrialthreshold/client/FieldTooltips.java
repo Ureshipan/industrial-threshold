@@ -14,8 +14,10 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 public final class FieldTooltips {
     @SubscribeEvent public static void describe(ItemTooltipEvent event) {
         var id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
-        if (id.getNamespace().equals(IndustrialThreshold.ID))
+        if (id.getNamespace().equals(IndustrialThreshold.ID)) {
             event.getToolTip().add(Component.translatable(Screen.hasShiftDown() ? id.toLanguageKey("guide") : "field.it.hold_shift")
                     .withStyle(ChatFormatting.GRAY));
+            if (Screen.hasShiftDown()) event.getToolTip().add(Component.translatable("manual.it.tooltip").withStyle(ChatFormatting.DARK_AQUA));
+        }
     }
 }

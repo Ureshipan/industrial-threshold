@@ -63,8 +63,7 @@ final class ScannerRestartTest {
                     .map(net.minecraft.network.chat.contents.TranslatableContents.class::cast)
                     .filter(label -> label.getKey().equals("journal.industrial_threshold.sector"))
                     .map(label -> java.util.List.of(label.getArgs())).toList();
-            test.assertTrue(sectors.equals(java.util.List.of(java.util.List.of(-1, 0), java.util.List.of(-2, 0),
-                    java.util.List.of(-3, 0))), "incorrect journal route " + sectors);
+            test.assertTrue(sectors.equals(java.util.stream.IntStream.of(-1,-2,-3).mapToObj(x -> java.util.List.of(dev.industrialthreshold.expedition.ExpeditionJournal.sectorCode(ChunkPos.asLong(x,0)))).toList()), "incorrect journal route " + sectors);
             if (prepare) LaboratoryRestartTest.start(test, player, samples);
             else LaboratoryRestartTest.restored(test);
             LogUtils.getLogger().info("M3_SCANNER_VERIFIED prepare={}", prepare);

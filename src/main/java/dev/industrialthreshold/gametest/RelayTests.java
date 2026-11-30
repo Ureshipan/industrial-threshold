@@ -36,6 +36,18 @@ public final class RelayTests {
                 first.receiveEnergy(100000,false);
             })
             .thenWaitUntil(() -> test.assertTrue(sink.stored()==194020,"loss of primary did not restore backup"))
-            .thenSucceed();
+            .thenExecute(() -> {
+                level.setBlockAndUpdate(pos.north(),IndustrialThreshold.THRESHOLD.get().defaultBlockState());
+                level.setBlockAndUpdate(pos.south(),IndustrialThreshold.LAB.get().defaultBlockState());
+                var settings = new net.minecraft.nbt.CompoundTag();
+                settings.putString("Priority","RESEARCH");
+                first.loadCustomOnly(settings,level.registryAccess());
+                first.receiveEnergy(10_000,false);
+            })
+            .thenWaitUntil(() -> {
+                int lab = ((LaboratoryEntity)level.getBlockEntity(pos.south())).getEnergyStored();
+                int gate = ((ThresholdEntity)level.getBlockEntity(pos.north())).getEnergyStored();
+                test.assertTrue(lab==9_000 && gate==0,"research priority: lab="+lab+", gate="+gate+", relay="+first.getEnergyStored());
+            }).thenSucceed();
     }
 }

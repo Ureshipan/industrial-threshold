@@ -31,6 +31,9 @@ public final class ExpeditionSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> WATCHER_BREATH = SOUNDS.register("watcher_breath", SoundEvent::createVariableRangeEvent);
     public static final DeferredHolder<SoundEvent, SoundEvent> ARCHITECT_JOINT = SOUNDS.register("architect_joint", SoundEvent::createVariableRangeEvent);
     public static final DeferredHolder<SoundEvent, SoundEvent> HOLLOW_CALL = SOUNDS.register("hollow_call", SoundEvent::createVariableRangeEvent);
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_ECHO = SOUNDS.register("door_echo", SoundEvent::createVariableRangeEvent);
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOUBLE_ECHO = SOUNDS.register("door_double_echo", SoundEvent::createVariableRangeEvent);
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_DRAFT = SOUNDS.register("door_draft", SoundEvent::createVariableRangeEvent);
     private ExpeditionSounds() {}
     static void register(IEventBus bus) { SOUNDS.register(bus); }
 }

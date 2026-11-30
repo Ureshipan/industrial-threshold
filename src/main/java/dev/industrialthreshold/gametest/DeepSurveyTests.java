@@ -116,6 +116,12 @@ public final class DeepSurveyTests {
         kit.walkMainPassage();
         player.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.WATER_BUCKET));
         kit.scan();
+        test.assertFalse(DeepSurvey.STATION.available(player),"sampled away from the pipe joint");
+        test.assertTrue(player.getOffhandItem().is(Items.WATER_BUCKET),"failed scan consumed coolant");
+        var joint = dev.industrialthreshold.expedition.PipeSurvey.nearestJoint(player.serverLevel(),player.blockPosition());
+        test.assertTrue(joint != null,"generated tunnel missing joint");
+        kit.move(player.serverLevel(),joint.below(3));
+        kit.scan();
         test.assertTrue(DeepSurvey.STATION.available(player) && player.getOffhandItem().is(Items.BUCKET),
                 "cooled scanner did not consume coolant and unlock station");
         kit.back();

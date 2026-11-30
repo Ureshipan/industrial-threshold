@@ -21,6 +21,9 @@ public final class ThresholdEntity extends BlockEntity implements IEnergyStorage
 
     public ThresholdController.State state() { return gate.state(); }
 
+    boolean startTrial() { return gate.startTrial(); }
+    int measuredInput() { return gate.measuredInput(); }
+    boolean testing() { return gate.testing(); }
     int openingCost() { return gate.openingCost(); }
     int holdingCost() { return gate.holdingCost(); }
     int inputLastTick() { return input.lastTick(level.getGameTime()); }
@@ -34,7 +37,7 @@ public final class ThresholdEntity extends BlockEntity implements IEnergyStorage
     }
 
     void serverTick() {
-        if (gate.active()) {
+        if (gate.active() || gate.testing()) {
             gate.tick();
             setChanged();
         }
