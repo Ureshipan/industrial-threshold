@@ -92,6 +92,7 @@ public final class ThresholdTravel {
         }
         travel(player, false);
         if (emergency) {
+            WarehouseSurvey.evacuated(player);
             var journal=ExpeditionJournal.data(player);
             for (String key : java.util.List.of("OriginMode","BeyondSurveyed","DeepArrival","DeepBase")) journal.remove(key);
             data.putLong(NEXT_ENTRY, player.serverLevel().getGameTime() + 6000);

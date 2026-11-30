@@ -105,6 +105,10 @@ public final class WarehouseSurvey {
         return Component.translatable("survey.industrial_threshold.return");
     }
 
+    static void evacuated(ServerPlayer player) {
+        ExpeditionJournal.data(player).remove(ACTIVE);
+    }
+
     static void returned(ServerPlayer player) {
         var archive = ExpeditionJournal.data(player);
         current(player, archive).filter(survey -> survey.getBoolean("Observed")).ifPresent(survey -> {
