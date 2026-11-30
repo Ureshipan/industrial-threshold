@@ -68,7 +68,7 @@ public final class GatewayRestartTest {
             test.assertTrue(OWNER.equals(data.getUUID("Owner")) && LINK.equals(data.getUUID("Link")),
                     "lost gateway identity");
         }
-        var portalPos = HOME.above(2);
+        var portalPos = HOME.above(2).south(4); // Keep the arch clear of the saved laboratory inventory.
         home.setBlockAndUpdate(portalPos, IndustrialThreshold.THRESHOLD.get().defaultBlockState());
         ThresholdTests.frame(home,portalPos);
         var portal = (dev.industrialthreshold.machine.ThresholdEntity) home.getBlockEntity(portalPos);
