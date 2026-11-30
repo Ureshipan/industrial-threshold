@@ -200,6 +200,7 @@ public final class IndustrialThreshold {
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.HomePowerTest.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.LevelZeroTests.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.worldgen.OfficeDriftTests.class));
+            bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.worldgen.LandscapeDriftTests.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.WatcherBehaviour.class));
             bus.addListener((RegisterGameTestsEvent event) -> event.register(dev.industrialthreshold.gametest.WarehouseTravelTests.class));
         }

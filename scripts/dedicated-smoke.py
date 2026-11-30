@@ -91,9 +91,11 @@ def boot(server, log_name, expected_saved=None, survey=None, gateway_restart=Non
                         send("execute positioned 32 160 0 run test runall")
                     else:
                         send("execute positioned 16 160 0 run test run homepowerduringexpedition")
-                if args.warehouse and "officedriftpreservesconstruction failed" in line.lower():
+                if args.warehouse and any(msg in line.lower() for msg in ("officedriftpreservesconstruction failed", "landscapechunkreloads failed")):
                     raise RuntimeError(line.strip())
                 if args.warehouse and "OFFICE_DRIFT_PROTECTION_VERIFIED" in line:
+                    send("execute positioned 112 160 0 run test run landscapechunkreloads")
+                if args.warehouse and "LANDSCAPE_RELOADS_VERIFIED" in line:
                     send("execute positioned 96 160 0 run test run warehousedoor")
                 if "homepowerduringexpedition failed" in line.lower():
                     raise RuntimeError(line.strip())

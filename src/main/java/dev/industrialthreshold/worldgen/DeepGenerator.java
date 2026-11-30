@@ -58,6 +58,33 @@ public final class DeepGenerator extends FlatLevelSource {
         return new Column(x,z,x & 31,z & 31,width,hill,landscape==Landscape.ORIGIN ? profile.variant(factory.at(x>>6,189,z>>6)) : 0);
     }
 
+    Landscape landscape() { return landscape; }
+
+    boolean reserved(RandomState random, ChunkPos area) {
+        // All deep arrivals, pipe survey joints and Origin contract sites use (4,4) or (7,7) on a 32-block grid.
+        if ((area.x & 1) == 0 && (area.z & 1) == 0) return true;
+        return switch (landscape) {
+            case HILLS -> profile.landmarks().contains(DeepProfile.Landmark.COTTAGE)
+                    && column(random,area.getMinBlockX(),area.getMinBlockZ()).width == 0;
+            case STATION -> (area.z & 1) == 1 && profile.landmarks().contains(DeepProfile.Landmark.SWITCHBOARD);
+            case ORIGIN -> {
+                int x = area.x & 3, z = area.z & 3;
+                // Both orientations of the gantries, maintenance stairs and instrument racks.
+                yield (gantry && ((x == 0 && z <= 1) || (z == 0 && x <= 1) || (x >= 2 && z >= 2)))
+                        || (instruments && (x == 1 && z <= 1 || z == 1 && x <= 1));
+            }
+            default -> false;
+        };
+    }
+
+    LandscapeDrift.Terrain terrain(RandomState random, ChunkPos area) {
+        Column[] columns = new Column[256];
+        for (int x=0; x<16; x++) for (int z=0; z<16; z++)
+            columns[x*16+z] = column(random,area.getMinBlockX()+x,area.getMinBlockZ()+z);
+        return (x,y,z) -> y < 56 || y > topY() ? Blocks.AIR.defaultBlockState()
+                : state(columns[(x & 15)*16+(z & 15)],y);
+    }
+
     private Block material(Column c, int y) {
         int u = c.u, v = c.v;
         if (y == 56) return Blocks.BEDROCK;

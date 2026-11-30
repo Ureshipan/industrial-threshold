@@ -77,6 +77,11 @@ public final class WarehouseSurvey {
     }
 
     // Use a walkable bay beside a column. Both axes remain inside the assigned sector.
+    public static boolean scanChunk(ChunkPos area) {
+        long sector = ChunkPos.asLong(area.x >> 2, area.z >> 2);
+        return area.x == (scanX(sector) >> 4) && area.z == (scanZ(sector) >> 4);
+    }
+
     private static int scanX(long target) {
         int x = ChunkPos.getX(target);
         return x * 64 + 9 + 16 * Math.floorMod(x - ChunkPos.getZ(target), 4);

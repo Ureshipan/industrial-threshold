@@ -62,13 +62,10 @@ public final class StabilityService {
                 || level.getGameTime() % AnchorFieldSample.PERIOD != 0) return;
         var service = forLevel(level);
         for (var player : level.players()) service.occupied.add(player.chunkPosition().toLong());
-        boolean office = level.dimension() == ThresholdTravel.LEVEL_ZERO;
-        if (office) {
-            for (long chunk : service.contributions.keySet())
-                dev.industrialthreshold.worldgen.OfficeDrift.recordField(level,chunk,false);
-        }
+        for (long chunk : service.contributions.keySet())
+            dev.industrialthreshold.worldgen.OfficeDrift.recordField(level,chunk,false);
         service.advance(fieldSeed(level));
-        if (office) for (var player : level.players()) {
+        for (var player : level.players()) {
             long chunk = player.chunkPosition().toLong();
             var field = service.fields.get(chunk);
             dev.industrialthreshold.worldgen.OfficeDrift.recordField(level,chunk,service.permitsShift(chunk)

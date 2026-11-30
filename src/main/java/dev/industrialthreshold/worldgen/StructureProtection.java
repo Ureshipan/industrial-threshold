@@ -46,6 +46,12 @@ public final class StructureProtection {
             var room = offices.room(source.randomState(),chunk.getPos(),chunk.getData(OFFICE_LAYOUT));
             return state.is(room.state(pos.getX(),pos.getY(),pos.getZ()).getBlock());
         }
+        if (chunk.hasData(OFFICE_LAYOUT) && (generator instanceof DeepGenerator || generator instanceof WarehouseGenerator)) {
+            var column = generator.getBaseColumn(pos.getX(),pos.getZ(),level,source.randomState());
+            var expected = LandscapeDrift.state(generator, (x,y,z) -> column.getBlock(y),
+                    chunk.getData(OFFICE_LAYOUT), pos.getX(), pos.getY(), pos.getZ());
+            return state.is(expected.getBlock());
+        }
         var original = generator.getBaseColumn(pos.getX(), pos.getZ(), level, source.randomState()).getBlock(pos.getY());
         return state.is(original.getBlock());
     }

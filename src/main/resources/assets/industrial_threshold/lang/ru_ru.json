@@ -286,7 +286,7 @@
   "industrial_threshold.configuration.origin": "Узел Origin",
   "industrial_threshold.configuration.ambientMoteDensity": "Плотность пыли в воздухе",
   "industrial_threshold.configuration.entryTrackingOverlay": "VHS-помеха при входе",
-  "industrial_threshold.configuration.officeReloadChance": "Вероятность перепланировки офисного чанка при повторной загрузке",
+  "industrial_threshold.configuration.officeReloadChance": "Вероятность перепланировки чанка Бэкрумс при повторной загрузке",
   "industrial_threshold.configuration.officeReloadCooldownSeconds": "Пауза между перепланировками чанка (секунды)",
   "industrial_threshold.configuration.ambienceVolume": "Громкость окружения",
   "industrial_threshold.configuration.ambienceIntervalSeconds": "Интервал звуков окружения (секунды)",

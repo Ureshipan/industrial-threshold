@@ -19,6 +19,10 @@ public final class FieldPockets extends SavedData {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(
                 new Factory<>(FieldPockets::new,FieldPockets::load),"industrial_threshold_refuges");
     }
+    public static boolean reserves(ServerLevel level, ChunkPos area) {
+        var pockets = get(level);
+        return pockets.unsupported != null || pockets.nearby.containsKey(area.toLong());
+    }
     BlockPos home(UUID owner) { return homes.getOrDefault(owner,OriginOperation.POCKET); }
     boolean contains(BlockPos pos) {
         var candidates=nearby.get(ChunkPos.asLong(pos));

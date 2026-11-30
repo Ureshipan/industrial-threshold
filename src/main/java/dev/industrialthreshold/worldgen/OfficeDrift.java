@@ -2,7 +2,7 @@ package dev.industrialthreshold.worldgen;
 
 import dev.industrialthreshold.core.EnergyConfig;
 import dev.industrialthreshold.core.IndustrialThreshold;
-import dev.industrialthreshold.expedition.ThresholdTravel;
+import dev.industrialthreshold.reality.StabilityService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -30,7 +30,7 @@ public final class OfficeDrift {
     private static final Map<LevelChunk, SendGate> SEND_GATES = new HashMap<>();
 
     @SubscribeEvent public static void loaded(ChunkEvent.Load event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ThresholdTravel.LEVEL_ZERO
+        if (!(event.getLevel() instanceof ServerLevel level) || !StabilityService.hasField(level)
                 || event.isNewChunk() || !(event.getChunk() instanceof LevelChunk chunk)
                 || !chunk.hasData(StructureProtection.UNSTABLE_VISIT) || !chunk.getData(StructureProtection.UNSTABLE_VISIT)) return;
         RELOADED.add(chunk);
@@ -82,7 +82,7 @@ public final class OfficeDrift {
 
     @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
-                || player.level().dimension() != ThresholdTravel.LEVEL_ZERO) return;
+                || !StabilityService.hasField(player.level())) return;
         var p = player.chunkPosition();
         var chunk = player.serverLevel().getChunkSource().getChunkNow(p.x,p.z);
         if (chunk != null) {
@@ -125,17 +125,19 @@ public final class OfficeDrift {
     static boolean regenerate(ServerLevel level, LevelChunk chunk) {
         var area = chunk.getPos();
         var source = level.getChunkSource();
-        if (level.dimension() != ThresholdTravel.LEVEL_ZERO || !(source.getGenerator() instanceof LevelZeroGenerator offices)
+        if (!StabilityService.hasField(level)
                 || !chunk.hasData(StructureProtection.UNSTABLE_VISIT) || !chunk.getData(StructureProtection.UNSTABLE_VISIT)
                 || chunk.hasData(StructureProtection.RESERVED) || !level.areEntitiesLoaded(area.toLong()) || forced(level,area.toLong())
                 || !chunk.getBlockEntitiesPos().isEmpty() || !chunk.getAllStarts().isEmpty() || !chunk.getAllReferences().isEmpty()
                 || chunk.hasData(StructureProtection.REBUILT) && !chunk.getData(StructureProtection.REBUILT).isEmpty()) return false;
         int variant = chunk.getData(StructureProtection.OFFICE_LAYOUT);
-        var current = offices.room(source.randomState(), area, variant);
-        if (!offices.mayReplan(current, area)) return false;
         var volume = new AABB(area.getMinBlockX(), level.getMinBuildHeight(), area.getMinBlockZ(),
                 area.getMaxBlockX()+1, level.getMaxBuildHeight(), area.getMaxBlockZ()+1);
-        if (!level.getEntities(null, volume).isEmpty() || OfficeAnchors.covers(level, area) || !pristine(chunk, current)) return false;
+        if (!level.getEntities(null, volume).isEmpty() || OfficeAnchors.covers(level, area)) return false;
+        if (!(source.getGenerator() instanceof LevelZeroGenerator offices))
+            return LandscapeDrift.regenerate(level,chunk,variant);
+        var current = offices.room(source.randomState(), area, variant);
+        if (!offices.mayReplan(current, area) || !pristine(chunk,63,70,current::state)) return false;
         int count = dev.industrialthreshold.topology.OfficeBay.LAYOUT_COUNT;
         int start = level.random.nextInt(count-1);
         for (int i=0; i<count-1; i++) {
@@ -210,12 +212,12 @@ public final class OfficeDrift {
         return count == total;
     }
 
-    private static boolean pristine(LevelChunk chunk, LevelZeroGenerator.Room expected) {
+    static boolean pristine(LevelChunk chunk, int min, int max, LandscapeDrift.Terrain expected) {
         var area = chunk.getPos();
         for (int index=0; index<chunk.getSectionsCount(); index++) {
             var section = chunk.getSection(index);
             int bottom = chunk.getSectionYFromSectionIndex(index)*16;
-            if (bottom>70 || bottom+15<63) {
+            if (bottom>max || bottom+15<min) {
                 if (!section.hasOnlyAir()) return false;
                 continue;
             }

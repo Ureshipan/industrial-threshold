@@ -43,6 +43,12 @@ public final class WarehouseGenerator extends FlatLevelSource {
         return new WarehousePlan(seed, Math.floorDiv(x,64), Math.floorDiv(z,64));
     }
 
+    LandscapeDrift.Terrain terrain(RandomState random, net.minecraft.world.level.ChunkPos area) {
+        var hall = plan(random, area.getMinBlockX(), area.getMinBlockZ());
+        return (x,y,z) -> y < 63 || y > 75 ? Blocks.AIR.defaultBlockState()
+                : material(x,y,z,hall.solid(x & 63,z & 63)).defaultBlockState();
+    }
+
     private Block material(int x, int y, int z, boolean solid) {
         return switch (y) {
             case 63, 75 -> Blocks.BEDROCK;

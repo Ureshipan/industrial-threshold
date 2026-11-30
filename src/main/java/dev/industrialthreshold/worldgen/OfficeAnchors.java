@@ -1,6 +1,6 @@
 package dev.industrialthreshold.worldgen;
 
-import dev.industrialthreshold.expedition.ThresholdTravel;
+import dev.industrialthreshold.reality.StabilityService;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -40,7 +40,7 @@ public final class OfficeAnchors extends SavedData {
     }
 
     public static void update(ServerLevel level, BlockPos pos, int radius) {
-        if (level.dimension() != ThresholdTravel.LEVEL_ZERO) return;
+        if (!StabilityService.hasField(level)) return;
         var index = get(level);
         if (index.unsupported != null) return;
         if (radius>0) {
